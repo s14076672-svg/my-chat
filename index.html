@@ -5,6 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PulseChat — Merry Christmas!</title>
   <style>
+    #word-gate{position:fixed;inset:0;background:#050505;z-index:10000;display:flex;align-items:center;justify-content:center;padding:20px}
+    .gate-card{width:min(390px,100%);background:#101820;border:1px solid #34495e;border-radius:18px;padding:28px;box-shadow:0 20px 70px #000;text-align:center}
+    .gate-card h2{color:#fff;margin:0 0 8px}.gate-card p{color:#aab7c4;font-size:.9rem}
+    .gate-card input{display:block;position:relative;z-index:10002;pointer-events:auto;width:100%;min-height:48px;padding:13px;border-radius:10px;border:1px solid #455a64;background:#05090d;color:white;margin:10px 0;opacity:1;user-select:text;-webkit-user-select:text}
+    .gate-card button,.feature-btn{border:0;border-radius:10px;padding:10px 14px;background:#287b72;color:white;font-weight:700;cursor:pointer}
+    #gate-error{color:#ff7373;min-height:20px;font-size:.85rem}
+    #feature-nav{display:flex;gap:8px;flex-wrap:wrap;padding:10px 16px;background:#101d29;border-bottom:1px solid var(--border)}
+    #feature-nav button{background:var(--bg-card);color:var(--text-main);border:1px solid var(--border);border-radius:9px;padding:8px 12px;cursor:pointer}
+    #feature-nav button.active{background:var(--pine)}
+    #social-view{display:none;flex:1;overflow:auto;padding:20px;max-width:900px;width:100%;margin:0 auto}
+    .social-card,.profile-editor{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px}
+    .social-card textarea,.profile-editor textarea,.profile-editor input,.profile-editor select,#post-image{width:100%;padding:10px;border-radius:9px;border:1px solid var(--border);background:var(--bg-main);color:var(--text-main);margin:6px 0}
+    .post-image{width:100%;max-height:430px;object-fit:contain;border-radius:10px;margin-top:10px}
+    .post-meta{color:var(--text-muted);font-size:.8rem;margin:5px 0}
+    .profile-editor{max-width:540px;margin:20px auto}
+    .profile-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+    body.no-holiday .snowflakes,body.no-holiday .ny-menu-banner,body.no-holiday .ny-badge{display:none!important}
+    body.no-holiday{background:var(--bg-main)}
     :root {
       --bg-main: #0c141d;
       --bg-sidebar: #111d29;
@@ -286,7 +304,21 @@
 
 <div class="snowflakes" id="snowflakes"></div>
 
-<div id="auth-screen">
+<div id="word-gate">
+  <div class="gate-card">
+    <h2 id="gate-title">Кодовое слово</h2>
+    <p id="gate-hint">Введите кодовое слово, чтобы продолжить</p>
+    <input id="gate-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" placeholder="Кодовое слово">
+    <button id="gate-submit" type="button">Продолжить</button>
+    <div id="gate-error"></div>
+    <div class="lang-switcher" style="margin-top:14px">
+      <button type="button" class="lang-btn" data-gate-lang="ru">RU</button>
+      <button type="button" class="lang-btn" data-gate-lang="en">EN</button>
+      <button type="button" class="lang-btn" data-gate-lang="sr">SR</button>
+    </div>
+  </div>
+</div>
+<div id="auth-screen" style="display:none">
   <div class="auth-card">
     <div class="ny-badge" id="auth-banner">🎄 Merry Christmas! ❄️</div>
     <div class="lang-switcher">
@@ -372,6 +404,13 @@
   </aside>
 
   <main class="chat-area hidden-mobile" id="chat-area">
+    <nav id="feature-nav">
+      <button type="button" data-view="chat">💬 Chat</button>
+      <button type="button" data-view="feed">✨ Recommendations</button>
+      <button type="button" id="open-profile">👤 Profile</button>
+      <button type="button" id="holiday-toggle">🎄 Holiday: ON</button>
+    </nav>
+    <section id="social-view"></section>
     <header class="chat-header">
       <button class="mobile-back" id="mobile-back-btn" type="button">←</button>
       <div class="avatar" id="active-chat-avatar" style="background:#b52b38;">🎄</div>
@@ -433,7 +472,7 @@
       errNickTaken: "This nickname is already taken!",
       errNotFound: "User not found. Switch to Sign up.",
       errWrongCreds: "Invalid nickname or password.",
-      errPermission: "Database access denied. Check Realtime Database Rules (.read/.write).",
+      errPermission: "Database access denied. Check Firebase Realtime Database Rules and make sure this app is allowed to read and write usernames and users.",
       errDbPrefix: "Database error: ",
       friendSelf: "You cannot add yourself.",
       friendNotFound: "User not found.",
@@ -475,7 +514,7 @@
       errNickTaken: "Этот никнейм уже занят!",
       errNotFound: "Пользователь не найден. Переключись на «Регистрация».",
       errWrongCreds: "Неверный никнейм или пароль.",
-      errPermission: "Доступ к базе запрещён. Проверь Rules в Realtime Database (.read/.write).",
+      errPermission: "Доступ к базе запрещён. Проверь правила Firebase Realtime Database: приложению нужно разрешить чтение и запись в usernames и users.",
       errDbPrefix: "Ошибка базы: ",
       friendSelf: "Нельзя добавить самого себя.",
       friendNotFound: "Пользователь не найден.",
@@ -766,13 +805,20 @@
           return;
         }
         const uid = `nick_${cleanNick}`;
-        await set(ref(db, `usernames/${cleanNick}`), uid);
-        await set(ref(db, `users/${uid}`), {
+
+        // Write the nickname index and user profile together. This avoids
+        // leaving a reserved nickname behind if the profile write fails.
+        const updates = {};
+        updates[`usernames/${cleanNick}`] = uid;
+        updates[`users/${uid}`] = {
           username: rawNick,
           usernameLower: cleanNick,
           passwordHash: passHash,
-          avatar: pendingAvatarBase64 || ""
-        });
+          avatar: pendingAvatarBase64 || "",
+          createdAt: serverTimestamp()
+        };
+
+        await update(ref(db), updates);
         setAuthError("");
         startSession(uid, rawNick, cleanNick, pendingAvatarBase64);
       } else {
@@ -982,6 +1028,223 @@
       time: serverTimestamp()
     });
     input.value = "";
+  };
+
+
+  // Access gate: ignore letter case and all whitespace (including pasted spaces).
+  const gateTranslations = {
+    ru: {title:"Кодовое слово",hint:"Введите кодовое слово, чтобы продолжить",placeholder:"Кодовое слово",button:"Продолжить",wrong:"Неверное кодовое слово"},
+    en: {title:"Access phrase",hint:"Enter the access phrase to continue",placeholder:"Access phrase",button:"Continue",wrong:"Incorrect access phrase"},
+    sr: {title:"Pristupna reč",hint:"Unesite pristupnu reč za nastavak",placeholder:"Pristupna reč",button:"Nastavi",wrong:"Pogrešna pristupna reč"}
+  };
+  const gateInput = document.getElementById("gate-input");
+  const gateError = document.getElementById("gate-error");
+  function updateGateLanguage(lang) {
+    const words = gateTranslations[lang] || gateTranslations.en;
+    document.getElementById("gate-title").textContent = words.title;
+    document.getElementById("gate-hint").textContent = words.hint;
+    gateInput.placeholder = words.placeholder;
+    document.getElementById("gate-submit").textContent = words.button;
+    gateError.textContent = "";
+  }
+  document.querySelectorAll("[data-gate-lang]").forEach(button => {
+    button.addEventListener("click", () => {
+      const lang = button.dataset.gateLang;
+      applyLanguage(lang);
+      updateGateLanguage(lang);
+      document.querySelectorAll("[data-gate-lang]").forEach(item => item.classList.toggle("active", item === button));
+    });
+  });
+  function checkGate() {
+    const entered = gateInput.value.normalize("NFKC").toLocaleLowerCase().replace(/\s+/gu, "");
+    const allowed = ["мопсик", "мопсов", "мопсович"];
+    if (!allowed.includes(entered)) {
+      gateError.textContent = (gateTranslations[currentLang] || gateTranslations.en).wrong;
+      gateInput.focus();
+      return;
+    }
+    document.getElementById("word-gate").style.display = "none";
+    document.getElementById("auth-screen").style.display = "flex";
+    gateInput.value = "";
+  }
+  document.getElementById("gate-submit").addEventListener("click", checkGate);
+  gateInput.addEventListener("keydown", event => {
+    if (event.key === "Enter") checkGate();
+  });
+  updateGateLanguage(currentLang);
+  gateInput.focus();
+
+  // Holiday mode can be switched off and the choice is remembered in this browser.
+  let holidayEnabled = localStorage.getItem("pulsechat_holiday_mode") !== "off";
+  function updateHolidayMode() {
+    document.body.classList.toggle("no-holiday", !holidayEnabled);
+    const toggle = document.getElementById("holiday-toggle");
+    if (toggle) toggle.textContent = holidayEnabled ? "🎄 Holiday: ON" : "🎄 Holiday: OFF";
+  }
+  const holidayToggle = document.getElementById("holiday-toggle");
+  if (holidayToggle) holidayToggle.addEventListener("click", () => {
+    holidayEnabled = !holidayEnabled;
+    localStorage.setItem("pulsechat_holiday_mode", holidayEnabled ? "on" : "off");
+    updateHolidayMode();
+  });
+  updateHolidayMode();
+
+  // Social feed and profile editor.
+  const socialPanel = document.getElementById("social-view");
+  function escapeForView(value) {
+    return String(value || "").replace(/[&<>"']/g, ch => ({
+      "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+    }[ch]));
+  }
+  function showSocialPanel() {
+    socialPanel.style.display = "block";
+    document.getElementById("messages").style.display = "none";
+    document.querySelector(".chat-input-bar").style.display = "none";
+    document.querySelector(".chat-header").style.display = "none";
+  }
+  function showChatPanel() {
+    socialPanel.style.display = "none";
+    document.getElementById("messages").style.display = "";
+    document.querySelector(".chat-input-bar").style.display = "";
+    document.querySelector(".chat-header").style.display = "";
+  }
+  async function renderRecommendationFeed() {
+    showSocialPanel();
+    socialPanel.innerHTML = `
+      <div class="social-card">
+        <h2>✨ Recommendations</h2>
+        <p class="post-meta">Public posts from PulseChat users</p>
+        <textarea id="feed-post-text" maxlength="1200" placeholder="Share something…"></textarea>
+        <input id="feed-post-photo" type="file" accept="image/*">
+        <button class="feature-btn" id="feed-publish" type="button">Publish</button>
+        <div id="feed-message" class="post-meta"></div>
+      </div>
+      <div id="feed-items"><div class="social-card">Loading…</div></div>`;
+    document.getElementById("feed-publish").addEventListener("click", async () => {
+      const text = document.getElementById("feed-post-text").value.trim();
+      const photoFile = document.getElementById("feed-post-photo").files[0];
+      const message = document.getElementById("feed-message");
+      if (!currentUserId || !currentProfile) { message.textContent = "Sign in to publish."; return; }
+      if (!text && !photoFile) { message.textContent = "Write something or select a photo."; return; }
+      try {
+        let photo = "";
+        if (photoFile) photo = await compressImage(photoFile);
+        await push(ref(db, "posts"), {
+          uid: currentUserId,
+          name: currentProfile.username || "User",
+          text,
+          image: photo,
+          time: serverTimestamp()
+        });
+        renderRecommendationFeed();
+      } catch (error) {
+        message.textContent = "Could not publish. Check Firebase permissions and image size.";
+      }
+    });
+    try {
+      const snapshot = await get(ref(db, "posts"));
+      const entries = [];
+      snapshot.forEach(child => entries.push({id:child.key, ...(child.val() || {})}));
+      entries.sort((a,b) => (b.time || 0) - (a.time || 0));
+      const host = document.getElementById("feed-items");
+      if (!host) return;
+      host.innerHTML = entries.length ? entries.map(post => `
+        <article class="social-card">
+          <strong>${escapeForView(post.name || "PulseChat user")}</strong>
+          <div class="post-meta">${post.time ? new Date(post.time).toLocaleString() : ""}</div>
+          <div style="white-space:pre-wrap">${escapeForView(post.text)}</div>
+          ${post.image ? `<img class="post-image" src="${post.image}" alt="Post photo">` : ""}
+        </article>`).join("") : `<div class="social-card">No posts yet. Publish the first one!</div>`;
+    } catch (error) {
+      const host = document.getElementById("feed-items");
+      if (host) host.innerHTML = `<div class="social-card">Feed unavailable. Check Firebase rules for posts.</div>`;
+    }
+  }
+  async function openMyProfileEditor() {
+    if (!currentProfile) {
+      showSocialPanel();
+      socialPanel.innerHTML = `<div class="social-card">Sign in to edit your profile.</div>`;
+      return;
+    }
+    showSocialPanel();
+    socialPanel.innerHTML = `
+      <div class="profile-editor">
+        <h2>👤 Profile</h2>
+        <label>About me</label>
+        <textarea id="edit-about" maxlength="300" placeholder="Tell people about yourself…">${escapeForView(currentProfile.about)}</textarea>
+        <label>Status</label>
+        <select id="edit-status">
+          <option value="online">🟢 Online</option>
+          <option value="offline">⚫ Offline</option>
+          <option value="away">🌙 Away</option>
+          <option value="sleeping">😴 Sleeping</option>
+          <option value="busy">⛔ Do not disturb</option>
+        </select>
+        <label>Status duration</label>
+        <select id="edit-duration">
+          <option value="0">Until I change it</option>
+          <option value="3600000">1 hour</option>
+          <option value="14400000">4 hours</option>
+          <option value="28800000">8 hours</option>
+          <option value="86400000">24 hours</option>
+        </select>
+        <label>Profile photo</label>
+        <input id="edit-avatar" type="file" accept="image/*">
+        <div class="profile-actions">
+          <button class="feature-btn" id="profile-save" type="button">Save changes</button>
+          <button class="feature-btn" id="profile-feed" type="button">Back to feed</button>
+        </div>
+        <div id="profile-message" class="post-meta"></div>
+      </div>`;
+    document.getElementById("edit-status").value = currentProfile.status || "online";
+    document.getElementById("profile-feed").addEventListener("click", renderRecommendationFeed);
+    document.getElementById("profile-save").addEventListener("click", async () => {
+      const message = document.getElementById("profile-message");
+      try {
+        const status = document.getElementById("edit-status").value;
+        const duration = Number(document.getElementById("edit-duration").value);
+        const patch = {
+          about: document.getElementById("edit-about").value.trim(),
+          status,
+          statusUntil: duration ? Date.now() + duration : 0
+        };
+        const photo = document.getElementById("edit-avatar").files[0];
+        if (photo) patch.avatar = await compressImage(photo);
+        await update(ref(db, "users/" + currentUserId), patch);
+        currentProfile = {...currentProfile, ...patch};
+        document.getElementById("status-online").textContent = ({
+          online:"🟢 Online", offline:"⚫ Offline", away:"🌙 Away",
+          sleeping:"😴 Sleeping", busy:"⛔ Do not disturb"
+        })[status];
+        renderAvatar(document.getElementById("my-avatar"), currentProfile.avatar, currentProfile.username);
+        message.textContent = "Profile updated.";
+      } catch (error) {
+        message.textContent = "Could not save. Check Firebase permissions and photo size.";
+      }
+    });
+  }
+  document.querySelectorAll('#feature-nav [data-view="chat"]').forEach(button => button.addEventListener("click", showChatPanel));
+  document.querySelectorAll('#feature-nav [data-view="feed"]').forEach(button => button.addEventListener("click", renderRecommendationFeed));
+  const profileButton = document.getElementById("open-profile");
+  if (profileButton) profileButton.addEventListener("click", openMyProfileEditor);
+
+  // Display the selected profile status and return expired temporary statuses to online.
+  const originalStartSessionForProfile = startSession;
+  startSession = function(...args) {
+    originalStartSessionForProfile(...args);
+    setTimeout(async () => {
+      if (!currentProfile) return;
+      if (currentProfile.statusUntil && currentProfile.statusUntil < Date.now()) {
+        currentProfile.status = "online";
+        currentProfile.statusUntil = 0;
+        try { await update(ref(db, "users/" + currentUserId), {status:"online", statusUntil:0}); } catch (_) {}
+      }
+      const statusNode = document.getElementById("status-online");
+      if (statusNode) statusNode.textContent = ({
+        online:"🟢 Online", offline:"⚫ Offline", away:"🌙 Away",
+        sleeping:"😴 Sleeping", busy:"⛔ Do not disturb"
+      })[currentProfile.status || "online"];
+    }, 0);
   };
 
   applyLanguage(currentLang);
