@@ -577,6 +577,14 @@
     </div>
 
     <div class="chat-list">
+      <div class="chat-item" id="pug-ai-chat-item" role="button" tabindex="0" aria-label="Open Pug AI assistant">
+        <div class="avatar" style="background:linear-gradient(135deg,#7c5cff,#28b8a8);">🐶</div>
+        <div class="chat-item-info">
+          <div class="chat-item-title">Pug AI</div>
+          <div class="chat-item-sub">ИИ-ассистент · всегда доступен</div>
+        </div>
+        <span aria-hidden="true" style="margin-left:auto;color:var(--success);font-size:11px;">AI</span>
+      </div>
       <div class="community-tools">
         <button type="button" id="create-group-btn">＋ Group</button>
         <button type="button" id="create-channel-btn">＋ Channel</button>
@@ -1219,6 +1227,7 @@
     document.getElementById("video-call-btn").disabled = activeRoomKind !== "dm";
 
     document.getElementById("global-chat-item").classList.toggle("active", roomId === "global");
+    document.getElementById("pug-ai-chat-item")?.classList.remove("active");
     renderFriendsList();
 
     document.getElementById("active-chat-title").textContent = title;
@@ -1866,6 +1875,17 @@
     });
   }
   document.querySelectorAll('#feature-nav [data-view="pug-ai"]').forEach(button => button.addEventListener("click", showPugAIPanel));
+  const pugAIChatItem = document.getElementById("pug-ai-chat-item");
+  function openPugAIFromChatList() {
+    pugAIChatItem.classList.add("active");
+    showPugAIPanel();
+    document.getElementById("sidebar").classList.add("hidden-mobile");
+    document.getElementById("chat-area").classList.remove("hidden-mobile");
+  }
+  pugAIChatItem.addEventListener("click", openPugAIFromChatList);
+  pugAIChatItem.addEventListener("keydown", event => {
+    if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openPugAIFromChatList(); }
+  });
   // Ensure returning to chat/feed hides the assistant panel.
   const oldShowChatPanel = showChatPanel;
   showChatPanel = function(...args) { pugAIView.style.display="none"; oldShowChatPanel(...args); };
