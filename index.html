@@ -25,7 +25,6 @@
     * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: var(--bg-main); color: var(--text-main); height: 100vh; overflow: hidden; }
 
-    /* Экран авторизации */
     #auth-screen {
       position: fixed; inset: 0; background: radial-gradient(circle at top, #1b2238, #0b0d13);
       display: flex; align-items: center; justify-content: center; z-index: 100; padding: 16px;
@@ -46,7 +45,7 @@
     .avatar-picker { display: flex; flex-direction: column; align-items: center; margin-bottom: 16px; }
     .avatar-preview {
       width: 72px; height: 72px; border-radius: 50%; background: var(--bg-main);
-      border: 2px dashed var(--accent); object-fit: cover; display: flex; align-items: center;
+      border: 2px dashed var(--accent); display: flex; align-items: center;
       justify-content: center; font-size: 1.6rem; color: var(--text-muted); cursor: pointer; overflow: hidden;
     }
     .avatar-preview img { width: 100%; height: 100%; object-fit: cover; }
@@ -63,9 +62,8 @@
       color: #fff; font-weight: 600; font-size: 0.95rem; cursor: pointer; transition: 0.2s;
     }
     .btn-primary:hover { background: var(--accent-hover); }
-    .error-text { color: var(--danger); font-size: 0.83rem; margin-top: 10px; text-align: center; min-height: 18px; }
+    .error-text { color: var(--danger); font-size: 0.83rem; margin-top: 10px; text-align: center; min-height: 18px; word-break: break-word; }
 
-    /* Основной интерфейс */
     .layout { display: flex; height: 100vh; width: 100%; }
     .sidebar {
       width: 300px; background: var(--bg-sidebar); border-right: 1px solid var(--border);
@@ -95,7 +93,6 @@
     }
     .icon-btn:hover { color: #fff; border-color: var(--text-muted); }
 
-    /* Поиск друзей */
     .add-friend-box { padding: 12px; border-bottom: 1px solid var(--border); }
     .add-friend-row { display: flex; gap: 6px; }
     .add-friend-row input {
@@ -120,7 +117,6 @@
     .chat-item-title { font-weight: 600; font-size: 0.92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .chat-item-sub { font-size: 0.76rem; color: var(--text-muted); }
 
-    /* Область переписки */
     .chat-area { flex: 1; display: flex; flex-direction: column; background: var(--bg-chat); min-width: 0; }
     .chat-header {
       padding: 14px 20px; border-bottom: 1px solid var(--border); background: var(--bg-sidebar);
@@ -167,7 +163,6 @@
 </head>
 <body>
 
-<!-- Экран входа / регистрации -->
 <div id="auth-screen">
   <div class="auth-card">
     <div class="auth-tabs">
@@ -196,7 +191,6 @@
   </div>
 </div>
 
-<!-- Основной мессенджер -->
 <div class="layout">
   <aside class="sidebar" id="sidebar">
     <div class="profile-bar">
@@ -270,7 +264,7 @@
     projectId: "my-chat-site-18010",
     storageBucket: "my-chat-site-18010.firebasestorage.app",
     messagingSenderId: "517215596646",
-    appId: "1:517215596646:web:8ee94f6f5e6d96bd917da7",
+    appId: "1:517215596646:web:8ee98f0f5e6d96bd917da7",
     measurementId: "G-TCJEJJHL37"
   };
 
@@ -286,7 +280,6 @@
   let activeRoomId = "global";
   let currentRoomRef = null;
 
-  // Сжатие аватарки до 128x128 JPEG Base64
   function compressImage(file) {
     return new Promise((resolve) => {
       const reader = new FileReader();
@@ -325,7 +318,6 @@
     return nick.trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
   }
 
-  // Переключение Вход / Регистрация
   const tabLogin = document.getElementById("tab-login");
   const tabRegister = document.getElementById("tab-register");
   const regAvatarBlock = document.getElementById("register-avatar-block");
@@ -355,7 +347,6 @@
     renderAvatar(document.getElementById("reg-avatar-preview"), pendingAvatarBase64, "");
   };
 
-  // Вход и регистрация
   document.getElementById("auth-form").onsubmit = async (e) => {
     e.preventDefault();
     authError.textContent = "";
@@ -389,19 +380,20 @@
         await signInWithEmailAndPassword(auth, fakeEmail, password);
       }
     } catch (err) {
-      if (err.code === "auth/invalid-credential" || err.code === "auth/wrong-password" || err.code === "auth/user-not-found") {
+      if (err.code === "auth/api-key-not-valid.-please-pass-a-valid-api-key." || err.code === "auth/invalid-api-key") {
+        authError.textContent = "Ключ API отклонён проектом/Google Cloud (проверь Identity Toolkit API и ограничения ключа).";
+      } else if (err.code === "auth/invalid-credential" || err.code === "auth/wrong-password" || err.code === "auth/user-not-found") {
         authError.textContent = "Неверный никнейм или пароль.";
       } else if (err.code === "auth/email-already-in-use") {
         authError.textContent = "Такой пользователь уже существует.";
       } else if (err.code === "auth/operation-not-allowed") {
         authError.textContent = "Включи Email/Password в Firebase Authentication!";
       } else {
-        authError.textContent = "Ошибка: " + err.message;
+        authError.textContent = `Ошибка (${err.code || "auth"}): ${err.message}`;
       }
     }
   };
 
-  // Отслеживание сессии
   onAuthStateChanged(auth, async (user) => {
     if (!user) {
       currentUser = null;
@@ -411,7 +403,6 @@
     currentUser = user;
     document.getElementById("auth-screen").style.display = "none";
 
-    // Подгружаем всех пользователей для актуальных аватарок и ников
     onValue(ref(db, "users"), (snap) => {
       usersCache = snap.val() || {};
       currentProfile = usersCache[user.uid] || { username: "User", avatar: "" };
@@ -423,7 +414,6 @@
     openRoom("global", "Общий чат", "Публичная комната", null, "🌐");
   });
 
-  // Смена аватарки в профиле
   document.getElementById("change-avatar-input").onchange = async (e) => {
     const file = e.target.files[0];
     if (!file || !currentUser) return;
@@ -431,10 +421,8 @@
     await update(ref(db, `users/${currentUser.uid}`), { avatar: base64 });
   };
 
-  // Выход
   document.getElementById("logout-btn").onclick = () => signOut(auth);
 
-  // Добавление друга по никнейму
   document.getElementById("add-friend-btn").onclick = async () => {
     const input = document.getElementById("friend-search-input");
     const status = document.getElementById("friend-status");
@@ -465,7 +453,6 @@
     setTimeout(() => { status.textContent = ""; }, 2500);
   };
 
-  // Список друзей
   function renderFriendsList() {
     const listEl = document.getElementById("friends-list");
     const friendsObj = (currentProfile && currentProfile.friends) || {};
@@ -514,7 +501,6 @@
     return String(str).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
   }
 
-  // Переключение комнат (Общий чат / Личка с другом)
   function openRoom(roomId, title, subtitle, avatarUrl, fallbackIcon) {
     if (currentRoomRef) off(currentRoomRef);
     activeRoomId = roomId;
@@ -565,7 +551,6 @@
     });
   }
 
-  // Отправка сообщения
   document.getElementById("chat-form").onsubmit = async (e) => {
     e.preventDefault();
     const input = document.getElementById("msg-input");
