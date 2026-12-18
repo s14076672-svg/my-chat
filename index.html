@@ -1815,7 +1815,7 @@
           <span class="pug-chip">✦ OCR · Учёба · Анализ · Идеи</span>
         </div>
         <div class="pug-chat" id="pug-ai-messages" aria-live="polite">
-          <div class="pug-msg ai"><small>PUG AI</small>Привет! Я Pug AI. Могу распознать текст с фотографии, а также помочь с задачами, объяснениями и идеями, если подключён ИИ-сервер. Пришли изображение или напиши вопрос.</div>
+          <div class="pug-msg ai"><small>PUG AI</small>Привет! Я Pug AI 🐶 Могу помочь с вопросами, объяснениями, идеями и распознаванием текста на фото. Напиши, что тебя интересует!</div>
         </div>
         <div class="pug-status" id="pug-ai-status" role="status"></div>
         <div class="pug-compose"><textarea id="pug-ai-prompt" maxlength="6000" placeholder="Напиши вопрос или вставь распознанный текст…"></textarea><button class="pug-send" id="pug-ai-send" type="button">Отправить ➤</button></div>
@@ -1823,7 +1823,7 @@
           <label class="pug-tool" for="pug-ai-image">📷 Распознать текст на фото<input id="pug-ai-image" type="file" accept="image/*"></label>
           <button class="pug-tool" id="pug-ai-clear" type="button">↺ Новый диалог</button>
         </div>
-        <div class="pug-note">Распознавание текста с изображений выполняется в браузере. Для полноценного решения сложных задач подключи защищённый серверный адрес PUG_AI_ENDPOINT. Не вставляй секретный API-ключ в HTML — его смогут увидеть посетители сайта.</div>
+        <div class="pug-note">🧪 ТЕСТОВЫЙ РЕЖИМ: если сервер Mistral недоступен, Pug AI ответит локальной заглушкой, чтобы можно было проверить интерфейс. Это не настоящий ответ нейросети. API-ключ в HTML не хранится.</div>
       </div>`;
     const chat = document.getElementById("pug-ai-messages");
     const prompt = document.getElementById("pug-ai-prompt");
@@ -1834,23 +1834,33 @@
       const body = document.createElement("div"); body.textContent = text;
       bubble.append(label, body); chat.appendChild(bubble); chat.scrollTop = chat.scrollHeight;
     };
+    function makePugDemoAnswer(message) {
+      const q = message.toLowerCase();
+      if (/привет|здравств|hello|hi\b|здраво/.test(q)) return "Привет! 🐶 Я Pug AI в тестовом режиме. Можешь проверить внешний вид чата, отправку сообщений и историю диалога.";
+      if (/как дела|как ты|how are you/.test(q)) return "У меня всё отлично! Сейчас я работаю в демонстрационном режиме — настоящий ответ Mistral появится после подключения серверного API.";
+      if (/кто ты|что ты умеешь|who are you/.test(q)) return "Я Pug AI — помощник внутри PulseChat. В этой тестовой сборке я имитирую ответы, чтобы ты мог проверить интерфейс. Подключение настоящей модели пока не подтверждено.";
+      if (/спасибо|thanks/.test(q)) return "Пожалуйста! 🐾 Это демонстрационный ответ-заглушка.";
+      return "Я получил твоё сообщение: «" + message.slice(0, 220) + (message.length > 220 ? "…" : "") + "». Сейчас Pug AI работает в тестовом режиме без настоящей нейросети. Этот ответ нужен только для проверки интерфейса и отправки сообщений.";
+    }
     async function sendPugMessage() {
       const message = prompt.value.trim(); if (!message) return;
       prompt.value = ""; addBubble(message, "user");
       pugAIHistory.push({role:"user", content:message});
       const endpoint = window.PUG_AI_ENDPOINT || "/api/pug-ai";
       status.textContent = "Pug AI думает…";
-      document.getElementById("pug-ai-send").disabled = true;
+      const sendButton = document.getElementById("pug-ai-send");
+      sendButton.disabled = true;
       try {
         const response = await fetch(endpoint, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({message, history:pugAIHistory.slice(-12), language:currentLang, app:"PulseChat Pug AI"})});
         if (!response.ok) throw new Error(`AI server returned ${response.status}`);
         const data = await response.json();
         const answer = typeof data.answer === "string" ? data.answer : (typeof data.text === "string" ? data.text : "Сервер не вернул текстовый ответ.");
-        addBubble(answer, "ai"); pugAIHistory.push({role:"assistant", content:answer}); status.textContent = "Готово";
+        addBubble(answer, "ai"); pugAIHistory.push({role:"assistant", content:answer}); status.textContent = "Ответ получен от сервера";
       } catch (error) {
-        const answer = "Я пока могу распознавать текст с фотографий прямо здесь, но умные ответы ещё не подключены. Для решения задач и диалога настрой защищённый сервер по адресу /api/pug-ai (или задай window.PUG_AI_ENDPOINT). API-ключ должен храниться только на сервере.";
-        addBubble(answer, "ai"); status.textContent = "ИИ-сервер не подключён";
-      } finally { document.getElementById("pug-ai-send").disabled = false; }
+        const answer = makePugDemoAnswer(message);
+        addBubble(answer, "ai"); pugAIHistory.push({role:"assistant", content:answer});
+        status.textContent = "Демо-режим: сервер ИИ не подключён (ответ-заглушка)";
+      } finally { sendButton.disabled = false; prompt.focus(); }
     }
     document.getElementById("pug-ai-send").addEventListener("click", sendPugMessage);
     prompt.addEventListener("keydown", event => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); sendPugMessage(); } });
