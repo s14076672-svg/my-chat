@@ -3,6 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101426">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="PulseChat">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
   <title>PulseChat — Merry Christmas!</title>
   <style>
     #word-gate{position:fixed;inset:0;background:#050505;z-index:10000;display:flex;align-items:center;justify-content:center;padding:20px}
@@ -23,6 +29,26 @@
     .profile-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
     body.no-holiday .snowflakes,body.no-holiday .ny-menu-banner,body.no-holiday .ny-badge{display:none!important}
     body.no-holiday{background:var(--bg-main)}
+
+    .community-tools{display:flex;gap:7px;padding:8px 10px;flex-wrap:wrap}
+    .community-tools button,.call-btn{border:1px solid var(--border);background:var(--bg-card);color:var(--text-main);border-radius:10px;padding:8px 10px;cursor:pointer;font-weight:650}
+    .community-tools button:hover,.call-btn:hover{background:var(--bg-hover)}
+    .community-label{font-size:.72rem;color:var(--text-muted);padding:10px 12px 4px;text-transform:uppercase;letter-spacing:.08em}
+    .chat-header{gap:10px}
+    .header-actions{margin-left:auto;display:flex;gap:7px;align-items:center}
+    .call-btn{font-size:1rem;min-width:40px}
+    .call-btn:disabled{opacity:.35;cursor:not-allowed}
+    #call-overlay{position:fixed;inset:0;z-index:12000;background:rgba(3,8,15,.88);backdrop-filter:blur(14px);display:none;align-items:center;justify-content:center;padding:18px}
+    .call-card{width:min(440px,100%);background:linear-gradient(145deg,#17283d,#0c1522);border:1px solid #38516e;border-radius:24px;padding:24px;text-align:center;box-shadow:0 24px 90px #0009}
+    .call-card h2{margin:8px 0}.call-status{color:var(--text-muted);margin:8px 0 18px}
+    .call-video-wrap{position:relative;display:none;margin:12px auto;width:100%;aspect-ratio:4/3;background:#05090e;border-radius:18px;overflow:hidden}
+    .call-video-wrap video{width:100%;height:100%;object-fit:cover}
+    #remote-video{width:100%;height:100%}#local-video{position:absolute;right:10px;bottom:10px;width:28%;height:28%;border:2px solid #fff;border-radius:12px;object-fit:cover}
+    .call-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+    .call-actions button{border:0;border-radius:12px;padding:12px 16px;font-weight:700;cursor:pointer;background:#2a9d8f;color:white}
+    .call-actions .danger{background:#d9485b}
+    .community-info{font-size:.78rem;color:var(--text-muted);padding:0 12px 8px}
+
     :root {
       --bg-main: #0c141d;
       --bg-sidebar: #111d29;
@@ -411,6 +437,13 @@
     }
     @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; scroll-behavior:auto!important; transition-duration:.01ms!important; } }
 
+    #pwa-install-overlay{position:fixed;inset:0;z-index:20000;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(3,6,16,.76);backdrop-filter:blur(14px)}
+    #pwa-install-card{width:min(420px,100%);padding:28px;border-radius:26px;text-align:center;color:#f7f8ff;background:linear-gradient(145deg,#171d35,#101426 70%);border:1px solid rgba(164,145,255,.32);box-shadow:0 24px 90px rgba(0,0,0,.55)}
+    #pwa-install-icon{width:76px;height:76px;object-fit:cover;border-radius:22px;box-shadow:0 10px 35px rgba(125,93,255,.35);margin:0 auto 15px;display:block}
+    #pwa-install-card h2{margin:0 0 9px;font-size:1.45rem}#pwa-install-card p{color:#b9c1d9;line-height:1.5;margin:0 0 18px}
+    #pwa-install-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}#pwa-install-actions button{border:0;border-radius:13px;padding:12px 17px;font-weight:750;cursor:pointer}
+    #pwa-install-now{color:#fff;background:linear-gradient(110deg,#795cff,#4388ff);box-shadow:0 8px 24px rgba(100,91,255,.3)}#pwa-install-later{color:#d8def4;background:#29304a}
+    #pwa-install-help{font-size:.82rem;color:#929dbb;margin-top:14px;display:none}
   </style>
 </head>
 <body>
@@ -429,6 +462,18 @@
       <button type="button" class="lang-btn" data-gate-lang="en">EN</button>
       <button type="button" class="lang-btn" data-gate-lang="sr">SR</button>
     </div>
+  </div>
+</div>
+<div id="pwa-install-overlay" role="dialog" aria-modal="true" aria-labelledby="pwa-install-title">
+  <div id="pwa-install-card">
+    <img id="pwa-install-icon" src="./icons/icon-192.png" alt="PulseChat">
+    <h2 id="pwa-install-title">Установить PulseChat?</h2>
+    <p id="pwa-install-description">Добавь PulseChat на главный экран — он будет открываться как приложение, без адресной строки браузера.</p>
+    <div id="pwa-install-actions">
+      <button id="pwa-install-now" type="button">Установить</button>
+      <button id="pwa-install-later" type="button">Позже</button>
+    </div>
+    <div id="pwa-install-help">Если кнопка установки недоступна, открой меню браузера и выбери «Установить приложение» или «Добавить на главный экран».</div>
   </div>
 </div>
 <div id="auth-screen" style="display:none">
@@ -502,6 +547,12 @@
     </div>
 
     <div class="chat-list">
+      <div class="community-tools">
+        <button type="button" id="create-group-btn">＋ Group</button>
+        <button type="button" id="create-channel-btn">＋ Channel</button>
+      </div>
+      <div class="community-label">My groups & channels</div>
+      <div id="communities-list"></div>
       <div class="section-label" id="section-channels">Channels</div>
       <div class="chat-item active" id="global-chat-item">
         <div class="avatar" style="background:#b52b38;">🎄</div>
@@ -531,6 +582,11 @@
         <div class="chat-item-title" id="active-chat-title">General chat</div>
         <div class="chat-item-sub" id="active-chat-sub">Public room • Merry Christmas!</div>
       </div>
+      <div class="header-actions">
+        <button class="call-btn" id="audio-call-btn" type="button" title="Audio call" aria-label="Audio call">📞</button>
+        <button class="call-btn" id="video-call-btn" type="button" title="Video call" aria-label="Video call">📹</button>
+        <button class="call-btn" id="invite-community-btn" type="button" title="Invite member" aria-label="Invite member" style="display:none">＋</button>
+      </div>
     </header>
 
     <div id="messages"></div>
@@ -551,10 +607,31 @@
   </main>
 </div>
 
+<div id="call-overlay" role="dialog" aria-modal="true" aria-label="Call">
+  <div class="call-card">
+    <div style="font-size:2.2rem" id="call-icon">📞</div>
+    <h2 id="call-title">PulseChat call</h2>
+    <div class="call-status" id="call-status">Connecting…</div>
+    <div class="call-video-wrap" id="call-video-wrap">
+      <video id="remote-video" autoplay playsinline></video>
+      <video id="local-video" autoplay muted playsinline></video>
+    </div>
+    <div class="call-actions" id="incoming-call-actions" style="display:none">
+      <button id="accept-call-btn" type="button">Accept</button>
+      <button class="danger" id="decline-call-btn" type="button">Decline</button>
+    </div>
+    <div class="call-actions" id="active-call-actions" style="display:none">
+      <button id="mute-call-btn" type="button">Mute mic</button>
+      <button id="camera-call-btn" type="button">Camera off</button>
+      <button class="danger" id="hangup-call-btn" type="button">End call</button>
+    </div>
+  </div>
+</div>
+
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
   import {
-    getDatabase, ref, set, get, push, update, onValue, off, serverTimestamp
+    getDatabase, ref, set, get, push, update, onValue, off, onChildAdded, remove, serverTimestamp
   } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 
   const I18N = {
@@ -717,6 +794,13 @@
   let usersUnsub = null;
   let activeRoomId = "global";
   let currentRoomRef = null;
+  let activeRoomKind = "global";
+  let activePeerUid = null;
+  let communitiesCache = {};
+  let communitiesUnsub = null;
+  let incomingCallsUnsub = null;
+  let peer = null, callStream = null, currentCall = null, callCandidatesUnsub = null;
+  let incomingCallData = null;
 
   function applyLanguage(lang) {
     currentLang = I18N[lang] ? lang : "en";
@@ -890,6 +974,8 @@
       renderFriendsList();
     });
 
+    subscribeCommunities();
+    subscribeIncomingCalls();
     const d = t();
     openRoom("global", d.globalTitle, d.globalHeaderSub, null, "🎄");
   }
@@ -998,6 +1084,9 @@
 
   document.getElementById("logout-btn").onclick = () => {
     localStorage.removeItem("pulsechat_uid");
+    if (communitiesUnsub) { communitiesUnsub(); communitiesUnsub=null; }
+    if (incomingCallsUnsub) { incomingCallsUnsub(); incomingCallsUnsub=null; }
+    stopCall(false);
     currentUserId = null;
     currentProfile = null;
     if (currentRoomRef) off(currentRoomRef);
@@ -1066,6 +1155,7 @@
 
       item.append(av, info);
       item.onclick = () => {
+        activePeerUid = fUid;
         openRoom(roomId, fData.username, d.dmHeaderSub, fData.avatar, fData.username);
         document.getElementById("sidebar").classList.add("hidden-mobile");
         document.getElementById("chat-area").classList.remove("hidden-mobile");
@@ -1089,6 +1179,11 @@
   function openRoom(roomId, title, subtitle, avatarUrl, fallbackIcon) {
     if (currentRoomRef) off(currentRoomRef);
     activeRoomId = roomId;
+    activeRoomKind = roomId === "global" ? "global" : (String(roomId).startsWith("community_") ? "community" : "dm");
+    if (activeRoomKind !== "dm") activePeerUid = null;
+    document.getElementById("invite-community-btn").style.display = activeRoomKind === "community" ? "inline-block" : "none";
+    document.getElementById("audio-call-btn").disabled = activeRoomKind !== "dm";
+    document.getElementById("video-call-btn").disabled = activeRoomKind !== "dm";
 
     document.getElementById("global-chat-item").classList.toggle("active", roomId === "global");
     renderFriendsList();
@@ -1100,7 +1195,7 @@
     const messagesDiv = document.getElementById("messages");
     messagesDiv.innerHTML = "";
 
-    const path = roomId === "global" ? "messages" : `private_messages/${roomId}`;
+    const path = roomId === "global" ? "messages" : (String(roomId).startsWith("community_") ? `community_messages/${roomId.slice(10)}` : `private_messages/${roomId}`);
     currentRoomRef = ref(db, path);
 
     onValue(currentRoomRef, (snapshot) => {
@@ -1161,9 +1256,14 @@
     });
   }
 
-  const chatPath = () => activeRoomId === "global" ? "messages" : `private_messages/${activeRoomId}`;
+  const chatPath = () => activeRoomId === "global" ? "messages" : (activeRoomKind === "community" ? `community_messages/${activeRoomId.slice(10)}` : `private_messages/${activeRoomId}`);
   async function sendChatPayload(payload) {
     if (!currentUserId || !currentProfile) return;
+    if (activeRoomKind === "community") {
+      const community = communitiesCache[activeRoomId.slice(10)];
+      if (!community?.members?.[currentUserId]) { alert("Вы не состоите в этом сообществе."); return; }
+      if (community.type === "channel" && community.owner !== currentUserId && !community.admins?.[currentUserId]) { alert("Публиковать в канале могут только администраторы."); return; }
+    }
     await push(ref(db, chatPath()), { uid:currentUserId, name:currentProfile.username, text:"", time:serverTimestamp(), ...payload });
   }
   function readAsDataURL(file) {
@@ -1232,6 +1332,152 @@
   document.getElementById("voice-record-btn").onclick = () => toggleRecording("voice");
   document.getElementById("circle-record-btn").onclick = () => toggleRecording("circle");
 
+
+
+  // Groups and channels share a membership model; group chats are writable by members,
+  // while channels are intended for owner/admin announcements.
+  function subscribeCommunities() {
+    if (communitiesUnsub) communitiesUnsub();
+    communitiesUnsub = onValue(ref(db, "communities"), snap => {
+      communitiesCache = snap.val() || {};
+      renderCommunities();
+    });
+  }
+  function renderCommunities() {
+    const host = document.getElementById("communities-list");
+    if (!host) return;
+    host.innerHTML = "";
+    Object.entries(communitiesCache).forEach(([id, c]) => {
+      if (!c?.members?.[currentUserId]) return;
+      const item = document.createElement("div");
+      item.className = "chat-item" + (activeRoomId === `community_${id}` ? " active" : "");
+      const av = document.createElement("div"); av.className = "avatar"; av.textContent = c.type === "channel" ? "📢" : "👥";
+      const info = document.createElement("div"); info.className = "chat-item-info";
+      const title = document.createElement("div"); title.className = "chat-item-title"; title.textContent = c.name || (c.type === "channel" ? "Channel" : "Group");
+      const sub = document.createElement("div"); sub.className = "chat-item-sub"; sub.textContent = `${c.type === "channel" ? "Channel" : "Group"} · ${Object.keys(c.members || {}).length} members`;
+      info.append(title, sub); item.append(av, info);
+      item.onclick = () => {
+        openRoom(`community_${id}`, c.name, `${c.type === "channel" ? "Channel" : "Group"} · ${Object.keys(c.members || {}).length} members`, "", c.type === "channel" ? "📢" : "👥");
+        document.getElementById("sidebar").classList.add("hidden-mobile");
+        document.getElementById("chat-area").classList.remove("hidden-mobile");
+      };
+      host.appendChild(item);
+    });
+  }
+  async function createCommunity(type) {
+    if (!currentUserId || !currentProfile) return;
+    const name = prompt(type === "channel" ? "Название канала:" : "Название группы:");
+    if (!name || !name.trim()) return;
+    const cleanName = name.trim().slice(0, 48);
+    const node = push(ref(db, "communities"));
+    const id = node.key;
+    try {
+      await set(node, {name:cleanName,type,owner:currentUserId,createdAt:Date.now(),members:{[currentUserId]:true},admins:{[currentUserId]:true}});
+      openRoom(`community_${id}`, cleanName, type === "channel" ? "Channel · 1 member" : "Group · 1 member", "", type === "channel" ? "📢" : "👥");
+      if (type === "group") {
+        const invite = prompt("Добавить участников — введи их ники через запятую (можно пропустить):");
+        if (invite) for (const nick of invite.split(",").map(x=>normalizeNick(x)).filter(Boolean)) {
+          const userSnap = await get(ref(db, `usernames/${nick}`));
+          if (userSnap.exists()) await set(ref(db, `communities/${id}/members/${userSnap.val()}`), true);
+        }
+      }
+      renderCommunities();
+    } catch (e) { console.error(e); alert("Не удалось создать. Проверьте права Firebase для communities."); }
+  }
+  document.getElementById("create-group-btn").onclick = () => createCommunity("group");
+  document.getElementById("create-channel-btn").onclick = () => createCommunity("channel");
+  document.getElementById("invite-community-btn").onclick = async () => {
+    if (activeRoomKind !== "community") return;
+    const id = activeRoomId.slice(10), c = communitiesCache[id];
+    if (!c || (c.owner !== currentUserId && !c.admins?.[currentUserId])) { alert("Только администратор может приглашать участников."); return; }
+    const nick = normalizeNick(prompt("Никнейм участника:") || ""); if (!nick) return;
+    const snap = await get(ref(db, `usernames/${nick}`));
+    if (!snap.exists()) { alert("Пользователь не найден."); return; }
+    await set(ref(db, `communities/${id}/members/${snap.val()}`), true);
+    alert("Участник добавлен.");
+  };
+
+  // WebRTC peer-to-peer calls. STUN helps discovery; a TURN server is needed for
+  // dependable connections on restrictive mobile/carrier networks.
+  const rtcConfig = {iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"}]};
+  const callOverlay = document.getElementById("call-overlay");
+  const callStatus = document.getElementById("call-status");
+  function showCallUI({title,status,video=false,incoming=false}) {
+    document.getElementById("call-title").textContent = title;
+    callStatus.textContent = status;
+    document.getElementById("call-icon").textContent = video ? "📹" : "📞";
+    document.getElementById("call-video-wrap").style.display = video ? "block" : "none";
+    document.getElementById("incoming-call-actions").style.display = incoming ? "flex" : "none";
+    document.getElementById("active-call-actions").style.display = incoming ? "none" : "flex";
+    callOverlay.style.display = "flex";
+  }
+  function closeCallUI() { callOverlay.style.display = "none"; document.getElementById("remote-video").srcObject=null; document.getElementById("local-video").srcObject=null; }
+  async function stopCall(removeSignal=true) {
+    const old = currentCall;
+    if (callCandidatesUnsub) { callCandidatesUnsub(); callCandidatesUnsub=null; }
+    if (peer) { peer.ontrack=null; peer.onicecandidate=null; peer.close(); peer=null; }
+    if (callStream) { callStream.getTracks().forEach(t=>t.stop()); callStream=null; }
+    currentCall=null; incomingCallData=null;
+    if (removeSignal && old?.path) { try { await remove(ref(db, old.path)); } catch(e) { console.warn(e); } }
+    closeCallUI();
+  }
+  async function beginCall(video) {
+    if (activeRoomKind !== "dm") { alert("Звонки пока доступны в личных чатах с друзьями."); return; }
+    if (!currentUserId || !currentProfile) return;
+    const targetUid = activePeerUid;
+    if (!targetUid) { alert("Не удалось определить собеседника."); return; }
+    if (!navigator.mediaDevices?.getUserMedia || !window.RTCPeerConnection) { alert("Звонки требуют современный браузер и HTTPS."); return; }
+    try {
+      await stopCall(false);
+      callStream = await navigator.mediaDevices.getUserMedia({audio:true,video:video ? {facingMode:"user"} : false});
+      peer = new RTCPeerConnection(rtcConfig);
+      callStream.getTracks().forEach(track=>peer.addTrack(track,callStream));
+      document.getElementById("local-video").srcObject = video ? callStream : null;
+      peer.ontrack = ev => { document.getElementById("remote-video").srcObject = ev.streams[0]; };
+      const callRef = push(ref(db, `calls/${targetUid}`));
+      const path = `calls/${targetUid}/${callRef.key}`;
+      currentCall = {path,callId:callRef.key,peerUid:targetUid,role:"caller",video};
+      peer.onicecandidate = ev => { if(ev.candidate) push(ref(db, `${path}/callerCandidates`), ev.candidate.toJSON()); };
+      const offer = await peer.createOffer(); await peer.setLocalDescription(offer);
+      await set(callRef,{callerUid:currentUserId,callerName:currentProfile.username,video,offer:{type:offer.type,sdp:offer.sdp},createdAt:Date.now(),status:"ringing"});
+      onValue(ref(db, `${path}/answer`), async snap => {
+        const answer=snap.val(); if(answer && peer && !peer.currentRemoteDescription) await peer.setRemoteDescription(new RTCSessionDescription(answer));
+      });
+      callCandidatesUnsub = onChildAdded(ref(db, `${path}/calleeCandidates`), snap => { if(peer && snap.val()) peer.addIceCandidate(new RTCIceCandidate(snap.val())).catch(console.warn); });
+      showCallUI({title:`Calling ${usersCache[targetUid]?.username || "friend"}`,status:"Waiting for answer…",video});
+    } catch(e) { console.error(e); await stopCall(false); alert("Не удалось начать звонок. Разрешите доступ к микрофону/камере и проверьте Firebase Rules."); }
+  }
+  function subscribeIncomingCalls() {
+    if (incomingCallsUnsub) incomingCallsUnsub();
+    if (!currentUserId) return;
+    incomingCallsUnsub = onChildAdded(ref(db, `calls/${currentUserId}`), snap => {
+      const data=snap.val(); if(!data || data.status !== "ringing" || data.callerUid === currentUserId || currentCall) return;
+      incomingCallData={...data,callId:snap.key,path:`calls/${currentUserId}/${snap.key}`};
+      showCallUI({title:`Incoming ${data.video ? "video" : "audio"} call`,status:`${data.callerName || "Someone"} is calling you`,video:!!data.video,incoming:true});
+    });
+  }
+  document.getElementById("accept-call-btn").onclick = async () => {
+    const data=incomingCallData; if(!data) return;
+    try {
+      const stream=await navigator.mediaDevices.getUserMedia({audio:true,video:data.video ? {facingMode:"user"} : false});
+      callStream=stream; peer=new RTCPeerConnection(rtcConfig); stream.getTracks().forEach(t=>peer.addTrack(t,stream));
+      if(data.video) document.getElementById("local-video").srcObject=stream;
+      peer.ontrack=ev=>{document.getElementById("remote-video").srcObject=ev.streams[0];};
+      currentCall={path:data.path,callId:data.callId,peerUid:data.callerUid,role:"callee",video:!!data.video};
+      peer.onicecandidate=ev=>{if(ev.candidate) push(ref(db,`${data.path}/calleeCandidates`),ev.candidate.toJSON());};
+      await peer.setRemoteDescription(new RTCSessionDescription(data.offer));
+      const answer=await peer.createAnswer(); await peer.setLocalDescription(answer);
+      await set(ref(db,`${data.path}/answer`),{type:answer.type,sdp:answer.sdp});
+      callCandidatesUnsub=onChildAdded(ref(db,`${data.path}/callerCandidates`),snap=>{if(peer && snap.val()) peer.addIceCandidate(new RTCIceCandidate(snap.val())).catch(console.warn);});
+      showCallUI({title:`${data.callerName || "Friend"}`,status:"Connected · call in progress",video:!!data.video}); incomingCallData=null;
+    } catch(e) { console.error(e); alert("Не удалось принять звонок. Проверьте доступ к микрофону/камере."); await stopCall(true); }
+  };
+  document.getElementById("decline-call-btn").onclick = async () => { const data=incomingCallData; incomingCallData=null; if(data) await remove(ref(db,data.path)); closeCallUI(); };
+  document.getElementById("hangup-call-btn").onclick = () => stopCall(true);
+  document.getElementById("mute-call-btn").onclick = () => { const track=callStream?.getAudioTracks()[0]; if(track){track.enabled=!track.enabled; document.getElementById("mute-call-btn").textContent=track.enabled?"Mute mic":"Unmute mic";} };
+  document.getElementById("camera-call-btn").onclick = () => { const track=callStream?.getVideoTracks()[0]; if(track){track.enabled=!track.enabled; document.getElementById("camera-call-btn").textContent=track.enabled?"Camera off":"Camera on";} };
+  document.getElementById("audio-call-btn").onclick = () => beginCall(false);
+  document.getElementById("video-call-btn").onclick = () => beginCall(true);
 
   // Access gate: ignore letter case and all whitespace (including pasted spaces).
   const gateTranslations = {
@@ -1450,6 +1696,57 @@
   };
 
   applyLanguage(currentLang);
+</script>
+<script>
+(() => {
+  let installPrompt = null;
+  const overlay = document.getElementById('pwa-install-overlay');
+  const installButton = document.getElementById('pwa-install-now');
+  const laterButton = document.getElementById('pwa-install-later');
+  const help = document.getElementById('pwa-install-help');
+  const title = document.getElementById('pwa-install-title');
+  const description = document.getElementById('pwa-install-description');
+  const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  const showInstallOffer = () => {
+    if (!overlay || isStandalone()) return;
+    overlay.style.display = 'flex';
+    if (!installPrompt) help.style.display = 'block';
+  };
+  window.addEventListener('beforeinstallprompt', event => {
+    event.preventDefault(); installPrompt = event;
+    installButton.textContent = 'Установить приложение';
+    help.style.display = 'none';
+  });
+  window.addEventListener('appinstalled', () => {
+    installPrompt = null; if (overlay) overlay.style.display = 'none';
+  });
+  installButton?.addEventListener('click', async () => {
+    if (!installPrompt) {
+      help.style.display = 'block';
+      description.textContent = 'Установка зависит от браузера. Открой меню браузера и выбери «Установить приложение» или «Добавить на главный экран».';
+      return;
+    }
+    installPrompt.prompt();
+    await installPrompt.userChoice;
+    installPrompt = null;
+    overlay.style.display = 'none';
+  });
+  laterButton?.addEventListener('click', () => { overlay.style.display = 'none'; });
+  // Offer installation on each fresh visit, after the access-code screen has been passed.
+  const gate = document.getElementById('word-gate');
+  if (gate) {
+    const observer = new MutationObserver(() => {
+      if (getComputedStyle(gate).display === 'none') {
+        observer.disconnect(); setTimeout(showInstallOffer, 500);
+      }
+    });
+    observer.observe(gate, {attributes:true, attributeFilter:['style','class']});
+    if (getComputedStyle(gate).display === 'none') setTimeout(showInstallOffer, 700);
+  } else { setTimeout(showInstallOffer, 1200); }
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(err => console.warn('PulseChat offline setup:', err)));
+  }
+})();
 </script>
 </body>
 </html>
