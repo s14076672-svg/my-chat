@@ -1,83 +1,200 @@
+
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PulseChat — Мессенджер</title>
+  <title>PulseChat — Merry Christmas!</title>
   <style>
     :root {
-      --bg-main: #0f1117;
-      --bg-sidebar: #161922;
-      --bg-chat: #12151e;
-      --bg-card: #1e2230;
-      --bg-hover: #262b3d;
-      --accent: #4f8cff;
-      --accent-hover: #3b76e8;
-      --mine-msg: #2b5278;
-      --other-msg: #222634;
-      --text-main: #f1f3f9;
-      --text-muted: #8b93a7;
-      --border: #272c3d;
-      --danger: #e55353;
-      --success: #3fb950;
+      --bg-main: #0c141d;
+      --bg-sidebar: #111d29;
+      --bg-chat: #0e1824;
+      --bg-card: #172738;
+      --bg-hover: #1f344b;
+      --accent: #e63946;
+      --accent-hover: #cf2b38;
+      --gold: #ffd166;
+      --pine: #2a9d8f;
+      --mine-msg: #1e4d47;
+      --other-msg: #1b2c3f;
+      --text-main: #f4f8fc;
+      --text-muted: #98b0c7;
+      --border: #274059;
+      --danger: #ff6b6b;
+      --success: #52d681;
     }
 
     * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg-main); color: var(--text-main); height: 100vh; overflow: hidden; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #173049, var(--bg-main) 65%);
+      color: var(--text-main);
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .snowflakes {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 200;
+      overflow: hidden;
+    }
+    .flake {
+      position: absolute;
+      top: -20px;
+      color: rgba(255, 255, 255, 0.75);
+      font-size: 14px;
+      animation: fall linear infinite;
+      user-select: none;
+    }
+    @keyframes fall {
+      to { transform: translateY(110vh) rotate(360deg); }
+    }
 
     #auth-screen {
-      position: fixed; inset: 0; background: radial-gradient(circle at top, #1b2238, #0b0d13);
-      display: flex; align-items: center; justify-content: center; z-index: 100; padding: 16px;
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(230, 57, 70, 0.25), transparent 45%),
+        radial-gradient(circle at 80% 10%, rgba(255, 209, 102, 0.22), transparent 45%),
+        radial-gradient(circle at top, #19354f, #091018 75%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
     }
     .auth-card {
-      background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px;
-      padding: 28px; width: 100%; max-width: 380px; box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+      background: rgba(23, 39, 56, 0.95);
+      border: 1px solid rgba(255, 209, 102, 0.45);
+      border-radius: 20px;
+      padding: 28px;
+      width: 100%;
+      max-width: 395px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 30px rgba(255, 209, 102, 0.12);
+      backdrop-filter: blur(8px);
     }
-    .auth-tabs { display: flex; gap: 8px; margin-bottom: 20px; background: var(--bg-main); padding: 4px; border-radius: 10px; }
+    .ny-badge {
+      display: inline-block;
+      width: 100%;
+      text-align: center;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(230,57,70,0.28), rgba(42,157,143,0.28));
+      border: 1px solid rgba(255, 209, 102, 0.4);
+      color: var(--gold);
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin-bottom: 12px;
+      letter-spacing: 0.02em;
+    }
+    .lang-switcher {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .lang-btn {
+      flex: 1;
+      padding: 6px 8px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-main);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .lang-btn.active {
+      background: var(--pine);
+      border-color: var(--gold);
+      color: #fff;
+    }
+    .auth-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      background: var(--bg-main);
+      padding: 4px;
+      border-radius: 12px;
+    }
     .auth-tab {
-      flex: 1; padding: 8px; border: none; border-radius: 8px; background: transparent;
-      color: var(--text-muted); font-weight: 600; cursor: pointer; transition: 0.2s;
+      flex: 1;
+      padding: 8px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
     }
     .auth-tab.active { background: var(--accent); color: #fff; }
-    .auth-card h2 { margin: 0 0 6px; font-size: 1.35rem; text-align: center; }
-    .auth-sub { text-align: center; color: var(--text-muted); font-size: 0.85rem; margin-bottom: 20px; }
+    .auth-card h2 { margin: 0 0 6px; font-size: 1.38rem; text-align: center; }
+    .auth-sub { text-align: center; color: var(--text-muted); font-size: 0.85rem; margin-bottom: 18px; }
 
     .avatar-picker { display: flex; flex-direction: column; align-items: center; margin-bottom: 16px; }
     .avatar-preview {
-      width: 72px; height: 72px; border-radius: 50%; background: var(--bg-main);
-      border: 2px dashed var(--accent); display: flex; align-items: center;
-      justify-content: center; font-size: 1.6rem; color: var(--text-muted); cursor: pointer; overflow: hidden;
+      width: 74px; height: 74px; border-radius: 50%; background: var(--bg-main);
+      border: 2px dashed var(--gold); display: flex; align-items: center;
+      justify-content: center; font-size: 1.6rem; color: var(--gold); cursor: pointer; overflow: hidden;
     }
     .avatar-preview img { width: 100%; height: 100%; object-fit: cover; }
-    .avatar-hint { font-size: 0.78rem; color: var(--accent); margin-top: 6px; cursor: pointer; }
+    .avatar-hint { font-size: 0.8rem; color: var(--gold); margin-top: 6px; cursor: pointer; }
 
     .field { margin-bottom: 12px; }
     .field input {
-      width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--bg-main); color: var(--text-main); font-size: 0.95rem; outline: none;
+      width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--bg-main); color: var(--text-main); font-size: 0.96rem; outline: none;
     }
-    .field input:focus { border-color: var(--accent); }
+    .field input:focus { border-color: var(--gold); }
     .btn-primary {
-      width: 100%; padding: 12px; border: none; border-radius: 10px; background: var(--accent);
-      color: #fff; font-weight: 600; font-size: 0.95rem; cursor: pointer; transition: 0.2s;
+      width: 100%; padding: 12px; border: none; border-radius: 12px;
+      background: linear-gradient(90deg, var(--accent), #d62839);
+      color: #fff; font-weight: 700; font-size: 0.98rem; cursor: pointer; transition: 0.2s;
     }
-    .btn-primary:hover { background: var(--accent-hover); }
-    .error-text { color: var(--danger); font-size: 0.83rem; margin-top: 10px; text-align: center; min-height: 18px; word-break: break-word; }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .error-text { color: var(--danger); font-size: 0.84rem; margin-top: 10px; text-align: center; min-height: 18px; word-break: break-word; }
 
     .layout { display: flex; height: 100vh; width: 100%; }
     .sidebar {
-      width: 300px; background: var(--bg-sidebar); border-right: 1px solid var(--border);
+      width: 315px; background: var(--bg-sidebar); border-right: 1px solid var(--border);
       display: flex; flex-direction: column; flex-shrink: 0;
     }
+
+    .ny-menu-banner {
+      margin: 10px 12px 0;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(230, 57, 70, 0.26), rgba(42, 157, 143, 0.26));
+      border: 1px solid rgba(255, 209, 102, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+    }
+    .ny-menu-title { font-weight: 800; font-size: 0.95rem; color: var(--gold); }
+    .ny-menu-sub { font-size: 0.74rem; color: var(--text-main); opacity: 0.9; }
+
+    .sidebar-lang-row {
+      display: flex;
+      gap: 6px;
+      padding: 10px 12px 0;
+    }
+
     .profile-bar {
-      padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex;
-      align-items: center; justify-content: space-between; gap: 10px; background: rgba(0,0,0,0.15);
+      padding: 12px 14px; border-bottom: 1px solid var(--border); display: flex;
+      align-items: center; justify-content: space-between; gap: 10px;
     }
     .profile-info { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .avatar {
-      width: 40px; height: 40px; border-radius: 50%; background: var(--accent); color: #fff;
+      width: 40px; height: 40px; border-radius: 50%; background: var(--pine); color: #fff;
       display: flex; align-items: center; justify-content: center; font-weight: 700;
       flex-shrink: 0; overflow: hidden; font-size: 0.95rem; position: relative;
+      border: 1px solid rgba(255, 209, 102, 0.35);
     }
     .avatar img { width: 100%; height: 100%; object-fit: cover; }
     .avatar.clickable { cursor: pointer; }
@@ -85,41 +202,41 @@
       content: '📷'; position: absolute; inset: 0; background: rgba(0,0,0,0.55);
       display: flex; align-items: center; justify-content: center; font-size: 0.9rem;
     }
-    .profile-name { font-weight: 600; font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .profile-name { font-weight: 700; font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .profile-tag { font-size: 0.75rem; color: var(--success); }
     .icon-btn {
       background: var(--bg-card); border: 1px solid var(--border); color: var(--text-muted);
-      border-radius: 8px; padding: 6px 10px; cursor: pointer; font-size: 0.8rem;
+      border-radius: 9px; padding: 6px 10px; cursor: pointer; font-size: 0.8rem;
     }
-    .icon-btn:hover { color: #fff; border-color: var(--text-muted); }
+    .icon-btn:hover { color: #fff; border-color: var(--gold); }
 
     .add-friend-box { padding: 12px; border-bottom: 1px solid var(--border); }
     .add-friend-row { display: flex; gap: 6px; }
     .add-friend-row input {
-      flex: 1; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
+      flex: 1; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--border);
       background: var(--bg-main); color: #fff; font-size: 0.85rem; outline: none;
     }
     .add-friend-row button {
-      padding: 8px 12px; border: none; border-radius: 8px; background: var(--accent);
-      color: #fff; font-weight: 600; cursor: pointer; font-size: 0.85rem;
+      padding: 8px 13px; border: none; border-radius: 9px; background: var(--pine);
+      color: #fff; font-weight: 700; cursor: pointer; font-size: 0.9rem;
     }
     #friend-status { font-size: 0.76rem; margin-top: 6px; min-height: 15px; color: var(--text-muted); }
 
     .chat-list { flex: 1; overflow-y: auto; padding: 8px; }
-    .section-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); padding: 8px 10px 4px; }
+    .section-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--gold); padding: 8px 10px 4px; }
     .chat-item {
-      display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 10px;
-      cursor: pointer; transition: 0.15s; margin-bottom: 2px;
+      display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 12px;
+      cursor: pointer; transition: 0.15s; margin-bottom: 3px;
     }
     .chat-item:hover { background: var(--bg-hover); }
-    .chat-item.active { background: rgba(79, 140, 255, 0.18); border: 1px solid rgba(79, 140, 255, 0.35); }
+    .chat-item.active { background: rgba(255, 209, 102, 0.14); border: 1px solid rgba(255, 209, 102, 0.45); }
     .chat-item-info { min-width: 0; flex: 1; }
     .chat-item-title { font-weight: 600; font-size: 0.92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .chat-item-sub { font-size: 0.76rem; color: var(--text-muted); }
 
     .chat-area { flex: 1; display: flex; flex-direction: column; background: var(--bg-chat); min-width: 0; }
     .chat-header {
-      padding: 14px 20px; border-bottom: 1px solid var(--border); background: var(--bg-sidebar);
+      padding: 13px 20px; border-bottom: 1px solid var(--border); background: var(--bg-sidebar);
       display: flex; align-items: center; gap: 12px;
     }
     .mobile-back { display: none; background: none; border: none; color: #fff; font-size: 1.2rem; cursor: pointer; }
@@ -127,17 +244,19 @@
 
     .msg-row { display: flex; align-items: flex-end; gap: 8px; max-width: 78%; }
     .msg-row.mine { align-self: flex-end; flex-direction: row-reverse; }
-    .msg-avatar { width: 32px; height: 32px; border-radius: 50%; background: #333b52; flex-shrink: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700; }
+    .msg-avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--bg-card); flex-shrink: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700; }
     .msg-avatar img { width: 100%; height: 100%; object-fit: cover; }
     .msg-bubble {
       background: var(--other-msg); padding: 9px 13px; border-radius: 14px;
       border-bottom-left-radius: 4px; word-wrap: break-word; line-height: 1.4;
+      border: 1px solid rgba(255, 255, 255, 0.05);
     }
     .msg-row.mine .msg-bubble {
       background: var(--mine-msg); border-bottom-left-radius: 14px; border-bottom-right-radius: 4px;
+      border-color: rgba(255, 209, 102, 0.25);
     }
     .msg-meta { display: flex; justify-content: space-between; gap: 12px; font-size: 0.72rem; color: var(--text-muted); margin-bottom: 3px; }
-    .msg-row.mine .msg-meta { color: #9dc5f8; }
+    .msg-row.mine .msg-meta { color: var(--gold); }
     .msg-text { font-size: 0.94rem; }
 
     .chat-input-bar {
@@ -145,12 +264,13 @@
       display: flex; gap: 10px;
     }
     .chat-input-bar input {
-      flex: 1; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border);
+      flex: 1; padding: 12px 14px; border-radius: 11px; border: 1px solid var(--border);
       background: var(--bg-main); color: #fff; outline: none; font-size: 0.95rem;
     }
+    .chat-input-bar input:focus { border-color: var(--gold); }
     .chat-input-bar button {
-      padding: 0 20px; border: none; border-radius: 10px; background: var(--accent);
-      color: #fff; font-weight: 600; cursor: pointer;
+      padding: 0 20px; border: none; border-radius: 11px; background: var(--accent);
+      color: #fff; font-weight: 700; cursor: pointer;
     }
 
     @media (max-width: 700px) {
@@ -163,29 +283,37 @@
 </head>
 <body>
 
+<div class="snowflakes" id="snowflakes"></div>
+
 <div id="auth-screen">
   <div class="auth-card">
-    <div class="auth-tabs">
-      <button class="auth-tab active" id="tab-login" type="button">Вход</button>
-      <button class="auth-tab" id="tab-register" type="button">Регистрация</button>
+    <div class="ny-badge" id="auth-banner">🎄 Merry Christmas! ❄️</div>
+    <div class="lang-switcher">
+      <button type="button" class="lang-btn active" data-lang="en">EN</button>
+      <button type="button" class="lang-btn" data-lang="ru">RU</button>
+      <button type="button" class="lang-btn" data-lang="sr">SR</button>
     </div>
-    <h2 id="auth-title">С возвращением</h2>
-    <div class="auth-sub" id="auth-subtitle">Введи свой никнейм и пароль</div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tab-login" type="button">Sign in</button>
+      <button class="auth-tab" id="tab-register" type="button">Sign up</button>
+    </div>
+    <h2 id="auth-title">Welcome back</h2>
+    <div class="auth-sub" id="auth-subtitle">Sign in with nickname and password — no API key</div>
 
     <div class="avatar-picker" id="register-avatar-block" style="display:none;">
-      <label class="avatar-preview" for="reg-avatar-input" id="reg-avatar-preview">+</label>
-      <label class="avatar-hint" for="reg-avatar-input">Выбрать аватарку (необязательно)</label>
+      <label class="avatar-preview" for="reg-avatar-input" id="reg-avatar-preview">🎅</label>
+      <label class="avatar-hint" for="reg-avatar-input" id="reg-avatar-hint">Choose avatar (optional)</label>
       <input type="file" id="reg-avatar-input" accept="image/*" hidden>
     </div>
 
     <form id="auth-form">
       <div class="field">
-        <input type="text" id="auth-username" placeholder="Никнейм (латиница/цифры, 3–20 симв.)" minlength="3" maxlength="20" required>
+        <input type="text" id="auth-username" placeholder="Nickname (letters/digits, 3–20 chars)" minlength="3" maxlength="20" required>
       </div>
       <div class="field">
-        <input type="password" id="auth-password" placeholder="Пароль (минимум 6 символов)" minlength="6" required>
+        <input type="password" id="auth-password" placeholder="Password (min. 6 characters)" minlength="6" required>
       </div>
-      <button type="submit" class="btn-primary" id="auth-submit-btn">Войти</button>
+      <button type="submit" class="btn-primary" id="auth-submit-btn">Sign in</button>
       <div class="error-text" id="auth-error"></div>
     </form>
   </div>
@@ -193,37 +321,51 @@
 
 <div class="layout">
   <aside class="sidebar" id="sidebar">
+    <div class="ny-menu-banner">
+      <div>
+        <div class="ny-menu-title" id="menu-banner-title">🎄 Merry Christmas!</div>
+        <div class="ny-menu-sub" id="menu-banner-sub">PulseChat Main Menu</div>
+      </div>
+      <span style="font-size:1.35rem;">✨</span>
+    </div>
+
+    <div class="sidebar-lang-row">
+      <button type="button" class="lang-btn active" data-lang="en">EN</button>
+      <button type="button" class="lang-btn" data-lang="ru">RU</button>
+      <button type="button" class="lang-btn" data-lang="sr">SR</button>
+    </div>
+
     <div class="profile-bar">
       <div class="profile-info">
-        <label class="avatar clickable" for="change-avatar-input" id="my-avatar" title="Сменить аватарку">?</label>
+        <label class="avatar clickable" for="change-avatar-input" id="my-avatar" title="Change avatar">?</label>
         <input type="file" id="change-avatar-input" accept="image/*" hidden>
         <div>
-          <div class="profile-name" id="my-username">Загрузка...</div>
-          <div class="profile-tag">● в сети</div>
+          <div class="profile-name" id="my-username">Loading...</div>
+          <div class="profile-tag" id="status-online">● online</div>
         </div>
       </div>
-      <button class="icon-btn" id="logout-btn" title="Выйти">Выход</button>
+      <button class="icon-btn" id="logout-btn" title="Sign out">Log out</button>
     </div>
 
     <div class="add-friend-box">
       <div class="add-friend-row">
-        <input type="text" id="friend-search-input" placeholder="Добавить друга по нику...">
+        <input type="text" id="friend-search-input" placeholder="Add friend by nickname...">
         <button id="add-friend-btn" type="button">+</button>
       </div>
       <div id="friend-status"></div>
     </div>
 
     <div class="chat-list">
-      <div class="section-label">Каналы</div>
+      <div class="section-label" id="section-channels">Channels</div>
       <div class="chat-item active" id="global-chat-item">
-        <div class="avatar" style="background:#385999;">🌐</div>
+        <div class="avatar" style="background:#b52b38;">🎄</div>
         <div class="chat-item-info">
-          <div class="chat-item-title">Общий чат</div>
-          <div class="chat-item-sub">Все участники</div>
+          <div class="chat-item-title" id="global-title">General chat</div>
+          <div class="chat-item-sub" id="global-sub">Everyone</div>
         </div>
       </div>
 
-      <div class="section-label">Друзья (<span id="friends-count">0</span>)</div>
+      <div class="section-label"><span id="section-friends">Friends</span> (<span id="friends-count">0</span>)</div>
       <div id="friends-list"></div>
     </div>
   </aside>
@@ -231,18 +373,18 @@
   <main class="chat-area hidden-mobile" id="chat-area">
     <header class="chat-header">
       <button class="mobile-back" id="mobile-back-btn" type="button">←</button>
-      <div class="avatar" id="active-chat-avatar" style="background:#385999;">🌐</div>
+      <div class="avatar" id="active-chat-avatar" style="background:#b52b38;">🎄</div>
       <div>
-        <div class="chat-item-title" id="active-chat-title">Общий чат</div>
-        <div class="chat-item-sub" id="active-chat-sub">Публичная комната</div>
+        <div class="chat-item-title" id="active-chat-title">General chat</div>
+        <div class="chat-item-sub" id="active-chat-sub">Public room • Merry Christmas!</div>
       </div>
     </header>
 
     <div id="messages"></div>
 
     <form class="chat-input-bar" id="chat-form">
-      <input type="text" id="msg-input" placeholder="Написать сообщение..." maxlength="500" autocomplete="off" required>
-      <button type="submit">Отправить</button>
+      <input type="text" id="msg-input" placeholder="Write a Christmas message..." maxlength="500" autocomplete="off" required>
+      <button type="submit" id="send-btn">Send</button>
     </form>
   </main>
 </div>
@@ -250,6 +392,521 @@
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
   import {
-    getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
-    onAuthStateChanged, signOut
+    getDatabase, ref, set, get, push, update, onValue, off, serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+  const I18N = {
+    en: {
+      pageTitle: "PulseChat — Merry Christmas!",
+      banner: "🎄 Merry Christmas! ❄️",
+      menuTitle: "🎄 Merry Christmas!",
+      menuSub: "PulseChat Main Menu",
+      tabLogin: "Sign in",
+      tabRegister: "Sign up",
+      loginTitle: "Welcome back",
+      registerTitle: "Create account",
+      loginSub: "Sign in with nickname and password — no API key",
+      registerSub: "Choose a nickname and password",
+      avatarHint: "Choose avatar (optional)",
+      usernamePlaceholder: "Nickname (letters/digits, 3–20 chars)",
+      passwordPlaceholder: "Password (min. 6 characters)",
+      loginBtn: "Sign in",
+      registerBtn: "Sign up",
+      loading: "Loading...",
+      online: "● online",
+      logout: "Log out",
+      changeAvatarTitle: "Change avatar",
+      addFriendPlaceholder: "Add friend by nickname...",
+      channels: "Channels",
+      globalTitle: "General chat",
+      globalSub: "Everyone",
+      friendsLabel: "Friends",
+      dmSub: "Direct messages",
+      dmHeaderSub: "Direct chat",
+      globalHeaderSub: "Public room • Merry Christmas!",
+      msgPlaceholder: "Write a Christmas message...",
+      sendBtn: "Send",
+      errShortNick: "Nickname must be at least 3 Latin letters or digits.",
+      errNickTaken: "This nickname is already taken!",
+      errNotFound: "User not found. Switch to Sign up.",
+      errWrongCreds: "Invalid nickname or password.",
+      errDbPrefix: "Database error: ",
+      friendSelf: "You cannot add yourself.",
+      friendNotFound: "User not found.",
+      friendAdded: "Added to friends!"
+    },
+    ru: {
+      pageTitle: "PulseChat — С Рождеством!",
+      banner: "🎄 Merry Christmas! ❄️",
+      menuTitle: "🎄 Merry Christmas!",
+      menuSub: "Главное меню PulseChat",
+      tabLogin: "Вход",
+      tabRegister: "Регистрация",
+      loginTitle: "С возвращением",
+      registerTitle: "Создать аккаунт",
+      loginSub: "Вход по никнейму и паролю — без API key",
+      registerSub: "Придумай никнейм и пароль",
+      avatarHint: "Выбрать аватарку (необязательно)",
+      usernamePlaceholder: "Никнейм (латиница/цифры, 3–20 симв.)",
+      passwordPlaceholder: "Пароль (минимум 6 символов)",
+      loginBtn: "Войти",
+      registerBtn: "Зарегистрироваться",
+      loading: "Загрузка...",
+      online: "● в сети",
+      logout: "Выход",
+      changeAvatarTitle: "Сменить аватарку",
+      addFriendPlaceholder: "Добавить друга по нику...",
+      channels: "Каналы",
+      globalTitle: "Общий чат",
+      globalSub: "Все участники",
+      friendsLabel: "Друзья",
+      dmSub: "Личные сообщения",
+      dmHeaderSub: "Личный чат",
+      globalHeaderSub: "Публичная комната • Merry Christmas!",
+      msgPlaceholder: "Написать рождественское сообщение...",
+      sendBtn: "Отправить",
+      errShortNick: "Ник должен содержать минимум 3 латинские буквы или цифры.",
+      errNickTaken: "Этот никнейм уже занят!",
+      errNotFound: "Пользователь не найден. Переключись на «Регистрация».",
+      errWrongCreds: "Неверный никнейм или пароль.",
+      errDbPrefix: "Ошибка базы: ",
+      friendSelf: "Нельзя добавить самого себя.",
+      friendNotFound: "Пользователь не найден.",
+      friendAdded: "Добавлен в друзья!"
+    },
+    sr: {
+      pageTitle: "PulseChat — Srećan Božić!",
+      banner: "🎄 Merry Christmas! ❄️",
+      menuTitle: "🎄 Merry Christmas!",
+      menuSub: "Glavni meni PulseChat",
+      tabLogin: "Prijava",
+      tabRegister: "Registracija",
+      loginTitle: "Dobro došli nazad",
+      registerTitle: "Napravi nalog",
+      loginSub: "Prijava nadimkom i lozinkom — bez API ključa",
+      registerSub: "Izaberi nadimak i lozinku",
+      avatarHint: "Izaberi avatar (opcionalno)",
+      usernamePlaceholder: "Nadimak (slova/cifre, 3–20 znakova)",
+      passwordPlaceholder: "Lozinka (najmanje 6 znakova)",
+      loginBtn: "Prijavi se",
+      registerBtn: "Registruj se",
+      loading: "Učitavanje...",
+      online: "● na mreži",
+      logout: "Odjavi se",
+      changeAvatarTitle: "Promeni avatar",
+      addFriendPlaceholder: "Dodaj prijatelja po nadimku...",
+      channels: "Kanali",
+      globalTitle: "Opšti ćaskanje",
+      globalSub: "Svi članovi",
+      friendsLabel: "Prijatelji",
+      dmSub: "Direktne poruke",
+      dmHeaderSub: "Privatni ćaskanje",
+      globalHeaderSub: "Javna soba • Merry Christmas!",
+      msgPlaceholder: "Napiši božićnu poruku...",
+      sendBtn: "Pošalji",
+      errShortNick: "Nadimak mora imati najmanje 3 latinična slova ili cifre.",
+      errNickTaken: "Ovaj nadimak je već zauzet!",
+      errNotFound: "Korisnik nije pronađen. Prebaci na „Registracija“.",
+      errWrongCreds: "Pogrešan nadimak ili lozinka.",
+      errDbPrefix: "Greška baze: ",
+      friendSelf: "Ne možeš dodati samog sebe.",
+      friendNotFound: "Korisnik nije pronađen.",
+      friendAdded: "Dodato u prijatelje!"
+    }
+  };
+
+  let currentLang = localStorage.getItem("pulsechat_lang") || "en";
+  if (!I18N[currentLang]) currentLang = "en";
+  const t = () => I18N[currentLang];
+
+  const app = initializeApp({
+    databaseURL: "https://my-chat-site-18010-default-rtdb.firebaseio.com"
+  });
+  const db = getDatabase(app);
+
+  const snowContainer = document.getElementById("snowflakes");
+  const symbols = ["❄", "✦", "❅", "•"];
+  for (let i = 0; i < 28; i++) {
+    const flake = document.createElement("div");
+    flake.className = "flake";
+    flake.textContent = symbols[i % symbols.length];
+    flake.style.left = Math.random() * 100 + "vw";
+    flake.style.fontSize = (10 + Math.random() * 12) + "px";
+    flake.style.animationDuration = (7 + Math.random() * 9) + "s";
+    flake.style.animationDelay = (-Math.random() * 10) + "s";
+    snowContainer.appendChild(flake);
   }
+
+  let isRegisterMode = false;
+  let pendingAvatarBase64 = "";
+  let currentUserId = null;
+  let currentProfile = null;
+  let usersCache = {};
+  let activeRoomId = "global";
+  let currentRoomRef = null;
+
+  function applyLanguage(lang) {
+    currentLang = I18N[lang] ? lang : "en";
+    localStorage.setItem("pulsechat_lang", currentLang);
+    document.documentElement.lang = currentLang;
+
+    const d = t();
+    document.title = d.pageTitle;
+    document.getElementById("auth-banner").textContent = d.banner;
+    document.getElementById("menu-banner-title").textContent = d.menuTitle;
+    document.getElementById("menu-banner-sub").textContent = d.menuSub;
+    document.getElementById("tab-login").textContent = d.tabLogin;
+    document.getElementById("tab-register").textContent = d.tabRegister;
+    document.getElementById("auth-title").textContent = isRegisterMode ? d.registerTitle : d.loginTitle;
+    document.getElementById("auth-subtitle").textContent = isRegisterMode ? d.registerSub : d.loginSub;
+    document.getElementById("reg-avatar-hint").textContent = d.avatarHint;
+    document.getElementById("auth-username").placeholder = d.usernamePlaceholder;
+    document.getElementById("auth-password").placeholder = d.passwordPlaceholder;
+    document.getElementById("auth-submit-btn").textContent = isRegisterMode ? d.registerBtn : d.loginBtn;
+    if (!currentProfile) document.getElementById("my-username").textContent = d.loading;
+    document.getElementById("status-online").textContent = d.online;
+    document.getElementById("logout-btn").textContent = d.logout;
+    document.getElementById("my-avatar").title = d.changeAvatarTitle;
+    document.getElementById("friend-search-input").placeholder = d.addFriendPlaceholder;
+    document.getElementById("section-channels").textContent = d.channels;
+    document.getElementById("global-title").textContent = d.globalTitle;
+    document.getElementById("global-sub").textContent = d.globalSub;
+    document.getElementById("section-friends").textContent = d.friendsLabel;
+    document.getElementById("msg-input").placeholder = d.msgPlaceholder;
+    document.getElementById("send-btn").textContent = d.sendBtn;
+
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.lang === currentLang);
+    });
+
+    if (activeRoomId === "global") {
+      document.getElementById("active-chat-title").textContent = d.globalTitle;
+      document.getElementById("active-chat-sub").textContent = d.globalHeaderSub;
+    } else if (currentUserId && currentProfile) {
+      const friendUid = activeRoomId.split("_").find((id) => id !== currentUserId);
+      const fData = usersCache[friendUid];
+      if (fData) {
+        document.getElementById("active-chat-title").textContent = fData.username;
+        document.getElementById("active-chat-sub").textContent = d.dmHeaderSub;
+      }
+    }
+    renderFriendsList();
+  }
+
+  document.querySelectorAll(".lang-btn").forEach((btn) => {
+    btn.addEventListener("click", () => applyLanguage(btn.dataset.lang));
+  });
+
+  function normalizeNick(nick) {
+    return nick.trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, (m) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[m]));
+  }
+
+  async function hashPassword(cleanNick, password) {
+    const data = new TextEncoder().encode(`pulsechat_ny:${cleanNick}:${password}`);
+    const digest = await crypto.subtle.digest("SHA-256", data);
+    return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  function compressImage(file) {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const size = 128;
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext("2d");
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          resolve(canvas.toDataURL("image/jpeg", 0.78));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function renderAvatar(el, avatarUrl, fallbackText) {
+    el.innerHTML = "";
+    if (avatarUrl) {
+      const img = document.createElement("img");
+      img.src = avatarUrl;
+      el.appendChild(img);
+    } else {
+      el.textContent = (fallbackText || "?").slice(0, 2).toUpperCase();
+    }
+  }
+
+  const tabLogin = document.getElementById("tab-login");
+  const tabRegister = document.getElementById("tab-register");
+  const regAvatarBlock = document.getElementById("register-avatar-block");
+  const authError = document.getElementById("auth-error");
+
+  function setAuthMode(register) {
+    isRegisterMode = register;
+    authError.textContent = "";
+    tabLogin.classList.toggle("active", !register);
+    tabRegister.classList.toggle("active", register);
+    regAvatarBlock.style.display = register ? "flex" : "none";
+    applyLanguage(currentLang);
+  }
+
+  tabLogin.onclick = () => setAuthMode(false);
+  tabRegister.onclick = () => setAuthMode(true);
+
+  document.getElementById("reg-avatar-input").onchange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    pendingAvatarBase64 = await compressImage(file);
+    renderAvatar(document.getElementById("reg-avatar-preview"), pendingAvatarBase64, "");
+  };
+
+  function startSession(uid, rawNick, cleanNick, avatar) {
+    currentUserId = uid;
+    localStorage.setItem("pulsechat_uid", uid);
+    document.getElementById("auth-screen").style.display = "none";
+
+    onValue(ref(db, "users"), (snap) => {
+      usersCache = snap.val() || {};
+      currentProfile = usersCache[uid] || {
+        username: rawNick || cleanNick,
+        usernameLower: cleanNick,
+        avatar: avatar || ""
+      };
+      document.getElementById("my-username").textContent = currentProfile.username;
+      renderAvatar(document.getElementById("my-avatar"), currentProfile.avatar, currentProfile.username);
+      renderFriendsList();
+    });
+
+    const d = t();
+    openRoom("global", d.globalTitle, d.globalHeaderSub, null, "🎄");
+  }
+
+  document.getElementById("auth-form").onsubmit = async (e) => {
+    e.preventDefault();
+    authError.textContent = "";
+    const d = t();
+
+    const rawNick = document.getElementById("auth-username").value.trim();
+    const cleanNick = normalizeNick(rawNick);
+    const password = document.getElementById("auth-password").value;
+
+    if (cleanNick.length < 3) {
+      authError.textContent = d.errShortNick;
+      return;
+    }
+
+    try {
+      const passHash = await hashPassword(cleanNick, password);
+      const nickSnap = await get(ref(db, `usernames/${cleanNick}`));
+
+      if (isRegisterMode) {
+        if (nickSnap.exists()) {
+          authError.textContent = d.errNickTaken;
+          return;
+        }
+        const uid = `nick_${cleanNick}`;
+        await set(ref(db, `usernames/${cleanNick}`), uid);
+        await set(ref(db, `users/${uid}`), {
+          username: rawNick,
+          usernameLower: cleanNick,
+          passwordHash: passHash,
+          avatar: pendingAvatarBase64 || ""
+        });
+        startSession(uid, rawNick, cleanNick, pendingAvatarBase64);
+      } else {
+        if (!nickSnap.exists()) {
+          authError.textContent = d.errNotFound;
+          return;
+        }
+        const uid = nickSnap.val();
+        const userSnap = await get(ref(db, `users/${uid}`));
+        const userData = userSnap.val() || {};
+        if (!userData.passwordHash || userData.passwordHash !== passHash) {
+          authError.textContent = d.errWrongCreds;
+          return;
+        }
+        startSession(uid, userData.username || rawNick, cleanNick, userData.avatar || "");
+      }
+    } catch (err) {
+      authError.textContent = d.errDbPrefix + (err.message || "PERMISSION_DENIED");
+    }
+  };
+
+  const savedUid = localStorage.getItem("pulsechat_uid");
+  if (savedUid) {
+    const clean = savedUid.replace(/^nick_/, "");
+    startSession(savedUid, clean, clean, "");
+  }
+
+  document.getElementById("change-avatar-input").onchange = async (e) => {
+    const file = e.target.files[0];
+    if (!file || !currentUserId) return;
+    const base64 = await compressImage(file);
+    await update(ref(db, `users/${currentUserId}`), { avatar: base64 });
+  };
+
+  document.getElementById("logout-btn").onclick = () => {
+    localStorage.removeItem("pulsechat_uid");
+    currentUserId = null;
+    if (currentRoomRef) off(currentRoomRef);
+    document.getElementById("auth-screen").style.display = "flex";
+  };
+
+  document.getElementById("add-friend-btn").onclick = async () => {
+    const input = document.getElementById("friend-search-input");
+    const status = document.getElementById("friend-status");
+    const targetClean = normalizeNick(input.value);
+    const d = t();
+    status.style.color = "var(--text-muted)";
+
+    if (!targetClean || !currentUserId) return;
+    if (currentProfile && targetClean === currentProfile.usernameLower) {
+      status.style.color = "var(--danger)";
+      status.textContent = d.friendSelf;
+      return;
+    }
+
+    const snap = await get(ref(db, `usernames/${targetClean}`));
+    if (!snap.exists()) {
+      status.style.color = "var(--danger)";
+      status.textContent = d.friendNotFound;
+      return;
+    }
+
+    const friendUid = snap.val();
+    await set(ref(db, `users/${currentUserId}/friends/${friendUid}`), true);
+    await set(ref(db, `users/${friendUid}/friends/${currentUserId}`), true);
+
+    input.value = "";
+    status.style.color = "var(--success)";
+    status.textContent = d.friendAdded;
+    setTimeout(() => { status.textContent = ""; }, 2500);
+  };
+
+  function renderFriendsList() {
+    const listEl = document.getElementById("friends-list");
+    const friendsObj = (currentProfile && currentProfile.friends) || {};
+    const friendUids = Object.keys(friendsObj);
+    document.getElementById("friends-count").textContent = friendUids.length;
+    listEl.innerHTML = "";
+    const d = t();
+
+    friendUids.forEach((fUid) => {
+      const fData = usersCache[fUid];
+      if (!fData || !currentUserId) return;
+      const roomId = [currentUserId, fUid].sort().join("_");
+
+      const item = document.createElement("div");
+      item.className = "chat-item" + (activeRoomId === roomId ? " active" : "");
+
+      const av = document.createElement("div");
+      av.className = "avatar";
+      renderAvatar(av, fData.avatar, fData.username);
+
+      const info = document.createElement("div");
+      info.className = "chat-item-info";
+      info.innerHTML = `<div class="chat-item-title">${escapeHtml(fData.username)}</div><div class="chat-item-sub">${escapeHtml(d.dmSub)}</div>`;
+
+      item.append(av, info);
+      item.onclick = () => {
+        openRoom(roomId, fData.username, d.dmHeaderSub, fData.avatar, fData.username);
+        document.getElementById("sidebar").classList.add("hidden-mobile");
+        document.getElementById("chat-area").classList.remove("hidden-mobile");
+      };
+      listEl.appendChild(item);
+    });
+  }
+
+  document.getElementById("global-chat-item").onclick = () => {
+    const d = t();
+    openRoom("global", d.globalTitle, d.globalHeaderSub, null, "🎄");
+    document.getElementById("sidebar").classList.add("hidden-mobile");
+    document.getElementById("chat-area").classList.remove("hidden-mobile");
+  };
+
+  document.getElementById("mobile-back-btn").onclick = () => {
+    document.getElementById("sidebar").classList.remove("hidden-mobile");
+    document.getElementById("chat-area").classList.add("hidden-mobile");
+  };
+
+  function openRoom(roomId, title, subtitle, avatarUrl, fallbackIcon) {
+    if (currentRoomRef) off(currentRoomRef);
+    activeRoomId = roomId;
+
+    document.getElementById("global-chat-item").classList.toggle("active", roomId === "global");
+    renderFriendsList();
+
+    document.getElementById("active-chat-title").textContent = title;
+    document.getElementById("active-chat-sub").textContent = subtitle;
+    renderAvatar(document.getElementById("active-chat-avatar"), avatarUrl, fallbackIcon);
+
+    const messagesDiv = document.getElementById("messages");
+    messagesDiv.innerHTML = "";
+
+    const path = roomId === "global" ? "messages" : `private_messages/${roomId}`;
+    currentRoomRef = ref(db, path);
+
+    onValue(currentRoomRef, (snapshot) => {
+      messagesDiv.innerHTML = "";
+      snapshot.forEach((child) => {
+        const data = child.val();
+        const isMine = currentUserId && data.uid === currentUserId;
+        const sender = usersCache[data.uid] || { username: data.name || "User", avatar: "" };
+
+        const row = document.createElement("div");
+        row.className = "msg-row" + (isMine ? " mine" : "");
+
+        const av = document.createElement("div");
+        av.className = "msg-avatar";
+        renderAvatar(av, sender.avatar, sender.username);
+
+        const bubble = document.createElement("div");
+        bubble.className = "msg-bubble";
+
+        const timeStr = data.time ? new Date(data.time).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
+        bubble.innerHTML = `
+          <div class="msg-meta">
+            <strong>${escapeHtml(sender.username)}</strong>
+            <span>${timeStr}</span>
+          </div>
+          <div class="msg-text">${escapeHtml(data.text)}</div>
+        `;
+
+        row.append(av, bubble);
+        messagesDiv.appendChild(row);
+      });
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    });
+  }
+
+  document.getElementById("chat-form").onsubmit = async (e) => {
+    e.preventDefault();
+    const input = document.getElementById("msg-input");
+    const text = input.value.trim();
+    if (!text || !currentUserId || !currentProfile) return;
+
+    const path = activeRoomId === "global" ? "messages" : `private_messages/${activeRoomId}`;
+    await push(ref(db, path), {
+      uid: currentUserId,
+      name: currentProfile.username,
+      text,
+      time: serverTimestamp()
+    });
+    input.value = "";
+  };
+
+  applyLanguage(currentLang);
+</script>
+</body>
+</html>
