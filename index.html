@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -67,7 +66,7 @@
       padding: 16px;
     }
     .auth-card {
-      background: rgba(23, 39, 56, 0.95);
+      background: rgba(23, 39, 56, 0.96);
       border: 1px solid rgba(255, 209, 102, 0.45);
       border-radius: 20px;
       padding: 28px;
@@ -155,8 +154,10 @@
       background: linear-gradient(90deg, var(--accent), #d62839);
       color: #fff; font-weight: 700; font-size: 0.98rem; cursor: pointer; transition: 0.2s;
     }
-    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-primary:disabled { opacity: 0.6; cursor: wait; }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
     .error-text { color: var(--danger); font-size: 0.84rem; margin-top: 10px; text-align: center; min-height: 18px; word-break: break-word; }
+    .error-text.info { color: var(--gold); }
 
     .layout { display: flex; height: 100vh; width: 100%; }
     .sidebar {
@@ -306,12 +307,12 @@
       <input type="file" id="reg-avatar-input" accept="image/*" hidden>
     </div>
 
-    <form id="auth-form">
+    <form id="auth-form" novalidate>
       <div class="field">
-        <input type="text" id="auth-username" placeholder="Nickname (letters/digits, 3–20 chars)" minlength="3" maxlength="20" required>
+        <input type="text" id="auth-username" placeholder="Nickname (letters/digits, 3–20 chars)" maxlength="20" autocomplete="username">
       </div>
       <div class="field">
-        <input type="password" id="auth-password" placeholder="Password (min. 6 characters)" minlength="6" required>
+        <input type="password" id="auth-password" placeholder="Password (min. 6 characters)" autocomplete="current-password">
       </div>
       <button type="submit" class="btn-primary" id="auth-submit-btn">Sign in</button>
       <div class="error-text" id="auth-error"></div>
@@ -382,8 +383,8 @@
 
     <div id="messages"></div>
 
-    <form class="chat-input-bar" id="chat-form">
-      <input type="text" id="msg-input" placeholder="Write a Christmas message..." maxlength="500" autocomplete="off" required>
+    <form class="chat-input-bar" id="chat-form" novalidate>
+      <input type="text" id="msg-input" placeholder="Write a Christmas message..." maxlength="500" autocomplete="off">
       <button type="submit" id="send-btn">Send</button>
     </form>
   </main>
@@ -412,6 +413,7 @@
       passwordPlaceholder: "Password (min. 6 characters)",
       loginBtn: "Sign in",
       registerBtn: "Sign up",
+      working: "Checking...",
       loading: "Loading...",
       online: "● online",
       logout: "Log out",
@@ -427,9 +429,11 @@
       msgPlaceholder: "Write a Christmas message...",
       sendBtn: "Send",
       errShortNick: "Nickname must be at least 3 Latin letters or digits.",
+      errShortPass: "Password must be at least 6 characters.",
       errNickTaken: "This nickname is already taken!",
       errNotFound: "User not found. Switch to Sign up.",
       errWrongCreds: "Invalid nickname or password.",
+      errPermission: "Database access denied. Check Realtime Database Rules (.read/.write).",
       errDbPrefix: "Database error: ",
       friendSelf: "You cannot add yourself.",
       friendNotFound: "User not found.",
@@ -451,6 +455,7 @@
       passwordPlaceholder: "Пароль (минимум 6 символов)",
       loginBtn: "Войти",
       registerBtn: "Зарегистрироваться",
+      working: "Проверяем...",
       loading: "Загрузка...",
       online: "● в сети",
       logout: "Выход",
@@ -466,9 +471,11 @@
       msgPlaceholder: "Написать рождественское сообщение...",
       sendBtn: "Отправить",
       errShortNick: "Ник должен содержать минимум 3 латинские буквы или цифры.",
+      errShortPass: "Пароль должен быть не короче 6 символов.",
       errNickTaken: "Этот никнейм уже занят!",
       errNotFound: "Пользователь не найден. Переключись на «Регистрация».",
       errWrongCreds: "Неверный никнейм или пароль.",
+      errPermission: "Доступ к базе запрещён. Проверь Rules в Realtime Database (.read/.write).",
       errDbPrefix: "Ошибка базы: ",
       friendSelf: "Нельзя добавить самого себя.",
       friendNotFound: "Пользователь не найден.",
@@ -490,6 +497,7 @@
       passwordPlaceholder: "Lozinka (najmanje 6 znakova)",
       loginBtn: "Prijavi se",
       registerBtn: "Registruj se",
+      working: "Provera...",
       loading: "Učitavanje...",
       online: "● na mreži",
       logout: "Odjavi se",
@@ -505,9 +513,11 @@
       msgPlaceholder: "Napiši božićnu poruku...",
       sendBtn: "Pošalji",
       errShortNick: "Nadimak mora imati najmanje 3 latinična slova ili cifre.",
+      errShortPass: "Lozinka mora imati najmanje 6 znakova.",
       errNickTaken: "Ovaj nadimak je već zauzet!",
       errNotFound: "Korisnik nije pronađen. Prebaci na „Registracija“.",
       errWrongCreds: "Pogrešan nadimak ili lozinka.",
+      errPermission: "Pristup bazi je odbijen. Proveri Realtime Database Rules.",
       errDbPrefix: "Greška baze: ",
       friendSelf: "Ne možeš dodati samog sebe.",
       friendNotFound: "Korisnik nije pronađen.",
@@ -538,10 +548,12 @@
   }
 
   let isRegisterMode = false;
+  let isSubmitting = false;
   let pendingAvatarBase64 = "";
   let currentUserId = null;
   let currentProfile = null;
   let usersCache = {};
+  let usersUnsub = null;
   let activeRoomId = "global";
   let currentRoomRef = null;
 
@@ -562,7 +574,9 @@
     document.getElementById("reg-avatar-hint").textContent = d.avatarHint;
     document.getElementById("auth-username").placeholder = d.usernamePlaceholder;
     document.getElementById("auth-password").placeholder = d.passwordPlaceholder;
-    document.getElementById("auth-submit-btn").textContent = isRegisterMode ? d.registerBtn : d.loginBtn;
+    document.getElementById("auth-submit-btn").textContent = isSubmitting
+      ? d.working
+      : (isRegisterMode ? d.registerBtn : d.loginBtn);
     if (!currentProfile) document.getElementById("my-username").textContent = d.loading;
     document.getElementById("status-online").textContent = d.online;
     document.getElementById("logout-btn").textContent = d.logout;
@@ -598,7 +612,7 @@
   });
 
   function normalizeNick(nick) {
-    return nick.trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
+    return String(nick || "").trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
   }
 
   function escapeHtml(str) {
@@ -607,10 +621,29 @@
     }[m]));
   }
 
+  function fallbackHash(str) {
+    let h1 = 0x811c9dc5;
+    let h2 = 0x01000193;
+    for (let i = 0; i < str.length; i++) {
+      const c = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ c, 0x01000193);
+      h2 = Math.imul(h2 ^ (c + i), 0x85ebca6b);
+    }
+    return (h1 >>> 0).toString(16).padStart(8, "0") + (h2 >>> 0).toString(16).padStart(8, "0");
+  }
+
   async function hashPassword(cleanNick, password) {
-    const data = new TextEncoder().encode(`pulsechat_ny:${cleanNick}:${password}`);
-    const digest = await crypto.subtle.digest("SHA-256", data);
-    return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    const payload = `pulsechat_ny:${cleanNick}:${password}`;
+    if (window.crypto && window.crypto.subtle) {
+      try {
+        const data = new TextEncoder().encode(payload);
+        const digest = await window.crypto.subtle.digest("SHA-256", data);
+        return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+      } catch {
+        return fallbackHash(payload);
+      }
+    }
+    return fallbackHash(payload);
   }
 
   function compressImage(file) {
@@ -651,10 +684,16 @@
   const tabRegister = document.getElementById("tab-register");
   const regAvatarBlock = document.getElementById("register-avatar-block");
   const authError = document.getElementById("auth-error");
+  const authSubmitBtn = document.getElementById("auth-submit-btn");
+
+  function setAuthError(msg, isInfo = false) {
+    authError.textContent = msg;
+    authError.classList.toggle("info", isInfo);
+  }
 
   function setAuthMode(register) {
     isRegisterMode = register;
-    authError.textContent = "";
+    setAuthError("");
     tabLogin.classList.toggle("active", !register);
     tabRegister.classList.toggle("active", register);
     regAvatarBlock.style.display = register ? "flex" : "none";
@@ -676,7 +715,9 @@
     localStorage.setItem("pulsechat_uid", uid);
     document.getElementById("auth-screen").style.display = "none";
 
-    onValue(ref(db, "users"), (snap) => {
+    const usersRef = ref(db, "users");
+    if (usersUnsub) usersUnsub();
+    usersUnsub = onValue(usersRef, (snap) => {
       usersCache = snap.val() || {};
       currentProfile = usersCache[uid] || {
         username: rawNick || cleanNick,
@@ -694,17 +735,26 @@
 
   document.getElementById("auth-form").onsubmit = async (e) => {
     e.preventDefault();
-    authError.textContent = "";
-    const d = t();
+    if (isSubmitting) return;
 
+    const d = t();
     const rawNick = document.getElementById("auth-username").value.trim();
     const cleanNick = normalizeNick(rawNick);
     const password = document.getElementById("auth-password").value;
 
     if (cleanNick.length < 3) {
-      authError.textContent = d.errShortNick;
+      setAuthError(d.errShortNick);
       return;
     }
+    if (password.length < 6) {
+      setAuthError(d.errShortPass);
+      return;
+    }
+
+    isSubmitting = true;
+    authSubmitBtn.disabled = true;
+    applyLanguage(currentLang);
+    setAuthError(d.working, true);
 
     try {
       const passHash = await hashPassword(cleanNick, password);
@@ -712,7 +762,7 @@
 
       if (isRegisterMode) {
         if (nickSnap.exists()) {
-          authError.textContent = d.errNickTaken;
+          setAuthError(d.errNickTaken);
           return;
         }
         const uid = `nick_${cleanNick}`;
@@ -723,31 +773,53 @@
           passwordHash: passHash,
           avatar: pendingAvatarBase64 || ""
         });
+        setAuthError("");
         startSession(uid, rawNick, cleanNick, pendingAvatarBase64);
       } else {
         if (!nickSnap.exists()) {
-          authError.textContent = d.errNotFound;
+          setAuthError(d.errNotFound);
           return;
         }
         const uid = nickSnap.val();
         const userSnap = await get(ref(db, `users/${uid}`));
         const userData = userSnap.val() || {};
         if (!userData.passwordHash || userData.passwordHash !== passHash) {
-          authError.textContent = d.errWrongCreds;
+          setAuthError(d.errWrongCreds);
           return;
         }
+        setAuthError("");
         startSession(uid, userData.username || rawNick, cleanNick, userData.avatar || "");
       }
     } catch (err) {
-      authError.textContent = d.errDbPrefix + (err.message || "PERMISSION_DENIED");
+      const code = String(err?.code || err?.message || "");
+      if (code.includes("PERMISSION_DENIED") || code.includes("permission_denied")) {
+        setAuthError(d.errPermission);
+      } else {
+        setAuthError(d.errDbPrefix + (err?.message || "unknown error"));
+      }
+    } finally {
+      isSubmitting = false;
+      authSubmitBtn.disabled = false;
+      applyLanguage(currentLang);
     }
   };
 
-  const savedUid = localStorage.getItem("pulsechat_uid");
-  if (savedUid) {
-    const clean = savedUid.replace(/^nick_/, "");
-    startSession(savedUid, clean, clean, "");
-  }
+  (async function restoreSavedSession() {
+    const savedUid = localStorage.getItem("pulsechat_uid");
+    if (!savedUid) return;
+    try {
+      const snap = await get(ref(db, `users/${savedUid}`));
+      if (!snap.exists()) {
+        localStorage.removeItem("pulsechat_uid");
+        return;
+      }
+      const userData = snap.val() || {};
+      const clean = userData.usernameLower || savedUid.replace(/^nick_/, "");
+      startSession(savedUid, userData.username || clean, clean, userData.avatar || "");
+    } catch {
+      localStorage.removeItem("pulsechat_uid");
+    }
+  })();
 
   document.getElementById("change-avatar-input").onchange = async (e) => {
     const file = e.target.files[0];
@@ -759,8 +831,14 @@
   document.getElementById("logout-btn").onclick = () => {
     localStorage.removeItem("pulsechat_uid");
     currentUserId = null;
+    currentProfile = null;
     if (currentRoomRef) off(currentRoomRef);
+    if (usersUnsub) {
+      usersUnsub();
+      usersUnsub = null;
+    }
     document.getElementById("auth-screen").style.display = "flex";
+    applyLanguage(currentLang);
   };
 
   document.getElementById("add-friend-btn").onclick = async () => {
