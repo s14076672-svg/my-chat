@@ -36,7 +36,7 @@
     .pug-hero h2{margin:0;font-size:1.45rem}.pug-hero p{margin:5px 0 0;color:#b9c5e0}.pug-chip{display:inline-flex;margin-top:13px;padding:6px 10px;border-radius:999px;background:#a58cff20;color:#c9baff;border:1px solid #a58cff55;font-size:.78rem}
     .pug-chat{display:flex;flex-direction:column;gap:10px;min-height:240px;max-height:48vh;overflow:auto;padding:14px;border:1px solid var(--border);border-radius:18px;background:linear-gradient(180deg,#101a2a,#0d1724)}
     .pug-msg{max-width:min(86%,680px);padding:11px 14px;border-radius:15px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}.pug-msg.ai{align-self:flex-start;background:#202c48;border:1px solid #39466d}.pug-msg.user{align-self:flex-end;background:#334477;border:1px solid #6578b6}.pug-msg small{display:block;color:#aab8d7;font-size:.72rem;margin-bottom:4px}
-    .pug-compose{display:flex;gap:8px;align-items:flex-end;padding:10px;border-radius:17px;border:1px solid var(--border);background:var(--bg-card)}.pug-compose textarea{flex:1;min-width:0;resize:vertical;min-height:48px;max-height:150px;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--bg-main);color:var(--text-main);font:inherit}.pug-send{border:0;border-radius:12px;padding:13px 17px;background:linear-gradient(135deg,#8668ff,#477fe8);color:white;font-weight:800;cursor:pointer}.pug-tools{display:flex;gap:8px;flex-wrap:wrap}.pug-tool{border:1px solid var(--border);background:var(--bg-card);color:var(--text-main);border-radius:12px;padding:10px 13px;cursor:pointer}.pug-tool:hover{border-color:#927bff;background:var(--bg-hover)}.pug-note{font-size:.8rem;color:var(--text-muted);line-height:1.45}.pug-status{font-size:.82rem;color:#c5b8ff;min-height:18px}.pug-tool input{display:none}
+    .pug-compose{display:flex;gap:8px;align-items:flex-end;padding:10px;border-radius:17px;border:1px solid var(--border);background:var(--bg-card)}.pug-compose textarea{flex:1;min-width:0;resize:vertical;min-height:48px;max-height:150px;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--bg-main);color:var(--text-main);font:inherit}.pug-send{border:0;border-radius:12px;padding:13px 17px;background:linear-gradient(135deg,#8668ff,#477fe8);color:white;font-weight:800;cursor:pointer}.pug-tools{display:flex;gap:8px;flex-wrap:wrap}.pug-tool{border:1px solid var(--border);background:var(--bg-card);color:var(--text-main);border-radius:12px;padding:10px 13px;cursor:pointer}.pug-tool:hover{border-color:#927bff;background:var(--bg-hover)}.pug-note{font-size:.8rem;color:var(--text-muted);line-height:1.45}.pug-status{font-size:.82rem;color:#c5b8ff;min-height:18px}.pug-tool input{display:none}.pug-speak{margin-top:8px;border:1px solid #8c79e8;background:#2a2450;color:#eee;border-radius:9px;padding:6px 10px;cursor:pointer;font-size:.78rem}.pug-speak:disabled{opacity:.55}
     @media(max-width:600px){.pug-compose{align-items:stretch}.pug-send{padding:10px}.pug-chat{max-height:45vh}.pug-msg{max-width:94%}}
 
     body.no-holiday .snowflakes,body.no-holiday .ny-menu-banner,body.no-holiday .ny-badge{display:none!important}
@@ -1802,6 +1802,10 @@
   const pugAIView = document.getElementById("pug-ai-view");
   const pugAIHistory = [];
   let pugOcrBusy = false;
+
+  // 🟨 PUG AI: ЭТА СТРОКА ДЛЯ АДРЕСА СЕРВЕРА. API-ключ сюда НЕ вставлять!
+  // При размещении на Vercel оставь /api/pug-ai; для другого хостинга укажи URL backend-функции.
+  const PUG_AI_ENDPOINT = "mstrl_cRQFoEc94Iuvv0niFFX3TslFNPOrI9fM_22kOsN";
   function showPugAIPanel() {
     socialPanel.style.display = "none";
     pugAIView.style.display = "block";
@@ -1823,7 +1827,7 @@
           <label class="pug-tool" for="pug-ai-image">📷 Распознать текст на фото<input id="pug-ai-image" type="file" accept="image/*"></label>
           <button class="pug-tool" id="pug-ai-clear" type="button">↺ Новый диалог</button>
         </div>
-        <div class="pug-note">🧪 ТЕСТОВЫЙ РЕЖИМ: если сервер Mistral недоступен, Pug AI ответит локальной заглушкой, чтобы можно было проверить интерфейс. Это не настоящий ответ нейросети. API-ключ в HTML не хранится.</div>
+        <div class="pug-note">Pug AI подключается к настоящей модели Mistral через защищённый сервер. Если сервер не настроен или недоступен, приложение покажет ошибку и не будет подменять ответ.</div>
       </div>`;
     const chat = document.getElementById("pug-ai-messages");
     const prompt = document.getElementById("pug-ai-prompt");
@@ -1832,21 +1836,41 @@
       const bubble = document.createElement("div"); bubble.className = `pug-msg ${who}`;
       const label = document.createElement("small"); label.textContent = who === "user" ? (currentProfile?.username || "Ты") : "PUG AI";
       const body = document.createElement("div"); body.textContent = text;
-      bubble.append(label, body); chat.appendChild(bubble); chat.scrollTop = chat.scrollHeight;
+      bubble.append(label, body);
+      if (who === "ai") {
+        const speak = document.createElement("button");
+        speak.type = "button"; speak.className = "pug-speak";
+        speak.textContent = "🔊 Озвучить / Read aloud";
+        speak.addEventListener("click", () => speakPugText(text, speak));
+        bubble.appendChild(speak);
+      }
+      chat.appendChild(bubble); chat.scrollTop = chat.scrollHeight;
     };
-    function makePugDemoAnswer(message) {
-      const q = message.toLowerCase();
-      if (/привет|здравств|hello|hi\b|здраво/.test(q)) return "Привет! 🐶 Я Pug AI в тестовом режиме. Можешь проверить внешний вид чата, отправку сообщений и историю диалога.";
-      if (/как дела|как ты|how are you/.test(q)) return "У меня всё отлично! Сейчас я работаю в демонстрационном режиме — настоящий ответ Mistral появится после подключения серверного API.";
-      if (/кто ты|что ты умеешь|who are you/.test(q)) return "Я Pug AI — помощник внутри PulseChat. В этой тестовой сборке я имитирую ответы, чтобы ты мог проверить интерфейс. Подключение настоящей модели пока не подтверждено.";
-      if (/спасибо|thanks/.test(q)) return "Пожалуйста! 🐾 Это демонстрационный ответ-заглушка.";
-      return "Я получил твоё сообщение: «" + message.slice(0, 220) + (message.length > 220 ? "…" : "") + "». Сейчас Pug AI работает в тестовом режиме без настоящей нейросети. Этот ответ нужен только для проверки интерфейса и отправки сообщений.";
+    function speakPugText(text, button) {
+      if (!("speechSynthesis" in window)) {
+        status.textContent = currentLang === "ru" ? "Озвучка не поддерживается этим браузером." : "Speech is not supported by this browser.";
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      const isRussian = /[\u0400-\u04FF]/.test(text);
+      utterance.lang = isRussian ? "ru-RU" : "en-US";
+      const voices = window.speechSynthesis.getVoices();
+      const voice = voices.find(v => v.lang.toLowerCase() === utterance.lang.toLowerCase()) ||
+                    voices.find(v => v.lang.toLowerCase().startsWith(isRussian ? "ru" : "en"));
+      if (voice) utterance.voice = voice;
+      utterance.onstart = () => { if (button) button.textContent = "⏹ Stop / Стоп"; };
+      utterance.onend = utterance.onerror = () => { if (button) button.textContent = "🔊 Озвучить / Read aloud"; };
+      if (button && button.textContent.startsWith("⏹")) {
+        window.speechSynthesis.cancel(); button.textContent = "🔊 Озвучить / Read aloud"; return;
+      }
+      window.speechSynthesis.speak(utterance);
     }
     async function sendPugMessage() {
       const message = prompt.value.trim(); if (!message) return;
       prompt.value = ""; addBubble(message, "user");
       pugAIHistory.push({role:"user", content:message});
-      const endpoint = window.PUG_AI_ENDPOINT || "/api/pug-ai";
+      const endpoint = PUG_AI_ENDPOINT;
       status.textContent = "Pug AI думает…";
       const sendButton = document.getElementById("pug-ai-send");
       sendButton.disabled = true;
@@ -1854,17 +1878,23 @@
         const response = await fetch(endpoint, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({message, history:pugAIHistory.slice(-12), language:currentLang, app:"PulseChat Pug AI"})});
         if (!response.ok) throw new Error(`AI server returned ${response.status}`);
         const data = await response.json();
-        const answer = typeof data.answer === "string" ? data.answer : (typeof data.text === "string" ? data.text : "Сервер не вернул текстовый ответ.");
-        addBubble(answer, "ai"); pugAIHistory.push({role:"assistant", content:answer}); status.textContent = "Ответ получен от сервера";
-      } catch (error) {
-        const answer = makePugDemoAnswer(message);
+        const answer = typeof data.answer === "string" ? data.answer : (typeof data.text === "string" ? data.text : "");
+        if (!answer.trim()) throw new Error("Сервер вернул пустой ответ.");
         addBubble(answer, "ai"); pugAIHistory.push({role:"assistant", content:answer});
-        status.textContent = "Демо-режим: сервер ИИ не подключён (ответ-заглушка)";
+        status.textContent = currentLang === "ru" ? "Ответ получен от Mistral" : "Reply received from Mistral";
+      } catch (error) {
+        const detail = error?.message || "Network error";
+        status.textContent = (currentLang === "ru" ? "Не удалось получить ответ от Mistral: " : "Could not get a Mistral response: ") + detail +
+          (currentLang === "ru" ? ". Проверь сервер и переменную MISTRAL_API_KEY." : ". Check the backend and MISTRAL_API_KEY environment variable.");
       } finally { sendButton.disabled = false; prompt.focus(); }
     }
     document.getElementById("pug-ai-send").addEventListener("click", sendPugMessage);
     prompt.addEventListener("keydown", event => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); sendPugMessage(); } });
-    document.getElementById("pug-ai-clear").addEventListener("click", () => { pugAIHistory.length=0; chat.innerHTML='<div class="pug-msg ai"><small>PUG AI</small>Новый диалог начат. Чем помочь?</div>'; status.textContent=""; });
+    document.getElementById("pug-ai-clear").addEventListener("click", () => {
+      window.speechSynthesis?.cancel(); pugAIHistory.length=0;
+      chat.innerHTML='<div class="pug-msg ai"><small>PUG AI</small>Новый диалог начат. Чем помочь?</div>';
+      status.textContent="";
+    });
     document.getElementById("pug-ai-image").addEventListener("change", async event => {
       const file = event.target.files?.[0]; if (!file) return;
       if (!file.type.startsWith("image/")) { status.textContent="Выбери файл изображения."; return; }
