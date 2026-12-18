@@ -291,6 +291,15 @@
       padding: 0 20px; border: none; border-radius: 11px; background: var(--accent);
       color: #fff; font-weight: 700; cursor: pointer;
     }
+    .chat-input-bar { align-items:center; }
+    .chat-input-bar .media-action { min-width:42px; width:42px; height:42px; padding:0; border-radius:13px; background:rgba(139,92,246,.16); border:1px solid rgba(160,139,250,.28); color:#dcd3ff; font-size:1.08rem; }
+    .chat-input-bar #send-btn { min-width:78px; height:42px; }
+    .media-preview { display:block; max-width:min(360px,65vw); max-height:340px; border-radius:14px; margin-top:7px; background:#050914; }
+    .media-preview.circle-video { width:220px; height:220px; object-fit:cover; border-radius:50%; }
+    .media-label { color:var(--text-muted); font-size:.78rem; margin-top:5px; }
+    #record-indicator { display:none; color:#ff8098; font-size:.78rem; align-self:center; white-space:nowrap; }
+    #record-indicator.active { display:inline; }
+    @media(max-width:700px){ .chat-input-bar .media-action{min-width:38px;width:38px;height:40px}.chat-input-bar #send-btn{min-width:62px;padding:0 12px}.media-preview{max-width:70vw} }
 
     @media (max-width: 700px) {
       .sidebar { width: 100%; }
@@ -298,6 +307,110 @@
       .chat-area.hidden-mobile { display: none; }
       .mobile-back { display: inline-block; }
     }
+
+
+    /* PulseChat visual refresh — refined glass, gradients and responsive surfaces */
+    :root {
+      --bg-main:#080d18; --bg-sidebar:#0d1524; --bg-chat:#0a1220;
+      --bg-card:rgba(22,34,56,.88); --bg-hover:rgba(90,119,164,.18);
+      --accent:#8b5cf6; --accent-hover:#7444df; --pine:#22c7a5;
+      --mine-msg:#382c69; --other-msg:#17263d; --text-main:#f4f6ff;
+      --text-muted:#9ba9c4; --border:rgba(150,170,215,.16);
+      --gold:#a9b8ff; --danger:#ff718d; --success:#42dfad;
+    }
+    body { background:radial-gradient(ellipse at 12% 0%,rgba(107,83,205,.20),transparent 38%),radial-gradient(ellipse at 92% 100%,rgba(25,190,168,.10),transparent 35%),#080d18; }
+    button, input, textarea, select { font:inherit; }
+    button { transition:transform .18s ease,filter .18s ease,background .18s ease,border-color .18s ease,box-shadow .18s ease; }
+    button:hover { filter:brightness(1.09); }
+    button:active { transform:translateY(1px) scale(.985); }
+    ::selection { background:rgba(139,92,246,.38); color:#fff; }
+    ::-webkit-scrollbar { width:8px; height:8px; }
+    ::-webkit-scrollbar-thumb { background:rgba(139,160,205,.28); border-radius:20px; }
+    ::-webkit-scrollbar-track { background:transparent; }
+
+    #word-gate { background:radial-gradient(ellipse at 50% 15%,rgba(115,86,220,.24),transparent 42%),#070b14; backdrop-filter:blur(16px); }
+    .gate-card { position:relative; overflow:hidden; width:min(430px,100%); padding:38px 34px; border-radius:28px; background:linear-gradient(145deg,rgba(26,37,63,.97),rgba(12,19,34,.98)); border:1px solid rgba(173,157,255,.28); box-shadow:0 30px 100px rgba(0,0,0,.62),0 0 70px rgba(111,83,220,.13); }
+    .gate-card:before { content:"✦"; display:grid; place-items:center; width:58px; height:58px; margin:0 auto 18px; border-radius:19px; color:#fff; font-size:27px; background:linear-gradient(135deg,#9b72ff,#5d7cf6); box-shadow:0 10px 35px rgba(125,94,245,.38); }
+    .gate-card h2 { font-size:1.65rem; letter-spacing:-.04em; }
+    .gate-card p { color:#aeb9d4; line-height:1.55; }
+    .gate-card input { margin:18px 0 12px; padding:15px 16px; border-radius:14px; background:rgba(5,10,22,.75); border:1px solid rgba(165,177,225,.24); font-size:1rem; }
+    .gate-card input:focus { outline:none; border-color:#9c80ff; box-shadow:0 0 0 4px rgba(139,92,246,.15); }
+    .gate-card button,.feature-btn { min-height:46px; border-radius:14px; background:linear-gradient(110deg,#8b5cf6,#5d7cf6); box-shadow:0 9px 24px rgba(104,83,224,.24); }
+
+    #auth-screen { background:radial-gradient(ellipse at 15% 15%,rgba(139,92,246,.24),transparent 40%),radial-gradient(ellipse at 85% 85%,rgba(34,199,165,.13),transparent 38%),#080d18; }
+    .auth-card { border-radius:28px; padding:30px; background:linear-gradient(150deg,rgba(24,36,61,.96),rgba(12,20,36,.97)); border:1px solid rgba(166,177,235,.22); box-shadow:0 28px 90px rgba(0,0,0,.55),0 0 55px rgba(115,89,220,.10); backdrop-filter:blur(18px); }
+    .auth-card h2 { font-size:1.65rem; letter-spacing:-.04em; }
+    .ny-badge { border-radius:12px; background:linear-gradient(100deg,rgba(139,92,246,.18),rgba(34,199,165,.13)); border:1px solid rgba(159,144,255,.23); color:#c8bbff; }
+    .lang-btn,.auth-tab { border-radius:11px; }
+    .lang-btn.active { background:linear-gradient(110deg,#8b5cf6,#5d7cf6); border-color:transparent; }
+    .auth-tabs { border:1px solid var(--border); background:rgba(5,11,22,.55); border-radius:14px; padding:5px; }
+    .auth-tab.active { background:linear-gradient(110deg,#8b5cf6,#6d68ed); box-shadow:0 5px 16px rgba(112,86,225,.24); }
+    .field input,.profile-editor input,.profile-editor textarea,.profile-editor select,.social-card textarea,#post-image { border-radius:13px!important; border:1px solid rgba(155,174,220,.2)!important; background:rgba(6,13,26,.72)!important; color:var(--text-main)!important; padding:13px 14px!important; outline:none; }
+    .field input:focus,.profile-editor input:focus,.profile-editor textarea:focus,.profile-editor select:focus,.social-card textarea:focus { border-color:#9274f7!important; box-shadow:0 0 0 3px rgba(139,92,246,.13); }
+    .btn-primary { border-radius:14px; background:linear-gradient(105deg,#8b5cf6,#5d7cf6); box-shadow:0 10px 24px rgba(112,86,225,.25); }
+
+    .layout { gap:0; padding:12px; height:100vh; }
+    .sidebar { width:320px; border:1px solid var(--border); border-radius:23px 0 0 23px; background:rgba(12,20,36,.92); box-shadow:0 18px 55px rgba(0,0,0,.24); overflow:hidden; }
+    .chat-area { border:1px solid var(--border); border-left:0; border-radius:0 23px 23px 0; overflow:hidden; background:rgba(9,16,30,.88); box-shadow:0 18px 55px rgba(0,0,0,.24); }
+    .profile-bar { padding:17px 16px; border-bottom:1px solid var(--border); background:rgba(255,255,255,.018); }
+    .avatar { border:2px solid rgba(165,148,255,.52); box-shadow:0 4px 16px rgba(0,0,0,.24); }
+    .icon-btn { border-radius:11px; background:rgba(255,255,255,.045); border-color:var(--border); padding:8px 11px; }
+    .ny-menu-banner { border-radius:16px; background:linear-gradient(120deg,rgba(139,92,246,.17),rgba(34,199,165,.10)); border:1px solid rgba(160,146,255,.22); box-shadow:none; }
+    .ny-menu-title { color:#c6b8ff; }
+    .sidebar-lang-row { padding-top:12px; }
+    .add-friend-box { padding:14px 12px; border-bottom:1px solid var(--border); }
+    .add-friend-row input { border-radius:12px; background:rgba(5,11,22,.65); border-color:var(--border); padding:10px 12px; }
+    .add-friend-row button { border-radius:12px; background:linear-gradient(110deg,#8b5cf6,#5d7cf6); }
+    .chat-list { padding:10px; }
+    .section-label { color:#a99aff; letter-spacing:.12em; font-size:.68rem; font-weight:800; padding:12px 10px 7px; }
+    .chat-item { padding:12px; border-radius:14px; margin-bottom:5px; }
+    .chat-item:hover { background:rgba(139,92,246,.10); }
+    .chat-item.active { background:linear-gradient(100deg,rgba(139,92,246,.19),rgba(93,124,246,.10)); border:1px solid rgba(158,137,255,.25); }
+    .chat-item-title { letter-spacing:-.01em; }
+    #feature-nav { padding:14px 18px; gap:9px; background:rgba(13,21,38,.78); border-bottom:1px solid var(--border); backdrop-filter:blur(14px); }
+    #feature-nav button { border:1px solid var(--border); border-radius:12px; padding:9px 14px; background:rgba(255,255,255,.035); color:#b9c5df; font-weight:650; }
+    #feature-nav button:hover { border-color:rgba(165,144,255,.5); background:rgba(139,92,246,.12); }
+    #feature-nav button.active { background:linear-gradient(105deg,#8b5cf6,#5d7cf6); color:#fff; border-color:transparent; box-shadow:0 6px 18px rgba(112,86,225,.24); }
+    .chat-header { padding:17px 22px; background:rgba(15,24,43,.86); border-bottom:1px solid var(--border); backdrop-filter:blur(12px); }
+    #messages { padding:24px clamp(14px,3vw,34px); gap:15px; background-image:radial-gradient(rgba(147,164,215,.055) 1px,transparent 1px); background-size:22px 22px; }
+    .msg-row { max-width:min(78%,680px); }
+    .msg-bubble { padding:11px 15px; border-radius:17px; border-bottom-left-radius:5px; background:linear-gradient(145deg,#1a2a44,#15243a); border:1px solid rgba(157,177,222,.10); box-shadow:0 5px 18px rgba(0,0,0,.12); }
+    .msg-row.mine .msg-bubble { background:linear-gradient(140deg,#49357f,#332d69); border-color:rgba(179,156,255,.18); border-bottom-left-radius:17px; border-bottom-right-radius:5px; }
+    .msg-meta { color:#9eacc9; }
+    .msg-row.mine .msg-meta { color:#c8baff; }
+    .chat-input-bar { padding:15px 18px; background:rgba(13,21,38,.92); border-top:1px solid var(--border); }
+    .chat-input-bar input { border-radius:14px; background:rgba(5,11,22,.72); border:1px solid var(--border); padding:13px 16px; }
+    .chat-input-bar input:focus { border-color:#9274f7; box-shadow:0 0 0 3px rgba(139,92,246,.12); outline:none; }
+    .chat-input-bar button { min-width:90px; border-radius:14px; background:linear-gradient(105deg,#8b5cf6,#5d7cf6); box-shadow:0 7px 18px rgba(112,86,225,.22); }
+    #social-view { max-width:980px; padding:24px; }
+    .social-card,.profile-editor { border-radius:20px; padding:20px; background:linear-gradient(145deg,rgba(24,36,61,.94),rgba(13,22,39,.96)); border:1px solid var(--border); box-shadow:0 12px 34px rgba(0,0,0,.18); }
+    .profile-editor { max-width:620px; }
+    .profile-actions button,.social-card button { border-radius:12px; }
+    .post-image { border-radius:15px; }
+
+    @media (max-width:900px) {
+      .layout { padding:0; }
+      .sidebar { border-radius:0; }
+      .chat-area { border-radius:0; }
+    }
+    @media (max-width:700px) {
+      body { height:100dvh; }
+      .layout { height:100dvh; }
+      .sidebar,.chat-area { border:0; }
+      .sidebar { width:100%; }
+      #feature-nav { padding:11px 12px; overflow-x:auto; flex-wrap:nowrap; }
+      #feature-nav button { white-space:nowrap; flex:0 0 auto; }
+      .chat-header { padding:13px 15px; }
+      #messages { padding:16px 12px; }
+      .msg-row { max-width:90%; }
+      .chat-input-bar { padding:10px; gap:7px; }
+      .chat-input-bar button { min-width:70px; padding:0 12px; }
+      #social-view { padding:14px; }
+      .auth-card { padding:24px 20px; border-radius:23px; }
+      .gate-card { padding:30px 22px; border-radius:24px; }
+    }
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; scroll-behavior:auto!important; transition-duration:.01ms!important; } }
+
   </style>
 </head>
 <body>
@@ -423,6 +536,15 @@
     <div id="messages"></div>
 
     <form class="chat-input-bar" id="chat-form" novalidate>
+      <input type="file" id="photo-file-input" accept="image/*" hidden>
+      <input type="file" id="video-file-input" accept="video/*" hidden>
+      <input type="file" id="audio-file-input" accept="audio/*" hidden>
+      <button type="button" class="media-action" id="attach-photo-btn" title="Send photo">▧</button>
+      <button type="button" class="media-action" id="attach-video-btn" title="Send video">▸</button>
+      <button type="button" class="media-action" id="attach-audio-btn" title="Send audio file">♫</button>
+      <button type="button" class="media-action" id="voice-record-btn" title="Record voice message">🎙</button>
+      <button type="button" class="media-action" id="circle-record-btn" title="Record round video message">◉</button>
+      <span id="record-indicator">● REC</span>
       <input type="text" id="msg-input" placeholder="Write a Christmas message..." maxlength="500" autocomplete="off">
       <button type="submit" id="send-btn">Send</button>
     </form>
@@ -999,14 +1121,39 @@
         bubble.className = "msg-bubble";
 
         const timeStr = data.time ? new Date(data.time).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
-        bubble.innerHTML = `
-          <div class="msg-meta">
-            <strong>${escapeHtml(sender.username)}</strong>
-            <span>${timeStr}</span>
-          </div>
-          <div class="msg-text">${escapeHtml(data.text)}</div>
-        `;
-
+        const meta = document.createElement("div");
+        meta.className = "msg-meta";
+        meta.innerHTML = `<strong>${escapeHtml(sender.username)}</strong><span>${timeStr}</span>`;
+        bubble.appendChild(meta);
+        if (data.text) {
+          const textNode = document.createElement("div");
+          textNode.className = "msg-text";
+          textNode.textContent = data.text;
+          bubble.appendChild(textNode);
+        }
+        if (data.mediaData && data.mediaType) {
+          let mediaEl;
+          if (data.mediaType === "image") {
+            mediaEl = document.createElement("img");
+            mediaEl.alt = "Photo message";
+          } else if (data.mediaType === "video" || data.mediaType === "circle") {
+            mediaEl = document.createElement("video");
+            mediaEl.controls = true;
+            mediaEl.playsInline = true;
+            if (data.mediaType === "circle") mediaEl.classList.add("circle-video");
+          } else {
+            mediaEl = document.createElement("audio");
+            mediaEl.controls = true;
+          }
+          mediaEl.classList.add("media-preview");
+          mediaEl.src = data.mediaData;
+          bubble.appendChild(mediaEl);
+          if (data.mediaType === "voice") {
+            const label = document.createElement("div"); label.className = "media-label"; label.textContent = "🎙 Голосовое сообщение"; bubble.appendChild(label);
+          } else if (data.mediaType === "circle") {
+            const label = document.createElement("div"); label.className = "media-label"; label.textContent = "Видео-кружок"; bubble.appendChild(label);
+          }
+        }
         row.append(av, bubble);
         messagesDiv.appendChild(row);
       });
@@ -1014,21 +1161,76 @@
     });
   }
 
+  const chatPath = () => activeRoomId === "global" ? "messages" : `private_messages/${activeRoomId}`;
+  async function sendChatPayload(payload) {
+    if (!currentUserId || !currentProfile) return;
+    await push(ref(db, chatPath()), { uid:currentUserId, name:currentProfile.username, text:"", time:serverTimestamp(), ...payload });
+  }
+  function readAsDataURL(file) {
+    return new Promise((resolve,reject) => { const r=new FileReader(); r.onload=()=>resolve(String(r.result)); r.onerror=()=>reject(new Error("File read failed")); r.readAsDataURL(file); });
+  }
+  async function optimizeChatImage(file) {
+    const dataUrl = await readAsDataURL(file);
+    return new Promise((resolve,reject) => {
+      const img=new Image(); img.onload=()=>{ const scale=Math.min(1,1280/Math.max(img.width,img.height)); const canvas=document.createElement("canvas"); canvas.width=Math.round(img.width*scale); canvas.height=Math.round(img.height*scale); canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height); resolve(canvas.toDataURL("image/jpeg",.78)); }; img.onerror=reject; img.src=dataUrl;
+    });
+  }
+  async function sendMediaFile(file, kind) {
+    if (!file || !currentUserId || !currentProfile) return;
+    try {
+      let mediaData;
+      if (kind === "image") mediaData = await optimizeChatImage(file);
+      else {
+        if (file.size > 4 * 1024 * 1024) { alert("Файл слишком большой. Максимальный размер видео/аудио — 4 МБ. Для больших файлов понадобится Firebase Storage."); return; }
+        mediaData = await readAsDataURL(file);
+      }
+      await sendChatPayload({ mediaType:kind, mediaData, mediaName:file.name || "media" });
+    } catch (err) { console.error(err); alert("Не удалось отправить файл. Проверьте подключение и правила Firebase."); }
+  }
   document.getElementById("chat-form").onsubmit = async (e) => {
     e.preventDefault();
     const input = document.getElementById("msg-input");
     const text = input.value.trim();
     if (!text || !currentUserId || !currentProfile) return;
-
-    const path = activeRoomId === "global" ? "messages" : `private_messages/${activeRoomId}`;
-    await push(ref(db, path), {
-      uid: currentUserId,
-      name: currentProfile.username,
-      text,
-      time: serverTimestamp()
-    });
-    input.value = "";
+    try { await sendChatPayload({ text }); input.value = ""; }
+    catch (err) { console.error(err); alert("Не удалось отправить сообщение. Проверьте Firebase Rules."); }
   };
+  document.getElementById("attach-photo-btn").onclick = () => document.getElementById("photo-file-input").click();
+  document.getElementById("attach-video-btn").onclick = () => document.getElementById("video-file-input").click();
+  document.getElementById("attach-audio-btn").onclick = () => document.getElementById("audio-file-input").click();
+  document.getElementById("photo-file-input").onchange = e => { const f=e.target.files?.[0]; if(f) sendMediaFile(f,"image"); e.target.value=""; };
+  document.getElementById("video-file-input").onchange = e => { const f=e.target.files?.[0]; if(f) sendMediaFile(f,"video"); e.target.value=""; };
+  document.getElementById("audio-file-input").onchange = e => { const f=e.target.files?.[0]; if(f) sendMediaFile(f,"voice"); e.target.value=""; };
+
+  let activeRecorder = null, recorderStream = null, recorderChunks = [], recorderKind = null;
+  const recIndicator = document.getElementById("record-indicator");
+  async function toggleRecording(kind) {
+    if (activeRecorder) {
+      if (recorderKind !== kind) { alert("Сначала завершите текущую запись."); return; }
+      activeRecorder.stop(); return;
+    }
+    if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) { alert("Запись не поддерживается этим браузером. Откройте сайт по HTTPS и попробуйте современный браузер."); return; }
+    try {
+      recorderStream = await navigator.mediaDevices.getUserMedia(kind === "voice" ? {audio:true} : {audio:true,video:{facingMode:"user",width:{ideal:480},height:{ideal:480}}});
+      recorderChunks=[]; recorderKind=kind;
+      const mimeCandidates = kind === "voice" ? ["audio/webm;codecs=opus","audio/webm"] : ["video/webm;codecs=vp8,opus","video/webm"];
+      const mimeType=mimeCandidates.find(t=>MediaRecorder.isTypeSupported(t));
+      activeRecorder = new MediaRecorder(recorderStream, mimeType ? {mimeType} : undefined);
+      activeRecorder.ondataavailable = ev => { if(ev.data?.size) recorderChunks.push(ev.data); };
+      activeRecorder.onstop = async () => {
+        const blob=new Blob(recorderChunks,{type:activeRecorder?.mimeType || (kind === "voice" ? "audio/webm" : "video/webm")});
+        recorderStream?.getTracks().forEach(track=>track.stop()); recorderStream=null;
+        activeRecorder=null; recorderChunks=[]; recorderKind=null; recIndicator.classList.remove("active");
+        if(blob.size > 4*1024*1024){ alert("Запись получилась больше 4 МБ. Попробуйте записать короче."); return; }
+        const data=await readAsDataURL(blob);
+        try { await sendChatPayload({mediaType:kind === "voice" ? "voice" : "circle",mediaData:data,mediaName:kind === "voice" ? "voice-message.webm" : "video-circle.webm"}); }
+        catch(err){ console.error(err); alert("Не удалось отправить запись. Проверьте Firebase Rules."); }
+      };
+      activeRecorder.start(); recIndicator.classList.add("active");
+    } catch(err) { console.error(err); recorderStream?.getTracks().forEach(track=>track.stop()); recorderStream=null; alert("Не удалось получить доступ к камере/микрофону. Разрешите доступ в браузере."); }
+  }
+  document.getElementById("voice-record-btn").onclick = () => toggleRecording("voice");
+  document.getElementById("circle-record-btn").onclick = () => toggleRecording("circle");
 
 
   // Access gate: ignore letter case and all whitespace (including pasted spaces).
