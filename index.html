@@ -1,40 +1,3 @@
-{
-  "id": "./",
-  "name": "PulseChat",
-  "short_name": "PulseChat",
-  "description": "PulseChat — общайся, создавай группы и каналы, отправляй медиа и звони друзьям.",
-  "start_url": "./",
-  "scope": "./",
-  "display": "standalone",
-  "orientation": "any",
-  "background_color": "#101426",
-  "theme_color": "#101426",
-  "icons": [
-    {"src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-    {"src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-    {"src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
-  ]
-}
-
-const CACHE_NAME = 'pulsechat-shell-v1';
-const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
-self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
-});
-self.addEventListener('activate', event => {
-  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key)))).then(() => self.clients.claim()));
-});
-self.addEventListener('fetch', event => {
-  const request = event.request;
-  if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
-  event.respondWith(caches.match(request).then(cached => cached || fetch(request).then(response => {
-    if (response.ok && response.type === 'basic') {
-      const copy = response.clone(); caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
-    }
-    return response;
-  }).catch(() => caches.match('./index.html'))));
-});
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -64,6 +27,18 @@ self.addEventListener('fetch', event => {
     .post-meta{color:var(--text-muted);font-size:.8rem;margin:5px 0}
     .profile-editor{max-width:540px;margin:20px auto}
     .profile-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+
+    /* Pug AI assistant */
+    #pug-ai-view{display:none;flex:1;overflow:auto;padding:clamp(12px,3vw,26px);width:100%;max-width:980px;margin:0 auto}
+    .pug-shell{min-height:100%;display:flex;flex-direction:column;gap:14px}
+    .pug-hero{position:relative;overflow:hidden;padding:22px;border-radius:22px;border:1px solid rgba(151,123,255,.35);background:radial-gradient(circle at 90% 10%,rgba(104,91,255,.32),transparent 38%),linear-gradient(135deg,#171b38,#101a2b 70%);box-shadow:0 18px 55px #0004}
+    .pug-brand{display:flex;align-items:center;gap:13px}.pug-logo{width:54px;height:54px;display:grid;place-items:center;border-radius:18px;font-size:30px;background:linear-gradient(135deg,#8c6bff,#4a9cff);box-shadow:0 8px 25px #6655ff55}
+    .pug-hero h2{margin:0;font-size:1.45rem}.pug-hero p{margin:5px 0 0;color:#b9c5e0}.pug-chip{display:inline-flex;margin-top:13px;padding:6px 10px;border-radius:999px;background:#a58cff20;color:#c9baff;border:1px solid #a58cff55;font-size:.78rem}
+    .pug-chat{display:flex;flex-direction:column;gap:10px;min-height:240px;max-height:48vh;overflow:auto;padding:14px;border:1px solid var(--border);border-radius:18px;background:linear-gradient(180deg,#101a2a,#0d1724)}
+    .pug-msg{max-width:min(86%,680px);padding:11px 14px;border-radius:15px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}.pug-msg.ai{align-self:flex-start;background:#202c48;border:1px solid #39466d}.pug-msg.user{align-self:flex-end;background:#334477;border:1px solid #6578b6}.pug-msg small{display:block;color:#aab8d7;font-size:.72rem;margin-bottom:4px}
+    .pug-compose{display:flex;gap:8px;align-items:flex-end;padding:10px;border-radius:17px;border:1px solid var(--border);background:var(--bg-card)}.pug-compose textarea{flex:1;min-width:0;resize:vertical;min-height:48px;max-height:150px;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--bg-main);color:var(--text-main);font:inherit}.pug-send{border:0;border-radius:12px;padding:13px 17px;background:linear-gradient(135deg,#8668ff,#477fe8);color:white;font-weight:800;cursor:pointer}.pug-tools{display:flex;gap:8px;flex-wrap:wrap}.pug-tool{border:1px solid var(--border);background:var(--bg-card);color:var(--text-main);border-radius:12px;padding:10px 13px;cursor:pointer}.pug-tool:hover{border-color:#927bff;background:var(--bg-hover)}.pug-note{font-size:.8rem;color:var(--text-muted);line-height:1.45}.pug-status{font-size:.82rem;color:#c5b8ff;min-height:18px}.pug-tool input{display:none}
+    @media(max-width:600px){.pug-compose{align-items:stretch}.pug-send{padding:10px}.pug-chat{max-height:45vh}.pug-msg{max-width:94%}}
+
     body.no-holiday .snowflakes,body.no-holiday .ny-menu-banner,body.no-holiday .ny-badge{display:none!important}
     body.no-holiday{background:var(--bg-main)}
 
@@ -362,6 +337,24 @@ self.addEventListener('fetch', event => {
     .media-label { color:var(--text-muted); font-size:.78rem; margin-top:5px; }
     #record-indicator { display:none; color:#ff8098; font-size:.78rem; align-self:center; white-space:nowrap; }
     #record-indicator.active { display:inline; }
+
+    /* Telegram-inspired message motion and delivery states */
+    #messages { scroll-behavior:smooth; }
+    .msg-row { animation:message-in .24s cubic-bezier(.2,.8,.2,1) both; transform-origin:bottom; }
+    @keyframes message-in { from { opacity:0; transform:translateY(12px) scale(.985); } to { opacity:1; transform:translateY(0) scale(1); } }
+    .msg-bubble { transition:transform .18s ease, box-shadow .18s ease; }
+    .msg-row:hover .msg-bubble { transform:translateY(-1px); box-shadow:0 9px 26px rgba(0,0,0,.2); }
+    .msg-meta { align-items:center; }
+    .msg-status { display:inline-flex; align-items:center; gap:3px; margin-left:7px; color:#aab7d2; font-size:.76rem; white-space:nowrap; }
+    .msg-status.delivered { color:#b9c9ed; }
+    .msg-status.read { color:#56d9ff; text-shadow:0 0 10px rgba(86,217,255,.25); }
+    .msg-status .status-label { font-size:.66rem; opacity:.82; }
+    .msg-row.mine .msg-bubble { box-shadow:0 7px 22px rgba(74,54,145,.13); }
+    .chat-input-bar #send-btn { position:relative; overflow:hidden; transition:transform .2s ease,filter .2s ease,box-shadow .2s ease; }
+    .chat-input-bar #send-btn.sending { opacity:.78; pointer-events:none; }
+    .chat-input-bar #send-btn.sending::after { content:""; display:inline-block; width:11px; height:11px; margin-left:7px; vertical-align:-1px; border:2px solid #ffffff70; border-top-color:#fff; border-radius:50%; animation:send-spin .7s linear infinite; }
+    @keyframes send-spin { to { transform:rotate(360deg); } }
+    @media(prefers-reduced-motion:reduce) { .msg-row { animation:none!important; } #messages { scroll-behavior:auto; } }
     @media(max-width:700px){ .chat-input-bar .media-action{min-width:38px;width:38px;height:40px}.chat-input-bar #send-btn{min-width:62px;padding:0 12px}.media-preview{max-width:70vw} }
 
     @media (max-width: 700px) {
@@ -608,10 +601,12 @@ self.addEventListener('fetch', event => {
     <nav id="feature-nav">
       <button type="button" data-view="chat">💬 Chat</button>
       <button type="button" data-view="feed">✨ Recommendations</button>
+      <button type="button" data-view="pug-ai">🐶 Pug AI</button>
       <button type="button" id="open-profile">👤 Profile</button>
       <button type="button" id="holiday-toggle">🎄 Holiday: ON</button>
     </nav>
     <section id="social-view"></section>
+    <section id="pug-ai-view" aria-label="Pug AI assistant"></section>
     <header class="chat-header">
       <button class="mobile-back" id="mobile-back-btn" type="button">←</button>
       <div class="avatar" id="active-chat-avatar" style="background:#b52b38;">🎄</div>
@@ -831,6 +826,7 @@ self.addEventListener('fetch', event => {
   let usersUnsub = null;
   let activeRoomId = "global";
   let currentRoomRef = null;
+  let renderedMessageIds = new Set();
   let activeRoomKind = "global";
   let activePeerUid = null;
   let communitiesCache = {};
@@ -1235,15 +1231,33 @@ self.addEventListener('fetch', event => {
     const path = roomId === "global" ? "messages" : (String(roomId).startsWith("community_") ? `community_messages/${roomId.slice(10)}` : `private_messages/${roomId}`);
     currentRoomRef = ref(db, path);
 
+    renderedMessageIds = new Set();
     onValue(currentRoomRef, (snapshot) => {
       messagesDiv.innerHTML = "";
+      const pendingReadUpdates = [];
       snapshot.forEach((child) => {
-        const data = child.val();
+        const data = child.val() || {};
+        const messageId = child.key;
         const isMine = currentUserId && data.uid === currentUserId;
         const sender = usersCache[data.uid] || { username: data.name || "User", avatar: "" };
 
+        // Mark incoming messages delivered and read while this room is open.
+        if (!isMine && currentUserId && messageId) {
+          const base = `${path}/${messageId}`;
+          if (!data.deliveredTo?.[currentUserId]) {
+            pendingReadUpdates.push(update(ref(db, base), { [`deliveredTo/${currentUserId}`]: true }).catch(console.warn));
+          }
+          if (document.visibilityState === "visible" && !data.seenBy?.[currentUserId]) {
+            pendingReadUpdates.push(update(ref(db, base), { [`seenBy/${currentUserId}`]: true }).catch(console.warn));
+          }
+        }
+
         const row = document.createElement("div");
         row.className = "msg-row" + (isMine ? " mine" : "");
+        if (!renderedMessageIds.has(messageId)) {
+          row.classList.add("message-new");
+          renderedMessageIds.add(messageId);
+        }
 
         const av = document.createElement("div");
         av.className = "msg-avatar";
@@ -1255,7 +1269,35 @@ self.addEventListener('fetch', event => {
         const timeStr = data.time ? new Date(data.time).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
         const meta = document.createElement("div");
         meta.className = "msg-meta";
-        meta.innerHTML = `<strong>${escapeHtml(sender.username)}</strong><span>${timeStr}</span>`;
+        const senderName = document.createElement("strong");
+        senderName.textContent = sender.username;
+        const timeWrap = document.createElement("span");
+        timeWrap.textContent = timeStr;
+        if (isMine) {
+          const status = document.createElement("span");
+          status.className = "msg-status";
+          let statusText = "✓";
+          let statusLabel = "Отправлено";
+          let statusClass = "sent";
+          const peerSeen = activeRoomKind === "dm" && activePeerUid && !!data.seenBy?.[activePeerUid];
+          const peerDelivered = activeRoomKind === "dm" && activePeerUid && !!data.deliveredTo?.[activePeerUid];
+          if (peerSeen) {
+            statusText = "✓✓"; statusLabel = "Просмотрено"; statusClass = "read";
+          } else if (peerDelivered) {
+            statusText = "✓✓"; statusLabel = "Доставлено"; statusClass = "delivered";
+          }
+          status.classList.add(statusClass);
+          const ticks = document.createElement("span");
+          ticks.textContent = statusText;
+          ticks.setAttribute("aria-label", statusLabel);
+          status.appendChild(ticks);
+          const label = document.createElement("span");
+          label.className = "status-label";
+          label.textContent = statusLabel;
+          status.appendChild(label);
+          timeWrap.appendChild(status);
+        }
+        meta.append(senderName, timeWrap);
         bubble.appendChild(meta);
         if (data.text) {
           const textNode = document.createElement("div");
@@ -1289,6 +1331,7 @@ self.addEventListener('fetch', event => {
         row.append(av, bubble);
         messagesDiv.appendChild(row);
       });
+      if (pendingReadUpdates.length) Promise.all(pendingReadUpdates).catch(console.warn);
       messagesDiv.scrollTop = messagesDiv.scrollHeight;
     });
   }
@@ -1301,7 +1344,7 @@ self.addEventListener('fetch', event => {
       if (!community?.members?.[currentUserId]) { alert("Вы не состоите в этом сообществе."); return; }
       if (community.type === "channel" && community.owner !== currentUserId && !community.admins?.[currentUserId]) { alert("Публиковать в канале могут только администраторы."); return; }
     }
-    await push(ref(db, chatPath()), { uid:currentUserId, name:currentProfile.username, text:"", time:serverTimestamp(), ...payload });
+    await push(ref(db, chatPath()), { uid:currentUserId, name:currentProfile.username, text:"", time:serverTimestamp(), status:"sent", deliveredTo:{}, seenBy:{}, ...payload });
   }
   function readAsDataURL(file) {
     return new Promise((resolve,reject) => { const r=new FileReader(); r.onload=()=>resolve(String(r.result)); r.onerror=()=>reject(new Error("File read failed")); r.readAsDataURL(file); });
@@ -1329,8 +1372,20 @@ self.addEventListener('fetch', event => {
     const input = document.getElementById("msg-input");
     const text = input.value.trim();
     if (!text || !currentUserId || !currentProfile) return;
-    try { await sendChatPayload({ text }); input.value = ""; }
-    catch (err) { console.error(err); alert("Не удалось отправить сообщение. Проверьте Firebase Rules."); }
+    const sendBtn = document.getElementById("send-btn");
+    try {
+      sendBtn.classList.add("sending");
+      sendBtn.disabled = true;
+      await sendChatPayload({ text });
+      input.value = "";
+    } catch (err) {
+      console.error(err);
+      alert("Не удалось отправить сообщение. Проверьте Firebase Rules.");
+    } finally {
+      sendBtn.classList.remove("sending");
+      sendBtn.disabled = false;
+      input.focus();
+    }
   };
   document.getElementById("attach-photo-btn").onclick = () => document.getElementById("photo-file-input").click();
   document.getElementById("attach-video-btn").onclick = () => document.getElementById("video-file-input").click();
@@ -1582,12 +1637,14 @@ self.addEventListener('fetch', event => {
     }[ch]));
   }
   function showSocialPanel() {
+    if (pugAIView) pugAIView.style.display = "none";
     socialPanel.style.display = "block";
     document.getElementById("messages").style.display = "none";
     document.querySelector(".chat-input-bar").style.display = "none";
     document.querySelector(".chat-header").style.display = "none";
   }
   function showChatPanel() {
+    if (pugAIView) pugAIView.style.display = "none";
     socialPanel.style.display = "none";
     document.getElementById("messages").style.display = "";
     document.querySelector(".chat-input-bar").style.display = "";
@@ -1731,6 +1788,89 @@ self.addEventListener('fetch', event => {
       })[currentProfile.status || "online"];
     }, 0);
   };
+
+  // Pug AI: image OCR runs in the browser; advanced answers use a secure server endpoint.
+  const pugAIView = document.getElementById("pug-ai-view");
+  const pugAIHistory = [];
+  let pugOcrBusy = false;
+  function showPugAIPanel() {
+    socialPanel.style.display = "none";
+    pugAIView.style.display = "block";
+    document.getElementById("messages").style.display = "none";
+    document.querySelector(".chat-input-bar").style.display = "none";
+    document.querySelector(".chat-header").style.display = "none";
+    pugAIView.innerHTML = `
+      <div class="pug-shell">
+        <div class="pug-hero">
+          <div class="pug-brand"><div class="pug-logo">🐶</div><div><h2>Pug AI</h2><p>Твой умный помощник внутри PulseChat</p></div></div>
+          <span class="pug-chip">✦ OCR · Учёба · Анализ · Идеи</span>
+        </div>
+        <div class="pug-chat" id="pug-ai-messages" aria-live="polite">
+          <div class="pug-msg ai"><small>PUG AI</small>Привет! Я Pug AI. Могу распознать текст с фотографии, а также помочь с задачами, объяснениями и идеями, если подключён ИИ-сервер. Пришли изображение или напиши вопрос.</div>
+        </div>
+        <div class="pug-status" id="pug-ai-status" role="status"></div>
+        <div class="pug-compose"><textarea id="pug-ai-prompt" maxlength="6000" placeholder="Напиши вопрос или вставь распознанный текст…"></textarea><button class="pug-send" id="pug-ai-send" type="button">Отправить ➤</button></div>
+        <div class="pug-tools">
+          <label class="pug-tool" for="pug-ai-image">📷 Распознать текст на фото<input id="pug-ai-image" type="file" accept="image/*"></label>
+          <button class="pug-tool" id="pug-ai-clear" type="button">↺ Новый диалог</button>
+        </div>
+        <div class="pug-note">Распознавание текста с изображений выполняется в браузере. Для полноценного решения сложных задач подключи защищённый серверный адрес PUG_AI_ENDPOINT. Не вставляй секретный API-ключ в HTML — его смогут увидеть посетители сайта.</div>
+      </div>`;
+    const chat = document.getElementById("pug-ai-messages");
+    const prompt = document.getElementById("pug-ai-prompt");
+    const status = document.getElementById("pug-ai-status");
+    const addBubble = (text, who) => {
+      const bubble = document.createElement("div"); bubble.className = `pug-msg ${who}`;
+      const label = document.createElement("small"); label.textContent = who === "user" ? (currentProfile?.username || "Ты") : "PUG AI";
+      const body = document.createElement("div"); body.textContent = text;
+      bubble.append(label, body); chat.appendChild(bubble); chat.scrollTop = chat.scrollHeight;
+    };
+    async function sendPugMessage() {
+      const message = prompt.value.trim(); if (!message) return;
+      prompt.value = ""; addBubble(message, "user");
+      pugAIHistory.push({role:"user", content:message});
+      const endpoint = window.PUG_AI_ENDPOINT || "/api/pug-ai";
+      status.textContent = "Pug AI думает…";
+      document.getElementById("pug-ai-send").disabled = true;
+      try {
+        const response = await fetch(endpoint, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({message, history:pugAIHistory.slice(-12), language:currentLang, app:"PulseChat Pug AI"})});
+        if (!response.ok) throw new Error(`AI server returned ${response.status}`);
+        const data = await response.json();
+        const answer = typeof data.answer === "string" ? data.answer : (typeof data.text === "string" ? data.text : "Сервер не вернул текстовый ответ.");
+        addBubble(answer, "ai"); pugAIHistory.push({role:"assistant", content:answer}); status.textContent = "Готово";
+      } catch (error) {
+        const answer = "Я пока могу распознавать текст с фотографий прямо здесь, но умные ответы ещё не подключены. Для решения задач и диалога настрой защищённый сервер по адресу /api/pug-ai (или задай window.PUG_AI_ENDPOINT). API-ключ должен храниться только на сервере.";
+        addBubble(answer, "ai"); status.textContent = "ИИ-сервер не подключён";
+      } finally { document.getElementById("pug-ai-send").disabled = false; }
+    }
+    document.getElementById("pug-ai-send").addEventListener("click", sendPugMessage);
+    prompt.addEventListener("keydown", event => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); sendPugMessage(); } });
+    document.getElementById("pug-ai-clear").addEventListener("click", () => { pugAIHistory.length=0; chat.innerHTML='<div class="pug-msg ai"><small>PUG AI</small>Новый диалог начат. Чем помочь?</div>'; status.textContent=""; });
+    document.getElementById("pug-ai-image").addEventListener("change", async event => {
+      const file = event.target.files?.[0]; if (!file) return;
+      if (!file.type.startsWith("image/")) { status.textContent="Выбери файл изображения."; return; }
+      if (file.size > 12*1024*1024) { status.textContent="Изображение должно быть меньше 12 МБ."; return; }
+      if (pugOcrBusy) return;
+      pugOcrBusy = true; status.textContent="Распознаю текст… это может занять немного времени.";
+      try {
+        const Tesseract = await import("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.esm.min.js");
+        const worker = await Tesseract.createWorker(currentLang === "ru" ? "rus+eng" : currentLang === "sr" ? "srp+eng" : "eng");
+        const result = await worker.recognize(file); await worker.terminate();
+        const recognized = (result.data?.text || "").trim();
+        if (!recognized) { status.textContent="Не удалось распознать текст. Попробуй более чёткое фото."; return; }
+        prompt.value = (prompt.value ? prompt.value + "\n\n" : "") + "Распознанный текст:\n" + recognized;
+        addBubble("Текст с изображения распознан и добавлен в поле сообщения. Можешь задать по нему вопрос.", "ai");
+        status.textContent="Текст распознан. Проверь его и отправь вопрос Pug AI.";
+      } catch (error) { status.textContent="Не удалось запустить OCR. Проверь подключение к интернету и попробуй ещё раз."; }
+      finally { pugOcrBusy=false; event.target.value=""; }
+    });
+  }
+  document.querySelectorAll('#feature-nav [data-view="pug-ai"]').forEach(button => button.addEventListener("click", showPugAIPanel));
+  // Ensure returning to chat/feed hides the assistant panel.
+  const oldShowChatPanel = showChatPanel;
+  showChatPanel = function(...args) { pugAIView.style.display="none"; oldShowChatPanel(...args); };
+  const oldShowSocialPanel = showSocialPanel;
+  showSocialPanel = function(...args) { pugAIView.style.display="none"; oldShowSocialPanel(...args); };
 
   applyLanguage(currentLang);
 </script>
