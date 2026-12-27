@@ -5,10 +5,11 @@
 <title>Math Games 8 — подготовка</title>
 <style>
 :root{--bg:#f4f6fb;--card:#fff;--ink:#172033;--muted:#69758b;--blue:#4263eb;--line:#e7eaf2;--green:#15966a;--amber:#d97706;--red:#dc2626}
+[data-theme="dark"]{--bg:#111827;--card:#1f2937;--ink:#f3f4f6;--muted:#aab4c5;--line:#374151;--blue:#718bff;--green:#34d399;--amber:#fbbf24;--red:#f87171}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,Arial}
 button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:11px 16px;background:var(--blue);color:#fff;font-weight:650;transition:.15s}button:hover:not(:disabled){filter:brightness(1.06)}button.secondary{background:#edf1ff;color:#304fc5}button.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}button:disabled{opacity:.5;cursor:not-allowed}
 .wrap{max-width:1120px;margin:auto;padding:24px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px}.brand{font-weight:850;font-size:21px;letter-spacing:-.5px}.brand span{color:var(--blue)}.pill{font-size:12px;background:#e8edff;color:#3654c9;border-radius:99px;padding:5px 10px;font-weight:600}
-.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 8px 30px #24345b08}.login{max-width:430px;margin:8vh auto}.login h1{font-size:28px;line-height:1.15;margin:10px 0}.muted{color:var(--muted)}label{display:block;font-size:13px;font-weight:700;margin:14px 0 6px}input,textarea,select{width:100%;border:1px solid var(--line);border-radius:11px;padding:12px;background:#fff;color:var(--ink);outline:none}input:focus,textarea:focus{border-color:#8ba0ff}textarea{min-height:110px;resize:vertical}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.grow{flex:1}.layout{display:grid;grid-template-columns:230px 1fr;gap:20px}.nav{display:flex;flex-direction:column;gap:7px}.nav button{background:transparent;color:var(--muted);text-align:left}.nav button.active{background:#eaf0ff;color:#2f50cf}.content{min-width:0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}.stat strong{font-size:27px;display:block}.stat small{color:var(--muted)}.section-title{font-size:24px;margin:0 0 6px}.item{padding:16px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.tag{display:inline-block;font-size:11px;font-weight:600;padding:4px 8px;border-radius:8px;background:#f0f3f9;color:#58657d;margin-right:6px;margin-bottom:4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 8px 30px #24345b08}.login{max-width:430px;margin:8vh auto}.login h1{font-size:28px;line-height:1.15;margin:10px 0}.muted{color:var(--muted)}label{display:block;font-size:13px;font-weight:700;margin:14px 0 6px}input,textarea,select{width:100%;border:1px solid var(--line);border-radius:11px;padding:12px;background:var(--card);color:var(--ink);outline:none}input:focus,textarea:focus{border-color:#8ba0ff}textarea{min-height:110px;resize:vertical}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.grow{flex:1}.layout{display:grid;grid-template-columns:230px 1fr;gap:20px}.nav{display:flex;flex-direction:column;gap:7px}.nav button{background:transparent;color:var(--muted);text-align:left}.nav button.active{background:#eaf0ff;color:#2f50cf}.content{min-width:0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}.stat strong{font-size:27px;display:block}.stat small{color:var(--muted)}.section-title{font-size:24px;margin:0 0 6px}.item{padding:16px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.tag{display:inline-block;font-size:11px;font-weight:600;padding:4px 8px;border-radius:8px;background:#f0f3f9;color:#58657d;margin-right:6px;margin-bottom:4px}
 .tag.lvl-basic{background:#e6f6ef;color:#117a54}.tag.lvl-mid{background:#e8edff;color:#2f4fc5}.tag.lvl-adv{background:#fff3e0;color:#b45309}.tag.lvl-hard{background:#feeceb;color:#c02828}.tag.lvl-olymp{background:#f3e8ff;color:#6d28d9}
 .topic-banner{background:#f5f7ff;border:1px solid #dbe2f8;border-radius:16px;padding:14px 18px;margin:16px 0 10px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .topic-banner h3{margin:0;font-size:18px;color:#1f326b}.topic-banner p{margin:4px 0 0;font-size:13px;color:var(--muted)}
@@ -28,6 +29,8 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#172033;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;box-shadow:0 10px 28px rgba(0,0,0,.22);z-index:100;transition:opacity .25s}
 .toast.hidden{display:none}
 
+[data-theme="dark"] .topic-banner,[data-theme="dark"] .hint,[data-theme="dark"] .formula-box,[data-theme="dark"] .topic-tab,[data-theme="dark"] .tag,[data-theme="dark"] button.secondary,[data-theme="dark"] .filelabel,[data-theme="dark"] .bubble{background:#293449;color:#e5e7eb;border-color:#46536a}
+.avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#e8edff;display:inline-flex;align-items:center;justify-content:center;font-weight:800;color:#3654c9;flex:none}.avatar.big{width:76px;height:76px;font-size:25px}.rank{gap:12px}.rank-main{display:flex;align-items:center;gap:10px;min-width:0}.rank-meta{font-size:12px;color:var(--muted)}.status-correct{color:#15966a}.status-wrong{color:#dc2626}.status-partial{color:#d97706}.review-card{border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
 @media(max-width:760px){.wrap{padding:14px}.layout{grid-template-columns:1fr}.nav{display:grid;grid-template-columns:repeat(2,1fr)}.nav button{text-align:center;padding:9px}.stats{grid-template-columns:1fr 1fr}.top{align-items:flex-start}}
 </style>
 </head>
@@ -51,6 +54,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-
    <button data-page="submit" onclick="page('submit',this)">⇧ Сдать решение</button>
    <button data-page="mentor" onclick="page('mentor',this)">☏ Наставник</button>
    <button data-page="rating" onclick="page('rating',this)">★ Рейтинг</button>
+   <button data-page="settings" onclick="page('settings',this)">⚙ Настройки</button>
    <button id="adminnav" data-page="admin" onclick="page('admin',this)">⚙ Кабинет наставника</button>
   </nav>
   <main class="card content" id="content"></main>
@@ -60,7 +64,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-
 <div id="toast" class="toast hidden"></div>
 
 <script>
-const users = ['Amiev_amievich', 'Zhuravl', 'Tublenus', 'Mopsik'];
+const users = ['Amiev_amievich', 'Zhuravl', 'Tublenus', 'Mopsik', 'Guest1'];
 let current = '';
 let currentTask = 1;
 let opened = JSON.parse(localStorage.getItem('opened_hints') || '{}');
@@ -316,7 +320,7 @@ function toast(msg) {
 function login() {
   let u = document.getElementById('username').value.trim();
   let p = document.getElementById('password').value;
-  if (!users.includes(u) || !p) {
+  if (!users.includes(u) || !p || (u === 'Guest1' && p !== 'Sbori123')) {
     document.getElementById('loginerr').textContent = 'Проверь логин и пароль.';
     return;
   }
@@ -326,9 +330,11 @@ function login() {
   document.getElementById('welcome').textContent = 'Привет, ' + u + '!';
   document.getElementById('rolepill').textContent = u === 'Mopsik' ? 'Наставник · администратор' : 'Ученик';
   document.getElementById('adminnav').classList.toggle('hidden', u !== 'Mopsik');
+  applyTheme();
   page('home', document.querySelector('[data-page=home]'));
 }
 
+applyTheme();
 // Надёжное подключение входа: кнопка и клавиша Enter.
 document.getElementById('loginButton').addEventListener('click', login);
 document.getElementById('username').addEventListener('keydown', e => {
@@ -346,6 +352,7 @@ function logout() {
 }
 
 function page(name, btn) {
+  if (name === 'admin' && current !== 'Mopsik') { toast('Кабинет доступен только наставнику Mopsik.'); return; }
   document.querySelectorAll('.nav button').forEach(x => x.classList.toggle('active', x === btn));
   let c = document.getElementById('content');
 
@@ -358,6 +365,8 @@ function page(name, btn) {
       <div class="card stat"><strong>${Object.keys(getSubs()).length}</strong><small>отправлено решений</small></div>
       <div class="card stat"><strong>0</strong><small>баллов в демо-рейтинге</small></div>
     </div>
+    <h3>Мои последние проверки</h3>
+    ${Object.values(getSubs()).filter(s=>s.user===current).slice(-5).reverse().map(s=>`<div class="item"><b>${esc(s.title)}</b><div>${statusLabel(s.status)}</div>${s.comment ? `<p class="muted">Комментарий: ${esc(s.comment)}</p>` : '<p class="muted">Ожидает проверки наставником.</p>'}</div>`).join('') || '<p class="muted">Пока нет отправленных решений.</p>'}
     <h3>Темы занятий</h3>
     ${topicSelectorHtml('home')}
     ${topicBannerHtml(activeTopic)}
@@ -416,17 +425,38 @@ function page(name, btn) {
   }
 
   if (name === 'rating') {
-    c.innerHTML = `<h2 class="section-title">Рейтинг группы</h2>
-    <p class="muted">Единый рейтинг всех участников.</p>
-    ${users.map((u, i) => `<div class="rank"><b>${i + 1}. ${u}</b><span>0 баллов</span></div>`).join('')}`;
+    const subs = Object.values(getSubs());
+    const rows = users.filter(u => u !== 'Guest1').map(u => {
+      const mine = subs.filter(s => s.user === u);
+      const correct = mine.filter(s => s.status === 'correct').length;
+      const partial = mine.filter(s => s.status === 'partial').length;
+      const wrong = mine.filter(s => s.status === 'wrong').length;
+      const points = mine.reduce((sum, s) => sum + (s.points || 0), 0);
+      return {u, mine, correct, partial, wrong, points};
+    }).sort((a,b) => b.points-a.points || b.correct-a.correct || a.u.localeCompare(b.u));
+    c.innerHTML = `<h2 class="section-title">Рейтинг группы</h2><p class="muted">Баллы начисляются после проверки наставником.</p>
+    ${rows.map((r,i) => `<div class="rank"><div class="rank-main">${avatarHtml(r.u)}<div><b>${i+1}. ${esc(r.u)}</b><div class="rank-meta">Сдано: ${r.mine.length} · Верно: ${r.correct} · Частично: ${r.partial} · Неверно: ${r.wrong}</div></div></div><b>${r.points} б.</b></div>
+    ${r.mine.length ? `<div class="rank-meta" style="padding:0 0 10px 52px">${r.mine.map(s => `#${s.taskId} ${esc(s.taskName)} — ${statusLabel(s.status)}`).join('<br>')}</div>` : ''}`).join('')}`;
   }
 
-  if (name === 'admin') {
-    c.innerHTML = `<h2 class="section-title">Кабинет наставника</h2><p class="muted">Управление группой и проверка решений.</p>
-    <h3>Участники</h3>
-    ${users.map(u => `<div class="rank"><b>${u}</b><span>0 баллов</span></div>`).join('')}
-    <h3>Отправленные решения на этом устройстве</h3>
-    ${Object.entries(getSubs()).map(([k, v]) => `<div class="item"><b>${esc(v.user)} · ${esc(v.title)}</b><p>${esc(v.text)}</p>${v.photo ? '<span class="tag">Есть фото: ' + esc(v.photo) + '</span>' : ''}</div>`).join('') || '<p class="muted">Пока решений нет.</p>'}`;
+  if (name === 'settings') {
+    const avatar = getProfiles()[current]?.avatar || '';
+    c.innerHTML = `<h2 class="section-title">Настройки профиля</h2><div class="row" style="margin:18px 0">${avatarHtml(current, true)}<div><b>${esc(current)}</b><div class="muted">Твоя аватарка</div></div></div>
+      <label>Загрузить аватарку</label><input id="avatarUpload" type="file" accept="image/*"><p class="muted">Изображение автоматически уменьшается.</p>
+      <h3>Оформление</h3><label><input id="darkToggle" type="checkbox" style="width:auto;margin-right:8px" ${localStorage.getItem('math_theme') === 'dark' ? 'checked' : ''} onchange="setTheme(this.checked)">Тёмная тема</label>`;
+    document.getElementById('avatarUpload').addEventListener('change', uploadAvatar);
+  }
+
+  if (name === 'admin' && current === 'Mopsik') {
+    const allSubs = Object.entries(getSubs()).sort((a,b) => Number(b[0])-Number(a[0]));
+    c.innerHTML = `<h2 class="section-title">Кабинет наставника</h2><p class="muted">Только Mopsik может проверять решения.</p><h3>Участники</h3>
+    ${users.map(u => `<div class="rank"><div class="rank-main">${avatarHtml(u)}<b>${esc(u)}</b></div><span>${Object.values(getSubs()).filter(s=>s.user===u).length} решений</span></div>`).join('')}
+    <h3>Решения на проверку</h3>
+    ${allSubs.map(([k,v]) => `<div class="review-card"><div class="rank-main">${avatarHtml(v.user)}<b>${esc(v.user)} · ${esc(v.title)}</b></div><p>${esc(v.text || 'Текстового решения нет; вложение: ' + (v.photo || ''))}</p>
+      ${v.photoData ? `<img src="${v.photoData}" alt="Фото решения" style="max-width:100%;max-height:420px;object-fit:contain;border-radius:12px">` : ''}
+      <div class="muted">Текущий статус: ${statusLabel(v.status)}</div><label>Результат проверки</label><select id="status-${k}">
+        <option value="pending" ${!v.status || v.status==='pending'?'selected':''}>Ожидает проверки</option><option value="correct" ${v.status==='correct'?'selected':''}>Правильно</option><option value="wrong" ${v.status==='wrong'?'selected':''}>Неправильно</option><option value="partial" ${v.status==='partial'?'selected':''}>Частично верно</option></select>
+      <label>Комментарий наставника</label><textarea id="comment-${k}" placeholder="Напиши комментарий...">${esc(v.comment || '')}</textarea><button onclick="reviewSubmission('${k}')">Сохранить проверку</button></div>`).join('') || '<p class="muted">Пока решений нет.</p>'}`;
   }
 }
 
@@ -475,29 +505,91 @@ function hint(id) {
 }
 
 function getSubs() { return JSON.parse(localStorage.getItem('subs') || '{}'); }
-function saveSub(t, text, photo) {
-  let s = getSubs();
-  let tp = getTopicById(t.topicId);
-  s[Date.now()] = { user: current, title: `${tp.title} (${tp.date}) — ${t.title}`, text, photo: photo || '' };
+function saveSub(t, text, photo, photoData) {
+  let s = getSubs(), tp = getTopicById(t.topicId);
+  s[Date.now()] = {user:current, taskId:t.id, taskName:t.title, title:`${tp.title} (${tp.date}) — ${t.title}`, text, photo:photo||'', photoData:photoData||'', status:'pending', comment:'', points:0, submittedAt:new Date().toISOString()};
   localStorage.setItem('subs', JSON.stringify(s));
 }
-function submitTask() {
+function compressSubmissionImage(file) {
+  return new Promise(resolve => {
+    if (!file) return resolve('');
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const scale = Math.min(1, 1000 / Math.max(img.width, img.height));
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', 0.68));
+      };
+      img.onerror = () => resolve('');
+      img.src = reader.result;
+    };
+    reader.onerror = () => resolve('');
+    reader.readAsDataURL(file);
+  });
+}
+function statusLabel(status) {
+  if(status==='correct') return '<span class="status-correct">✓ Правильно</span>';
+  if(status==='wrong') return '<span class="status-wrong">✗ Неправильно</span>';
+  if(status==='partial') return '<span class="status-partial">◐ Частично верно</span>';
+  return '<span class="muted">◷ Ожидает проверки</span>';
+}
+function reviewSubmission(id) {
+  if(current!=='Mopsik') return toast('Нет прав для проверки.');
+  const subs=getSubs(), item=subs[id]; if(!item) return toast('Решение не найдено.');
+  const status=document.getElementById('status-'+id).value;
+  item.status=status; item.comment=document.getElementById('comment-'+id).value.trim();
+  const task=tasks.find(t=>t.id===Number(item.taskId));
+  item.points=status==='correct'?(task?.points||0):status==='partial'?Math.round((task?.points||0)/2):0;
+  item.reviewedAt=new Date().toISOString(); localStorage.setItem('subs',JSON.stringify(subs));
+  toast('Проверка сохранена.'); page('admin',document.querySelector('[data-page=admin]'));
+}
+function getProfiles(){return JSON.parse(localStorage.getItem('math_profiles')||'{}');}
+function avatarHtml(user,big=false){
+  const src=getProfiles()[user]?.avatar;
+  return src?`<img class="avatar ${big?'big':''}" src="${src}" alt="Аватар ${esc(user)}">`:`<span class="avatar ${big?'big':''}">${esc((user||'?').slice(0,1).toUpperCase())}</span>`;
+}
+function uploadAvatar(event){
+  const file=event.target.files?.[0]; if(!file)return;
+  if(!file.type.startsWith('image/'))return toast('Выбери изображение.');
+  const reader=new FileReader();
+  reader.onload=()=>{const img=new Image(); img.onload=()=>{
+    const canvas=document.createElement('canvas'), scale=Math.min(1,320/Math.max(img.width,img.height));
+    canvas.width=Math.max(1,Math.round(img.width*scale)); canvas.height=Math.max(1,Math.round(img.height*scale));
+    canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+    const profiles=getProfiles(); profiles[current]={...(profiles[current]||{}),avatar:canvas.toDataURL('image/jpeg',0.75)};
+    try{localStorage.setItem('math_profiles',JSON.stringify(profiles));toast('Аватарка сохранена.');page('settings',document.querySelector('[data-page=settings]'));}
+    catch(e){toast('Не удалось сохранить изображение: оно слишком большое.');}
+  };img.src=reader.result;};reader.readAsDataURL(file);
+}
+function applyTheme(){document.documentElement.dataset.theme=localStorage.getItem('math_theme')||'light';}
+function setTheme(dark){localStorage.setItem('math_theme',dark?'dark':'light');applyTheme();}
+async function submitTask() {
   let t = tasks.find(x => x.id == document.getElementById('subtask').value);
   let txt = document.getElementById('solution').value.trim();
   let f = document.getElementById('photo').files[0];
   if (!txt && !f) { document.getElementById('submitmsg').textContent = 'Добавь текст решения или фотографию.'; return; }
-  saveSub(t, txt, f?.name);
-  document.getElementById('submitmsg').textContent = 'Решение сохранено в демо на этом устройстве.';
-  document.getElementById('solution').value = '';
+  const imageData = await compressSubmissionImage(f);
+  try {
+    saveSub(t, txt, f?.name, imageData);
+    document.getElementById('submitmsg').textContent = 'Решение отправлено наставнику.';
+    document.getElementById('solution').value = '';
+  } catch(e) { document.getElementById('submitmsg').textContent = 'Не удалось сохранить: переполнено хранилище браузера.'; }
 }
-function submitFromTask(id) {
+async function submitFromTask(id) {
   let txt = document.getElementById('taskanswer').value.trim();
   let f = document.getElementById('taskphoto').files[0];
   let t = tasks.find(x => x.id === id);
   if (!txt && !f) { toast('Добавь решение или фото.'); return; }
-  saveSub(t, txt, f?.name);
-  toast('Решение сохранено в демо на этом устройстве.');
-  page('home', document.querySelector('[data-page=home]'));
+  const imageData = await compressSubmissionImage(f);
+  try {
+    saveSub(t, txt, f?.name, imageData);
+    toast('Решение отправлено наставнику.');
+    page('home', document.querySelector('[data-page=home]'));
+  } catch(e) { toast('Не удалось сохранить: переполнено хранилище браузера.'); }
 }
 function sendChat() {
   let text = document.getElementById('chattext').value.trim();
