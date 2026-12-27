@@ -25,6 +25,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-
 .sqrt-sign{font-size:1.15em;line-height:1;margin-right:1px}
 .sqrt-body{border-top:1.5px solid currentColor;padding:1px 3px 0 2px;line-height:1.2}
 
+.cloud-warning{position:sticky;top:0;z-index:90;margin:0 auto 12px;max-width:1120px;padding:12px 16px;border:1px solid #e5a000;background:#fff3cd;color:#704d00;border-radius:12px;font-weight:700;font-size:13px;text-align:center}
 /* Встроенное уведомление вместо alert() */
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#172033;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;box-shadow:0 10px 28px rgba(0,0,0,.22);z-index:100;transition:opacity .25s}
 .toast.hidden{display:none}
@@ -143,6 +144,7 @@ button, .filelabel { min-height: 44px; }
  </div>
 </section>
 </div>
+<div id="cloudWarning" class="cloud-warning hidden" role="status">ВКЛЮЧИТЕ VPN, ЧТОБЫ ЗАГРУЗИТЬ ФОТО: СЕРВЕРА SUPABASE МОГУТ БЫТЬ НЕДОСТУПНЫ В РОССИИ. Решения пока сохраняются на этом устройстве и отправятся в облако после восстановления соединения.</div>
 <div id="toast" class="toast hidden"></div>
 
 <script>
@@ -153,6 +155,19 @@ const SUPABASE_URL = 'https://aczdqgxddbskiqufitez.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_ObufXGBYXm2dGN-pSmvtUQ_DxyuhLnt';
 const SUPABASE_BUCKET = 'student-photos';
 let sbAccessToken = localStorage.getItem('math_sb_access_token') || '';
+let cloudAvailable = false;
+let pendingSyncRunning = false;
+function setCloudWarning(show, message) {
+  const el=document.getElementById('cloudWarning');
+  if(el) {
+    if(message) el.textContent=message;
+    el.classList.toggle('hidden', !show);
+  }
+}
+function isCloudNetworkError(error) {
+  const m=String(error?.message||error||'').toLowerCase();
+  return !navigator.onLine || /failed to fetch|networkerror|load failed|timeout|не удалось подключиться|supabase.*(fetch|network)/i.test(m);
+}
 async function sbAuthAnonymous() {
   // Reuse this browser's session when possible.
   if (sbAccessToken) {
@@ -209,6 +224,23 @@ async function cloudLoadSubmissions() {
   }
   localStorage.setItem('subs', JSON.stringify(map));
   return map;
+}
+
+// Отдельные отметки наставника о выполнении задач, даже без отправки решения.
+function getTaskProgress() { return JSON.parse(localStorage.getItem('math_task_progress') || '{}'); }
+async function cloudLoadTaskProgress() {
+  const rows = await sbRequest('/rest/v1/task_progress?select=*&order=username.asc,task_id.asc');
+  const map = {};
+  for (const r of (rows || [])) map[r.username + '|' + r.task_id] = r;
+  localStorage.setItem('math_task_progress', JSON.stringify(map));
+  return map;
+}
+async function cloudSaveTaskProgress(username, task, state) {
+  const row = {username, task_id:String(task.id), task_title:task.title, state, updated_at:new Date().toISOString(), updated_by:'Mopsik'};
+  const rows = await sbRequest('/rest/v1/task_progress?on_conflict=username,task_id', {
+    method:'POST', headers:{'Content-Type':'application/json','Prefer':'resolution=merge-duplicates,return=representation'}, body:JSON.stringify(row)
+  });
+  return rows?.[0] || row;
 }
 
 let currentTask = 1;
@@ -471,9 +503,17 @@ async function login() {
   }
   const button = document.getElementById('loginButton');
   button.disabled = true;
-  document.getElementById('loginerr').textContent = 'Подключаю облачное хранилище...';
-  try { await sbAuthAnonymous(); }
-  catch (e) { document.getElementById('loginerr').textContent = e.message; button.disabled = false; return; }
+  document.getElementById('loginerr').textContent = 'Вхожу на сайт...';
+  cloudAvailable = false;
+  let cloudLoginError = null;
+  try {
+    await sbAuthAnonymous();
+    cloudAvailable = true;
+  } catch (e) {
+    // Cloud failure must not block access to the learning site.
+    cloudLoginError = e;
+    cloudAvailable = false;
+  }
   button.disabled = false;
   document.getElementById('loginerr').textContent = '';
   current = u;
@@ -483,6 +523,10 @@ async function login() {
   document.getElementById('rolepill').textContent = u === 'Mopsik' ? 'Наставник · администратор' : 'Ученик';
   document.getElementById('adminnav').classList.toggle('hidden', u !== 'Mopsik');
   applyTheme();
+  setCloudWarning(!cloudAvailable, cloudAvailable ? '' : (isCloudNetworkError(cloudLoginError) ? 'ВКЛЮЧИТЕ VPN, ЧТОБЫ ЗАГРУЗИТЬ ФОТО: СЕРВЕРА SUPABASE МОГУТ БЫТЬ НЕДОСТУПНЫ В РОССИИ. Сайт работает, отправка сохранится на этом устройстве и синхронизируется после восстановления соединения.' : 'Сайт работает, но облачный вход не выполнен. Проверьте настройки Supabase. Отправки временно сохраняются на этом устройстве.'));
+  if (cloudAvailable) {
+    try { await syncPendingSubmissions(); } catch(e) { cloudAvailable=false; setCloudWarning(true); }
+  }
   page('home', document.querySelector('[data-page=home]'));
 }
 
@@ -504,112 +548,60 @@ function logout() {
 }
 
 async function page(name, btn) {
-  if (name === 'admin' && current === 'Mopsik') { try { await cloudLoadSubmissions(); } catch(e) { toast('Не удалось загрузить отправки: ' + e.message); } }
-  if (name === 'admin' && current !== 'Mopsik') { toast('Кабинет доступен только наставнику Mopsik.'); return; }
-  document.querySelectorAll('.nav button').forEach(x => x.classList.toggle('active', x === btn));
-  let c = document.getElementById('content');
-
-  if (name === 'home') {
-    const activeTopic = getTopicById(selectedTopicId);
-    const topicTasks = tasks.filter(t => t.topicId === activeTopic.id);
-    c.innerHTML = `<h2 class="section-title">Твой прогресс</h2><p class="muted">Продолжай тренироваться — каждый шаг приближает к результату.</p>
-    <div class="stats">
-      <div class="card stat"><strong>${tasks.length}</strong><small>задач в подборке</small></div>
-      <div class="card stat"><strong>${Object.keys(getSubs()).length}</strong><small>отправлено решений</small></div>
-      <div class="card stat"><strong>0</strong><small>баллов в демо-рейтинге</small></div>
-    </div>
-    <h3>Мои последние проверки</h3>
-    ${Object.values(getSubs()).filter(s=>s.user===current).slice(-5).reverse().map(s=>`<div class="item"><b>${esc(s.title)}</b><div>${statusLabel(s.status)}</div>${s.comment ? `<p class="muted">Комментарий: ${esc(s.comment)}</p>` : '<p class="muted">Ожидает проверки наставником.</p>'}</div>`).join('') || '<p class="muted">Пока нет отправленных решений.</p>'}
-    <h3>Темы занятий</h3>
-    ${topicSelectorHtml('home')}
-    ${topicBannerHtml(activeTopic)}
-    ${topicTasks.map(t => `<div class="item">
-      <span class="tag">#${t.id}</span><span class="tag">${activeTopic.title} · ${activeTopic.date}</span><span class="tag ${levelClass(t.level)}">${t.level}</span><span class="tag">${t.points} баллов</span>
-      <div><b>${t.title}</b></div>
-      <div class="muted" style="margin:6px 0">${t.text}</div>
-      <button class="secondary" onclick="openTask(${t.id})">Открыть задачу</button>
-    </div>`).join('')}`;
-  }
-
-  if (name === 'theory') {
-    const activeTopic = getTopicById(selectedTopicId);
-    c.innerHTML = `<h2 class="section-title">Теория</h2>
-    <p class="muted">Выбери тему с датой и изучи подробный конспект перед решением задач.</p>
-    ${topicSelectorHtml('theory')}
-    ${topicBannerHtml(activeTopic)}
-    ${activeTopic.theoryHtml}`;
-  }
-
-  if (name === 'tasks') {
-    const activeTopic = getTopicById(selectedTopicId);
-    const topicTasks = tasks.filter(t => t.topicId === activeTopic.id);
-    c.innerHTML = `<h2 class="section-title">Задачи</h2>
-    <p class="muted">Выбери тему, открой задачу, используй до трёх подсказок и отправь решение.</p>
-    ${topicSelectorHtml('tasks')}
-    ${topicBannerHtml(activeTopic)}
-    ${topicTasks.map(t => `<div class="item">
-      <span class="tag">Задача ${t.id}</span><span class="tag">${activeTopic.title} · ${activeTopic.date}</span><span class="tag ${levelClass(t.level)}">${t.level}</span>
-      <h3>${t.title}</h3>
-      <div>${t.text}</div>
-      <button style="margin-top:8px" onclick="openTask(${t.id})">Решать · ${t.points} баллов</button>
-    </div>`).join('')}`;
-  }
-
-  if (name === 'submit') {
-    c.innerHTML = `<h2 class="section-title">Сдать решение</h2>
-    <label>Задача</label><select id="subtask">${tasks.map(t => {
-      const tp = getTopicById(t.topicId);
-      return `<option value="${t.id}">[${tp.title} · ${tp.date}] #${t.id}. ${t.title} (${t.points} б.)</option>`;
-    }).join('')}</select>
-    <label>Решение или ответ</label><textarea id="solution" placeholder="Напиши ход решения или ответ..."></textarea>
-    <label class="filelabel">📷 Прикрепить фото <input id="photo" type="file" accept="image/*" capture="environment" hidden></label>
-    <p class="muted" id="filename">Фото не выбрано</p>
-    <button onclick="submitTask()">Отправить наставнику</button>
-    <p class="muted" id="submitmsg"></p>`;
-    document.getElementById('photo').onchange = e => document.getElementById('filename').textContent = e.target.files[0]?.name || 'Фото не выбрано';
-  }
-
-  if (name === 'mentor') {
-    c.innerHTML = `<h2 class="section-title">Чат с наставником</h2><p class="muted">Отправь вопрос, текст или фотографию решения.</p>
-    <div id="chatbox">${(JSON.parse(localStorage.getItem('chat_' + current) || '[]')).map(m => `<div class="bubble ${m.from === current ? 'me' : ''}"><b>${m.from}</b><br>${esc(m.text)}${m.photo ? ' · 📷 ' + esc(m.photo) : ''}</div>`).join('')}</div>
-    <label>Сообщение</label><textarea id="chattext" placeholder="Напиши наставнику..."></textarea>
-    <label class="filelabel">📷 Добавить фото <input id="chatphoto" type="file" accept="image/*" capture="environment" hidden></label>
-    <button style="margin-top:12px" onclick="sendChat()">Отправить</button>`;
-  }
-
-  if (name === 'rating') {
-    const subs = Object.values(getSubs());
-    const rows = users.filter(u => u !== 'Guest1').map(u => {
-      const mine = subs.filter(s => s.user === u);
-      const correct = mine.filter(s => s.status === 'correct').length;
-      const partial = mine.filter(s => s.status === 'partial').length;
-      const wrong = mine.filter(s => s.status === 'wrong').length;
-      const points = mine.reduce((sum, s) => sum + (s.points || 0), 0);
-      return {u, mine, correct, partial, wrong, points};
-    }).sort((a,b) => b.points-a.points || b.correct-a.correct || a.u.localeCompare(b.u));
-    c.innerHTML = `<h2 class="section-title">Рейтинг группы</h2><p class="muted">Баллы начисляются после проверки наставником.</p>
-    ${rows.map((r,i) => `<div class="rank"><div class="rank-main">${avatarHtml(r.u)}<div><b>${i+1}. ${esc(r.u)}</b><div class="rank-meta">Сдано: ${r.mine.length} · Верно: ${r.correct} · Частично: ${r.partial} · Неверно: ${r.wrong}</div></div></div><b>${r.points} б.</b></div>
-    ${r.mine.length ? `<div class="rank-meta" style="padding:0 0 10px 52px">${r.mine.map(s => `#${s.taskId} ${esc(s.taskName)} — ${statusLabel(s.status)}`).join('<br>')}</div>` : ''}`).join('')}`;
-  }
-
-  if (name === 'settings') {
-    const avatar = getProfiles()[current]?.avatar || '';
-    c.innerHTML = `<h2 class="section-title">Настройки профиля</h2><div class="row" style="margin:18px 0">${avatarHtml(current, true)}<div><b>${esc(current)}</b><div class="muted">Твоя аватарка</div></div></div>
-      <label>Загрузить аватарку</label><input id="avatarUpload" type="file" accept="image/*"><p class="muted">Изображение автоматически уменьшается.</p>
-      <h3>Оформление</h3><label><input id="darkToggle" type="checkbox" style="width:auto;margin-right:8px" ${localStorage.getItem('math_theme') === 'dark' ? 'checked' : ''} onchange="setTheme(this.checked)">Тёмная тема</label>`;
-    document.getElementById('avatarUpload').addEventListener('change', uploadAvatar);
-  }
-
   if (name === 'admin' && current === 'Mopsik') {
     const allSubs = Object.entries(getSubs()).sort((a,b) => Number(b[0])-Number(a[0]));
-    c.innerHTML = `<h2 class="section-title">Кабинет наставника</h2><p class="muted">Только Mopsik может проверять решения.</p><h3>Участники</h3>
-    ${users.map(u => `<div class="rank"><div class="rank-main">${avatarHtml(u)}<b>${esc(u)}</b></div><span>${Object.values(getSubs()).filter(s=>s.user===u).length} решений</span></div>`).join('')}
+    const progress = getTaskProgress();
+    const selectedStudent = users.find(u => u !== 'Mopsik') || users[0];
+    c.innerHTML = `<h2 class="section-title">Кабинет наставника</h2><p class="muted">Проверяй присланные решения и отдельно отмечай выполнение задач — даже если ученик ничего не отправлял.</p>
+    <h3>Отметки выполнения задач</h3>
+    <div class="review-card">
+      <label for="progressStudent">Ученик</label>
+      <select id="progressStudent" onchange="renderMentorProgressTasks()">${users.filter(u=>u!=='Mopsik').map(u=>`<option value="${esc(u)}">${esc(u)}</option>`).join('')}</select>
+      <div id="mentorProgressTasks"></div>
+    </div>
+    <h3>Участники</h3>
+    ${users.filter(u=>u!=='Mopsik').map(u => `<div class="rank"><div class="rank-main">${avatarHtml(u)}<b>${esc(u)}</b></div><span>${Object.values(getSubs()).filter(s=>s.user===u).length} отправок</span></div>`).join('')}
     <h3>Решения на проверку</h3>
     ${allSubs.map(([k,v]) => `<div class="review-card"><div class="rank-main">${avatarHtml(v.user)}<b>${esc(v.user)} · ${esc(v.title)}</b></div><p>${esc(v.text || 'Текстового решения нет; вложение: ' + (v.photo || ''))}</p>
-      ${(v.photoUrl || v.photoData) ? `<a href="${v.photoUrl || v.photoData}" target="_blank" rel="noopener"><img src="${v.photoUrl || v.photoData}" alt="Фото решения от ${esc(v.user)}" style="display:block;width:auto;max-width:100%;max-height:520px;object-fit:contain;border-radius:12px;border:1px solid var(--line);margin:10px 0;cursor:zoom-in"></a>` : (v.photo ? `<p class="muted">Прикреплён файл «${esc(v.photo)}», но его содержимое не сохранено в этой записи. Отправь фото повторно в новой версии.</p>` : '')}
+      ${(v.photoUrl || v.photoData) ? `<a href="${v.photoUrl || v.photoData}" target="_blank" rel="noopener"><img src="${v.photoUrl || v.photoData}" alt="Фото решения от ${esc(v.user)}" style="display:block;width:auto;max-width:100%;max-height:520px;object-fit:contain;border-radius:12px;border:1px solid var(--line);margin:10px 0;cursor:zoom-in"></a>` : (v.photo ? `<p class="muted">Прикреплён файл «${esc(v.photo)}», но его содержимое не сохранено в этой записи.</p>` : '')}
       <div class="muted">Текущий статус: ${statusLabel(v.status)}</div><label>Результат проверки</label><select id="status-${k}">
         <option value="pending" ${!v.status || v.status==='pending'?'selected':''}>Ожидает проверки</option><option value="correct" ${v.status==='correct'?'selected':''}>Правильно</option><option value="wrong" ${v.status==='wrong'?'selected':''}>Неправильно</option><option value="partial" ${v.status==='partial'?'selected':''}>Частично верно</option></select>
       <label>Комментарий наставника</label><textarea id="comment-${k}" placeholder="Напиши комментарий...">${esc(v.comment || '')}</textarea><button onclick="reviewSubmission('${k}')">Сохранить проверку</button></div>`).join('') || '<p class="muted">Пока решений нет.</p>'}`;
+    renderMentorProgressTasks();
+  }
+}
+
+function renderMentorProgressTasks() {
+  if (current !== 'Mopsik') return;
+  const host = document.getElementById('mentorProgressTasks');
+  const student = document.getElementById('progressStudent')?.value || users.find(u=>u!=='Mopsik');
+  if (!host || !student) return;
+  const progress = getTaskProgress();
+  host.innerHTML = tasks.map(t => {
+    const row = progress[student + '|' + t.id];
+    const state = row?.state || 'unset';
+    return `<div class="item"><b>${esc(t.title)}</b><label>Отметка наставника</label><div class="row"><select id="manual-progress-${t.id}" style="flex:1;min-width:180px"><option value="unset" ${state==='unset'?'selected':''}>Не отмечено</option><option value="done" ${state==='done'?'selected':''}>Решена</option><option value="not_done" ${state==='not_done'?'selected':''}>Не решена</option></select><button type="button" onclick="saveManualTaskProgress('${esc(student)}',${t.id})">Сохранить</button></div>${row?.updated_at ? `<small class="muted">Обновлено: ${new Date(row.updated_at).toLocaleString('ru-RU')}</small>` : ''}</div>`;
+  }).join('');
+}
+async function saveManualTaskProgress(username, taskId) {
+  if (current !== 'Mopsik') return toast('Нет прав для изменения отметок.');
+  const task = tasks.find(t => t.id === Number(taskId));
+  const select = document.getElementById('manual-progress-' + taskId);
+  if (!task || !select) return;
+  const state = select.value;
+  const progress = getTaskProgress();
+  const key = username + '|' + taskId;
+  progress[key] = {username, task_id:String(taskId), task_title:task.title, state, updated_at:new Date().toISOString(), updated_by:'Mopsik'};
+  localStorage.setItem('math_task_progress', JSON.stringify(progress));
+  try {
+    if (!sbAccessToken) await sbAuthAnonymous();
+    await cloudSaveTaskProgress(username, task, state);
+    const refreshed = getTaskProgress();
+    refreshed[key] = progress[key];
+    localStorage.setItem('math_task_progress', JSON.stringify(refreshed));
+    toast(state === 'done' ? 'Отмечено: задача решена.' : state === 'not_done' ? 'Отмечено: задача не решена.' : 'Отметка очищена.');
+  } catch (e) {
+    toast('Отметка сохранена на этом устройстве, но не в облаке: ' + e.message);
   }
 }
 
@@ -660,11 +652,50 @@ function hint(id) {
 function getSubs() { return JSON.parse(localStorage.getItem('subs') || '{}'); }
 async function saveSub(t, text, photo, photoData) {
   const tp = getTopicById(t.topicId);
-  const item = {user:current, taskId:t.id, taskName:t.title, title:`${tp.title} (${tp.date}) — ${t.title}`, text, photo:photo||'', photoData:photoData||'', status:'pending', comment:'', points:0, submittedAt:new Date().toISOString()};
-  const saved = await cloudSaveSubmission(item);
-  const s = getSubs(); s[String(saved.id)] = {...item, cloudId:saved.id, photoUrl:cloudPhotoUrl(saved.photo_path)};
+  const item = {user:current, taskId:t.id, taskName:t.title, title:`${tp.title} (${tp.date}) — ${t.title}`, text, photo:photo||'', photoData:photoData||'', status:'pending', comment:'', points:0, submittedAt:new Date().toISOString(), pendingCloud:true};
+  const s = getSubs();
+  const localId = 'local-' + Date.now() + '-' + Math.random().toString(36).slice(2,7);
+  s[localId] = item;
   localStorage.setItem('subs', JSON.stringify(s));
+  try {
+    if (!sbAccessToken) await sbAuthAnonymous();
+    const saved = await cloudSaveSubmission(item);
+    const latest = getSubs();
+    delete latest[localId];
+    latest[String(saved.id)] = {...item, pendingCloud:false, cloudId:saved.id, photo:saved.photo_path||'', photoData:'', photoUrl: await cloudPhotoUrl(saved.photo_path)};
+    localStorage.setItem('subs', JSON.stringify(latest));
+    cloudAvailable = true;
+    setCloudWarning(false);
+  } catch (e) {
+    cloudAvailable = false;
+    setCloudWarning(true, isCloudNetworkError(e) ? 'ВКЛЮЧИТЕ VPN, ЧТОБЫ ЗАГРУЗИТЬ ФОТО: СЕРВЕРА SUPABASE МОГУТ БЫТЬ НЕДОСТУПНЫ В РОССИИ. Решение и фото сохранены на этом устройстве и будут отправлены после восстановления соединения.' : 'Облако отклонило отправку. Проверьте настройки доступа Supabase. Решение и фото сохранены на этом устройстве.');
+    // Keep the solution and compressed photo locally; it will be retried later.
+  }
 }
+async function syncPendingSubmissions() {
+  if (pendingSyncRunning) return;
+  pendingSyncRunning=true;
+  try {
+    if (!sbAccessToken) await sbAuthAnonymous();
+    const s=getSubs(); let changed=false;
+    for (const [id,item] of Object.entries(s)) {
+      if (!item.pendingCloud) continue;
+      const saved=await cloudSaveSubmission(item);
+      delete s[id];
+      s[String(saved.id)]={...item,pendingCloud:false,cloudId:saved.id,photo:saved.photo_path||'',photoData:'',photoUrl:await cloudPhotoUrl(saved.photo_path)};
+      changed=true;
+    }
+    if(changed) localStorage.setItem('subs',JSON.stringify(s));
+    cloudAvailable=true; setCloudWarning(false);
+  } finally { pendingSyncRunning=false; }
+}
+async function retryCloudSync() {
+  if (!current || cloudAvailable) return;
+  try { await sbAuthAnonymous(); await syncPendingSubmissions(); }
+  catch(e) { cloudAvailable=false; setCloudWarning(true, isCloudNetworkError(e) ? 'ВКЛЮЧИТЕ VPN, ЧТОБЫ ЗАГРУЗИТЬ ФОТО: СЕРВЕРА SUPABASE МОГУТ БЫТЬ НЕДОСТУПНЫ В РОССИИ. Сайт работает, отправки ждут восстановления соединения.' : 'Облако пока недоступно для отправки. Проверьте подключение и настройки Supabase.'); }
+}
+window.addEventListener('online', retryCloudSync);
+window.addEventListener('focus', retryCloudSync);
 function compressSubmissionImage(file) {
   return new Promise((resolve, reject) => {
     if (!file) return resolve('');
@@ -749,7 +780,7 @@ async function submitTask() {
     await saveSub(t, txt, f?.name, imageData);
     msg.textContent = f && !imageData
       ? 'Решение сохранено, но фото не удалось обработать. Попробуй JPG или PNG.'
-      : 'Решение и фотография отправлены в облако. Наставник сможет загрузить их в своём кабинете.';
+      : (cloudAvailable ? 'Решение и фотография отправлены наставнику в облако.' : 'Решение сохранено на этом устройстве. Включите VPN/восстановите соединение, чтобы отправить фото наставнику.');
     document.getElementById('solution').value = '';
     document.getElementById('photo').value = '';
   } catch (error) {
@@ -764,7 +795,7 @@ async function submitFromTask(id) {
   try {
     const imageData = await compressSubmissionImage(f);
     await saveSub(t, txt, f?.name, imageData);
-    toast('Решение и фото отправлены в облако. Наставник увидит их в своём кабинете.');
+    toast(cloudAvailable ? 'Решение и фото отправлены наставнику в облако.' : 'Решение сохранено на устройстве. Включите VPN/восстановите соединение для отправки фото.');
     page('home', document.querySelector('[data-page=home]'));
   } catch (error) {
     toast(error.message || 'Не удалось сохранить фотографию.');
