@@ -535,7 +535,7 @@ function page(name, btn) {
     ${users.map(u => `<div class="rank"><div class="rank-main">${avatarHtml(u)}<b>${esc(u)}</b></div><span>${Object.values(getSubs()).filter(s=>s.user===u).length} решений</span></div>`).join('')}
     <h3>Решения на проверку</h3>
     ${allSubs.map(([k,v]) => `<div class="review-card"><div class="rank-main">${avatarHtml(v.user)}<b>${esc(v.user)} · ${esc(v.title)}</b></div><p>${esc(v.text || 'Текстового решения нет; вложение: ' + (v.photo || ''))}</p>
-      ${v.photoData ? `<img src="${v.photoData}" alt="Фото решения" style="max-width:100%;max-height:420px;object-fit:contain;border-radius:12px">` : ''}
+      ${v.photoData ? `<a href="${v.photoData}" target="_blank" rel="noopener"><img src="${v.photoData}" alt="Фото решения от ${esc(v.user)}" style="display:block;width:auto;max-width:100%;max-height:520px;object-fit:contain;border-radius:12px;border:1px solid var(--line);margin:10px 0;cursor:zoom-in"></a>` : (v.photo ? `<p class="muted">Прикреплён файл «${esc(v.photo)}», но его содержимое не сохранено в этой записи. Отправь фото повторно в новой версии.</p>` : '')}
       <div class="muted">Текущий статус: ${statusLabel(v.status)}</div><label>Результат проверки</label><select id="status-${k}">
         <option value="pending" ${!v.status || v.status==='pending'?'selected':''}>Ожидает проверки</option><option value="correct" ${v.status==='correct'?'selected':''}>Правильно</option><option value="wrong" ${v.status==='wrong'?'selected':''}>Неправильно</option><option value="partial" ${v.status==='partial'?'selected':''}>Частично верно</option></select>
       <label>Комментарий наставника</label><textarea id="comment-${k}" placeholder="Напиши комментарий...">${esc(v.comment || '')}</textarea><button onclick="reviewSubmission('${k}')">Сохранить проверку</button></div>`).join('') || '<p class="muted">Пока решений нет.</p>'}`;
@@ -593,23 +593,37 @@ function saveSub(t, text, photo, photoData) {
   localStorage.setItem('subs', JSON.stringify(s));
 }
 function compressSubmissionImage(file) {
-  return new Promise(resolve => {
+  return new Promise((resolve, reject) => {
     if (!file) return resolve('');
+    if (!file.type || !file.type.startsWith('image/')) {
+      reject(new Error('Выбранный файл не является изображением.'));
+      return;
+    }
     const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Не удалось прочитать фотографию.'));
     reader.onload = () => {
       const img = new Image();
+      img.onerror = () => reject(new Error('Браузер не смог открыть это изображение. Попробуй JPG или PNG.'));
       img.onload = () => {
-        const canvas = document.createElement('canvas');
-        const scale = Math.min(1, 1000 / Math.max(img.width, img.height));
-        canvas.width = Math.max(1, Math.round(img.width * scale));
-        canvas.height = Math.max(1, Math.round(img.height * scale));
-        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL('image/jpeg', 0.68));
+        try {
+          const canvas = document.createElement('canvas');
+          const scale = Math.min(1, 1200 / Math.max(img.width, img.height));
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          const ctx = canvas.getContext('2d');
+          if (!ctx) throw new Error('Не удалось обработать изображение.');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const data = canvas.toDataURL('image/jpeg', 0.82);
+          if (!data || data === 'data:,') throw new Error('Не удалось сохранить изображение.');
+          resolve(data);
+        } catch (error) {
+          reject(error);
+        }
       };
-      img.onerror = () => resolve('');
       img.src = reader.result;
     };
-    reader.onerror = () => resolve('');
     reader.readAsDataURL(file);
   });
 }
@@ -650,28 +664,37 @@ function uploadAvatar(event){
 function applyTheme(){document.documentElement.dataset.theme=localStorage.getItem('math_theme')||'light';}
 function setTheme(dark){localStorage.setItem('math_theme',dark?'dark':'light');applyTheme();}
 async function submitTask() {
-  let t = tasks.find(x => x.id == document.getElementById('subtask').value);
-  let txt = document.getElementById('solution').value.trim();
-  let f = document.getElementById('photo').files[0];
-  if (!txt && !f) { document.getElementById('submitmsg').textContent = 'Добавь текст решения или фотографию.'; return; }
-  const imageData = await compressSubmissionImage(f);
+  const t = tasks.find(x => x.id == document.getElementById('subtask').value);
+  const txt = document.getElementById('solution').value.trim();
+  const f = document.getElementById('photo').files[0];
+  const msg = document.getElementById('submitmsg');
+  if (!txt && !f) { msg.textContent = 'Добавь текст решения или фотографию.'; return; }
+  msg.textContent = 'Подготавливаю отправку...';
   try {
+    const imageData = await compressSubmissionImage(f);
     saveSub(t, txt, f?.name, imageData);
-    document.getElementById('submitmsg').textContent = 'Решение отправлено наставнику.';
+    msg.textContent = f && !imageData
+      ? 'Решение сохранено, но фото не удалось обработать. Попробуй JPG или PNG.'
+      : 'Решение и фотография сохранены. Наставник увидит их в кабинете на этом же устройстве/в этом же браузере.';
     document.getElementById('solution').value = '';
-  } catch(e) { document.getElementById('submitmsg').textContent = 'Не удалось сохранить: переполнено хранилище браузера.'; }
+    document.getElementById('photo').value = '';
+  } catch (error) {
+    msg.textContent = error.message || 'Не удалось сохранить фотографию.';
+  }
 }
 async function submitFromTask(id) {
-  let txt = document.getElementById('taskanswer').value.trim();
-  let f = document.getElementById('taskphoto').files[0];
-  let t = tasks.find(x => x.id === id);
+  const txt = document.getElementById('taskanswer').value.trim();
+  const f = document.getElementById('taskphoto').files[0];
+  const t = tasks.find(x => x.id === id);
   if (!txt && !f) { toast('Добавь решение или фото.'); return; }
-  const imageData = await compressSubmissionImage(f);
   try {
+    const imageData = await compressSubmissionImage(f);
     saveSub(t, txt, f?.name, imageData);
-    toast('Решение отправлено наставнику.');
+    toast('Решение и фото сохранены. Наставник увидит их в кабинете на этом же устройстве/в этом же браузере.');
     page('home', document.querySelector('[data-page=home]'));
-  } catch(e) { toast('Не удалось сохранить: переполнено хранилище браузера.'); }
+  } catch (error) {
+    toast(error.message || 'Не удалось сохранить фотографию.');
+  }
 }
 function sendChat() {
   let text = document.getElementById('chattext').value.trim();
