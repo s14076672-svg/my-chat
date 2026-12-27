@@ -145,7 +145,11 @@ button, .filelabel { min-height: 44px; }
 </div>
 <div id="toast" class="toast hidden"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+const SUPABASE_URL = 'https://aczdqgxddbskiqufitez.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_ObufXGBYXm2dGN-pSmvtUQ_DxyuhLnt';
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 const users = ['Amiev_amievich', 'Zhuravl', 'Tublenus', 'Mopsik', 'Guest1'];
 let current = '';
 let currentTask = 1;
@@ -433,7 +437,7 @@ function logout() {
   document.getElementById('password').value = '';
 }
 
-function page(name, btn) {
+async function page(name, btn) {
   if (name === 'admin' && current !== 'Mopsik') { toast('Кабинет доступен только наставнику Mopsik.'); return; }
   document.querySelectorAll('.nav button').forEach(x => x.classList.toggle('active', x === btn));
   let c = document.getElementById('content');
@@ -530,7 +534,15 @@ function page(name, btn) {
   }
 
   if (name === 'admin' && current === 'Mopsik') {
-    const allSubs = Object.entries(getSubs()).sort((a,b) => Number(b[0])-Number(a[0]));
+    const { data: cloudRows, error: cloudError } = await db.from('submissions').select('*').order('submitted_at', { ascending: false });
+    if (cloudError) { c.innerHTML = `<h2 class="section-title">Кабинет наставника</h2><p class="error">Не удалось загрузить отправки из Supabase: ${esc(cloudError.message)}</p>`; return; }
+    const cloudSubs = {};
+    for (const r of (cloudRows || [])) {
+      const photoUrl = r.photo_path ? db.storage.from('student-photos').getPublicUrl(r.photo_path).data.publicUrl : '';
+      cloudSubs[r.id] = { user:r.username, taskId:Number(r.task_id), taskName:r.task_name, title:r.title, text:r.answer_text, photo:r.photo_path || '', photoData:photoUrl, status:r.status, comment:r.comment || '', points:r.points || 0, submittedAt:r.submitted_at, cloudId:r.id };
+    }
+    localStorage.setItem('subs', JSON.stringify(cloudSubs));
+    const allSubs = Object.entries(cloudSubs);
     c.innerHTML = `<h2 class="section-title">Кабинет наставника</h2><p class="muted">Только Mopsik может проверять решения.</p><h3>Участники</h3>
     ${users.map(u => `<div class="rank"><div class="rank-main">${avatarHtml(u)}<b>${esc(u)}</b></div><span>${Object.values(getSubs()).filter(s=>s.user===u).length} решений</span></div>`).join('')}
     <h3>Решения на проверку</h3>
@@ -587,10 +599,33 @@ function hint(id) {
 }
 
 function getSubs() { return JSON.parse(localStorage.getItem('subs') || '{}'); }
-function saveSub(t, text, photo, photoData) {
-  let s = getSubs(), tp = getTopicById(t.topicId);
-  s[Date.now()] = {user:current, taskId:t.id, taskName:t.title, title:`${tp.title} (${tp.date}) — ${t.title}`, text, photo:photo||'', photoData:photoData||'', status:'pending', comment:'', points:0, submittedAt:new Date().toISOString()};
-  localStorage.setItem('subs', JSON.stringify(s));
+async function saveSub(t, text, photo, photoData) {
+  const tp = getTopicById(t.topicId);
+  const stamp = Date.now();
+  let photoPath = null;
+  if (photoData) {
+    const blob = await (await fetch(photoData)).blob();
+    const safeName = (photo || 'solution.jpg').replace(/[^a-zA-Z0-9._-]/g, '_');
+    photoPath = `${stamp}_${Math.random().toString(36).slice(2)}_${safeName}`;
+    const { error: uploadError } = await db.storage.from('student-photos').upload(photoPath, blob, { contentType: blob.type || 'image/jpeg', upsert: false });
+    if (uploadError) throw uploadError;
+  }
+  const row = {
+    username: current, task_id: String(t.id), task_name: t.title,
+    title: `${tp.title} (${tp.date}) — ${t.title}`, answer_text: text || '',
+    photo_path: photoPath, status: 'pending', comment: '', points: 0
+  };
+  const { data, error } = await db.from('submissions').insert(row).select().single();
+  if (error) throw error;
+  const local = {
+    user: data.username, taskId: Number(data.task_id), taskName: data.task_name,
+    title: data.title, text: data.answer_text, photo: photo || '',
+    photoData: photoPath ? db.storage.from('student-photos').getPublicUrl(photoPath).data.publicUrl : '',
+    status: data.status, comment: data.comment || '', points: data.points || 0,
+    submittedAt: data.submitted_at, cloudId: data.id
+  };
+  const all = getSubs(); all[data.id] = local; localStorage.setItem('subs', JSON.stringify(all));
+  return local;
 }
 function compressSubmissionImage(file) {
   return new Promise((resolve, reject) => {
@@ -641,6 +676,10 @@ function reviewSubmission(id) {
   const task=tasks.find(t=>t.id===Number(item.taskId));
   item.points=status==='correct'?(task?.points||0):status==='partial'?Math.round((task?.points||0)/2):0;
   item.reviewedAt=new Date().toISOString(); localStorage.setItem('subs',JSON.stringify(subs));
+  if (item.cloudId) {
+    db.from('submissions').update({status:item.status, comment:item.comment, points:item.points, reviewed_at:item.reviewedAt}).eq('id', item.cloudId)
+      .then(({error}) => { if (error) toast('Локально сохранено, но ошибка синхронизации: ' + error.message); });
+  }
   toast('Проверка сохранена.'); page('admin',document.querySelector('[data-page=admin]'));
 }
 function getProfiles(){return JSON.parse(localStorage.getItem('math_profiles')||'{}');}
@@ -672,10 +711,8 @@ async function submitTask() {
   msg.textContent = 'Подготавливаю отправку...';
   try {
     const imageData = await compressSubmissionImage(f);
-    saveSub(t, txt, f?.name, imageData);
-    msg.textContent = f && !imageData
-      ? 'Решение сохранено, но фото не удалось обработать. Попробуй JPG или PNG.'
-      : 'Решение и фотография сохранены. Наставник увидит их в кабинете на этом же устройстве/в этом же браузере.';
+    await saveSub(t, txt, f?.name, imageData);
+    msg.textContent = 'Решение отправлено в общую базу. Наставник сможет увидеть его со своего устройства.';
     document.getElementById('solution').value = '';
     document.getElementById('photo').value = '';
   } catch (error) {
@@ -689,8 +726,8 @@ async function submitFromTask(id) {
   if (!txt && !f) { toast('Добавь решение или фото.'); return; }
   try {
     const imageData = await compressSubmissionImage(f);
-    saveSub(t, txt, f?.name, imageData);
-    toast('Решение и фото сохранены. Наставник увидит их в кабинете на этом же устройстве/в этом же браузере.');
+    await saveSub(t, txt, f?.name, imageData);
+    toast('Решение отправлено наставнику через общую базу.');
     page('home', document.querySelector('[data-page=home]'));
   } catch (error) {
     toast(error.message || 'Не удалось сохранить фотографию.');
