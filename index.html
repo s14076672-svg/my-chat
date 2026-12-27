@@ -168,15 +168,23 @@ function isCloudNetworkError(error) {
   const m=String(error?.message||error||'').toLowerCase();
   return !navigator.onLine || /failed to fetch|networkerror|load failed|timeout|не удалось подключиться|supabase.*(fetch|network)/i.test(m);
 }
+// Облачные запросы имеют тайм-аут: недоступность Supabase не блокирует сайт.
+async function cloudFetch(url, options={}, timeoutMs=5000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try { return await fetch(url, {...options, signal:controller.signal}); }
+  catch (e) { if (e.name === 'AbortError') throw new Error('Тайм-аут подключения к облаку Supabase'); throw e; }
+  finally { clearTimeout(timer); }
+}
 async function sbAuthAnonymous() {
   // Reuse this browser's session when possible.
   if (sbAccessToken) {
-    const check = await fetch(SUPABASE_URL + '/auth/v1/user', {headers:{apikey:SUPABASE_KEY, Authorization:'Bearer '+sbAccessToken}});
+    const check = await cloudFetch(SUPABASE_URL + '/auth/v1/user', {headers:{apikey:SUPABASE_KEY, Authorization:'Bearer '+sbAccessToken}});
     if (check.ok) return;
     sbAccessToken = '';
     localStorage.removeItem('math_sb_access_token');
   }
-  const res = await fetch(SUPABASE_URL + '/auth/v1/signup', {
+  const res = await cloudFetch(SUPABASE_URL + '/auth/v1/signup', {
     method:'POST', headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'}, body:JSON.stringify({data:{app:'Math Games 8'}})
   });
   const data = await res.json().catch(()=>({}));
@@ -187,7 +195,7 @@ async function sbAuthAnonymous() {
 async function sbRequest(path, options={}) {
   if (!sbAccessToken) throw new Error('Нет облачной сессии. Выйди и войди снова.');
   const headers = Object.assign({'apikey':SUPABASE_KEY, 'Authorization':'Bearer '+sbAccessToken}, options.headers||{});
-  const res = await fetch(SUPABASE_URL + path, {...options, headers});
+  const res = await cloudFetch(SUPABASE_URL + path, {...options, headers}, 7000);
   const body = await res.text();
   if (!res.ok) throw new Error('Supabase: ' + (body || res.status));
   return body ? JSON.parse(body) : null;
@@ -196,7 +204,7 @@ async function uploadCloudPhoto(dataUrl, username) {
   if (!dataUrl) return '';
   const blob = await (await fetch(dataUrl)).blob();
   const path = `${username}/${Date.now()}-${Math.random().toString(36).slice(2)}.jpg`;
-  const res = await fetch(`${SUPABASE_URL}/storage/v1/object/${SUPABASE_BUCKET}/${path.split('/').map(encodeURIComponent).join('/')}`, {
+  const res = await cloudFetch(`${SUPABASE_URL}/storage/v1/object/${SUPABASE_BUCKET}/${path.split('/').map(encodeURIComponent).join('/')}`, {
     method:'POST', headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+sbAccessToken,'Content-Type':'image/jpeg','x-upsert':'false'}, body:blob
   });
   if (!res.ok) throw new Error('Не удалось загрузить фото в облако: ' + await res.text());
@@ -523,7 +531,7 @@ async function login() {
   document.getElementById('rolepill').textContent = u === 'Mopsik' ? 'Наставник · администратор' : 'Ученик';
   document.getElementById('adminnav').classList.toggle('hidden', u !== 'Mopsik');
   applyTheme();
-  setCloudWarning(!cloudAvailable, cloudAvailable ? '' : (isCloudNetworkError(cloudLoginError) ? 'ВКЛЮЧИТЕ VPN, ЧТОБЫ ЗАГРУЗИТЬ ФОТО: СЕРВЕРА SUPABASE МОГУТ БЫТЬ НЕДОСТУПНЫ В РОССИИ. Сайт работает, отправка сохранится на этом устройстве и синхронизируется после восстановления соединения.' : 'Сайт работает, но облачный вход не выполнен. Проверьте настройки Supabase. Отправки временно сохраняются на этом устройстве.'));
+  setCloudWarning(!cloudAvailable, cloudAvailable ? '' : (isCloudNetworkError(cloudLoginError) ? 'ИНТЕРНЕТ ЕСТЬ, НО СЕРВЕРЫ ХРАНЕНИЯ ФОТО НЕДОСТУПНЫ. ВКЛЮЧИТЕ VPN, ЧТОБЫ ЗАГРУЗИТЬ ФОТО. Сайт, задачи, рейтинг и отправка ТЕКСТОМ доступны; текст и фото временно сохраняются на этом устройстве и синхронизируются при восстановлении связи.' : 'ОБЛАЧНЫЙ СЕРВЕР НЕДОСТУПЕН. ВКЛЮЧИТЕ VPN ДЛЯ ЗАГРУЗКИ ФОТО. Сайт, задачи, рейтинг и отправка ТЕКСТОМ доступны; отправки временно сохраняются на этом устройстве.'));
   if (cloudAvailable) {
     try { await syncPendingSubmissions(); } catch(e) { cloudAvailable=false; setCloudWarning(true); }
   }
@@ -561,7 +569,7 @@ async function page(name, btn) {
     </div>
     <h3>Участники</h3>
     ${users.filter(u=>u!=='Mopsik').map(u => `<div class="rank"><div class="rank-main">${avatarHtml(u)}<b>${esc(u)}</b></div><span>${Object.values(getSubs()).filter(s=>s.user===u).length} отправок</span></div>`).join('')}
-    <h3>Решения на проверку</h3>
+    <h3>Решения на проверку</h3><p class="muted">Локально сохранённые отправки видны только в этом браузере. Для передачи на другое устройство дождитесь синхронизации с облаком.</p>
     ${allSubs.map(([k,v]) => `<div class="review-card"><div class="rank-main">${avatarHtml(v.user)}<b>${esc(v.user)} · ${esc(v.title)}</b></div><p>${esc(v.text || 'Текстового решения нет; вложение: ' + (v.photo || ''))}</p>
       ${(v.photoUrl || v.photoData) ? `<a href="${v.photoUrl || v.photoData}" target="_blank" rel="noopener"><img src="${v.photoUrl || v.photoData}" alt="Фото решения от ${esc(v.user)}" style="display:block;width:auto;max-width:100%;max-height:520px;object-fit:contain;border-radius:12px;border:1px solid var(--line);margin:10px 0;cursor:zoom-in"></a>` : (v.photo ? `<p class="muted">Прикреплён файл «${esc(v.photo)}», но его содержимое не сохранено в этой записи.</p>` : '')}
       <div class="muted">Текущий статус: ${statusLabel(v.status)}</div><label>Результат проверки</label><select id="status-${k}">
@@ -668,7 +676,7 @@ async function saveSub(t, text, photo, photoData) {
     setCloudWarning(false);
   } catch (e) {
     cloudAvailable = false;
-    setCloudWarning(true, isCloudNetworkError(e) ? 'ВКЛЮЧИТЕ VPN, ЧТОБЫ ЗАГРУЗИТЬ ФОТО: СЕРВЕРА SUPABASE МОГУТ БЫТЬ НЕДОСТУПНЫ В РОССИИ. Решение и фото сохранены на этом устройстве и будут отправлены после восстановления соединения.' : 'Облако отклонило отправку. Проверьте настройки доступа Supabase. Решение и фото сохранены на этом устройстве.');
+    setCloudWarning(true, isCloudNetworkError(e) ? 'ИНТЕРНЕТ ЕСТЬ, НО СЕРВЕРЫ ФОТО НЕДОСТУПНЫ. ВКЛЮЧИТЕ VPN, ЧТОБЫ ЗАГРУЗИТЬ ФОТО. ТЕКСТОВОЕ РЕШЕНИЕ СОХРАНЕНО НА ЭТОМ УСТРОЙСТВЕ И БУДЕТ ОТПРАВЛЕНО ПОСЛЕ ВОССТАНОВЛЕНИЯ СВЯЗИ.' : 'Облако отклонило отправку. Проверьте настройки доступа Supabase. Решение и фото сохранены на этом устройстве.');
     // Keep the solution and compressed photo locally; it will be retried later.
   }
 }
@@ -696,6 +704,7 @@ async function retryCloudSync() {
 }
 window.addEventListener('online', retryCloudSync);
 window.addEventListener('focus', retryCloudSync);
+setInterval(() => { if (current && !cloudAvailable) retryCloudSync(); }, 30000);
 function compressSubmissionImage(file) {
   return new Promise((resolve, reject) => {
     if (!file) return resolve('');
@@ -780,7 +789,7 @@ async function submitTask() {
     await saveSub(t, txt, f?.name, imageData);
     msg.textContent = f && !imageData
       ? 'Решение сохранено, но фото не удалось обработать. Попробуй JPG или PNG.'
-      : (cloudAvailable ? 'Решение и фотография отправлены наставнику в облако.' : 'Решение сохранено на этом устройстве. Включите VPN/восстановите соединение, чтобы отправить фото наставнику.');
+      : (cloudAvailable ? 'Решение и фотография отправлены наставнику в облако.' : 'Текстовое решение сохранено на этом устройстве. Облако недоступно: включите VPN для отправки наставнику; фото пока ожидает синхронизации.');
     document.getElementById('solution').value = '';
     document.getElementById('photo').value = '';
   } catch (error) {
@@ -795,7 +804,7 @@ async function submitFromTask(id) {
   try {
     const imageData = await compressSubmissionImage(f);
     await saveSub(t, txt, f?.name, imageData);
-    toast(cloudAvailable ? 'Решение и фото отправлены наставнику в облако.' : 'Решение сохранено на устройстве. Включите VPN/восстановите соединение для отправки фото.');
+    toast(cloudAvailable ? 'Решение и фото отправлены наставнику в облако.' : 'Текстовое решение сохранено на этом устройстве. Облако недоступно: включите VPN для синхронизации с кабинетом наставника.');
     page('home', document.querySelector('[data-page=home]'));
   } catch (error) {
     toast(error.message || 'Не удалось сохранить фотографию.');
