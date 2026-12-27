@@ -11,6 +11,9 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-
 .wrap{max-width:1120px;margin:auto;padding:24px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px}.brand{font-weight:850;font-size:21px;letter-spacing:-.5px}.brand span{color:var(--blue)}.pill{font-size:12px;background:#e8edff;color:#3654c9;border-radius:99px;padding:5px 10px;font-weight:600}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 8px 30px #24345b08}.login{max-width:430px;margin:8vh auto}.login h1{font-size:28px;line-height:1.15;margin:10px 0}.muted{color:var(--muted)}label{display:block;font-size:13px;font-weight:700;margin:14px 0 6px}input,textarea,select{width:100%;border:1px solid var(--line);border-radius:11px;padding:12px;background:#fff;color:var(--ink);outline:none}input:focus,textarea:focus{border-color:#8ba0ff}textarea{min-height:110px;resize:vertical}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.grow{flex:1}.layout{display:grid;grid-template-columns:230px 1fr;gap:20px}.nav{display:flex;flex-direction:column;gap:7px}.nav button{background:transparent;color:var(--muted);text-align:left}.nav button.active{background:#eaf0ff;color:#2f50cf}.content{min-width:0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}.stat strong{font-size:27px;display:block}.stat small{color:var(--muted)}.section-title{font-size:24px;margin:0 0 6px}.item{padding:16px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.tag{display:inline-block;font-size:11px;font-weight:600;padding:4px 8px;border-radius:8px;background:#f0f3f9;color:#58657d;margin-right:6px;margin-bottom:4px}
 .tag.lvl-basic{background:#e6f6ef;color:#117a54}.tag.lvl-mid{background:#e8edff;color:#2f4fc5}.tag.lvl-adv{background:#fff3e0;color:#b45309}.tag.lvl-hard{background:#feeceb;color:#c02828}.tag.lvl-olymp{background:#f3e8ff;color:#6d28d9}
+.topic-banner{background:#f5f7ff;border:1px solid #dbe2f8;border-radius:16px;padding:14px 18px;margin:16px 0 10px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.topic-banner h3{margin:0;font-size:18px;color:#1f326b}.topic-banner p{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.topic-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 16px}.topic-tab{background:#f0f3f9;color:#4a5568;padding:8px 14px;border-radius:99px;font-size:13px;font-weight:600}.topic-tab.active{background:var(--blue);color:#fff}
 .hint{background:#fff8e6;border:1px solid #f4e3b4;border-radius:12px;padding:12px 14px;margin:8px 0}.notice{font-size:13px;background:#fff7e8;border:1px solid #f2dfb6;color:#74551a;padding:12px 14px;border-radius:12px;margin-top:14px}.formula-box{background:#f8faff;border:1px solid #dfe6f6;border-radius:14px;padding:14px 16px;margin:12px 0;overflow-x:auto}.theory-step{border-left:3px solid var(--blue);padding:4px 0 4px 14px;margin:12px 0}.success{color:var(--green)}.hidden{display:none!important}.rank{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.bubble{background:#edf1ff;border-radius:14px;padding:12px;margin:8px 0;max-width:85%}.bubble.me{background:#e5f7ef;margin-left:auto}.filelabel{display:inline-flex;gap:8px;align-items:center;background:#edf1ff;color:#304fc5;padding:10px 14px;border-radius:11px;cursor:pointer;font-weight:650}.foot{font-size:12px;color:var(--muted);margin-top:24px}
 
 /* Красивая запись дробей и математических формул */
@@ -18,6 +21,9 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-
 .frac > span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px;line-height:1.15}
 .frac > span:last-child{padding:0 4px;line-height:1.15}
 .math{font-family:'Cambria Math','Times New Roman',serif;font-size:1.08em;line-height:1.7}
+.sqrt{display:inline-flex;align-items:center;vertical-align:middle}
+.sqrt-sign{font-size:1.15em;line-height:1;margin-right:1px}
+.sqrt-body{border-top:1.5px solid currentColor;padding:1px 3px 0 2px;line-height:1.2}
 
 /* Встроенное уведомление вместо alert() */
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#172033;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;box-shadow:0 10px 28px rgba(0,0,0,.22);z-index:100;transition:opacity .25s}
@@ -56,10 +62,16 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-
 
 <script>
 const users = ['Amiev_amievich', 'Zhuravl', 'Tublenus', 'Mopsik'];
-let current = '', currentTask = 1, opened = {};
+let current = '';
+let currentTask = 1;
+let opened = JSON.parse(localStorage.getItem('opened_hints') || '{}');
 
 function frac(num, den) {
   return `<span class="frac"><span>${num}</span><span>${den}</span></span>`;
+}
+
+function sqrt(expr) {
+  return `<span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">${expr}</span></span>`;
 }
 
 function levelClass(level) {
@@ -70,197 +82,228 @@ function levelClass(level) {
   return 'lvl-olymp';
 }
 
+// Удобная структура тем с датами (можно легко добавлять новые темы)
+const topics = [
+  {
+    id: 'induction-algebra-2026-12-27',
+    title: 'Индукция в алгебре',
+    date: '27.12.2026',
+    description: 'Закрепление метода математической индукции с нуля (8 класс): база, переход, равенства, делимость и неравенства.',
+    theoryHtml: `
+      <div class="item">
+        <h3>1. В чём идея метода? (Аналогия с домино)</h3>
+        <p>Представьте бесконечно длинную цепочку костяшек домино, выстроенных друг за другом. Когда упадут <b>все</b> костяшки? Для этого нужно всего два условия:</p>
+        <div class="theory-step"><b>Первое:</b> толкнуть самую первую костяшку (она должна упасть).</div>
+        <div class="theory-step"><b>Второе:</b> поставить костяшки так, чтобы <i>каждая</i> упавшая обязательно роняла следующую за собой.</div>
+        <p>Если выполнены оба условия, то упадёт 1-я, за ней 2-я, за ней 3-я… и так до бесконечности! В математике «костяшками» являются утверждения, зависящие от натурального числа <span class="math">n</span>.</p>
+      </div>
+
+      <div class="item">
+        <h3>2. Строгая схема ММИ по шагам</h3>
+        <div class="theory-step"><b>Шаг 1. База индукции.</b> Проверяем, что утверждение верно при наименьшем подходящем значении <span class="math">n</span> (обычно <span class="math">n = 1</span>, иногда <span class="math">n = 5</span> или другое <span class="math">n<sub>0</sub></span>).</div>
+        <div class="theory-step"><b>Шаг 2. Индукционное предположение.</b> Предполагаем, что утверждение верно при некотором натуральном <span class="math">n = k</span> (где <span class="math">k ≥ n<sub>0</sub></span>).</div>
+        <div class="theory-step"><b>Шаг 3. Индукционный переход.</b> Доказываем, что <i>опираясь на предположение</i>, утверждение обязательно будет верно и при следующем числе <span class="math">n = k + 1</span>.</div>
+        <div class="theory-step"><b>Шаг 4. Вывод.</b> Пишем заключение: «По принципу математической индукции утверждение верно для всех натуральных <span class="math">n</span> (или всех <span class="math">n ≥ n<sub>0</sub></span>)».</div>
+      </div>
+
+      <div class="item">
+        <h3>3. Подробный разбор классического примера</h3>
+        <p><b>Утверждение:</b> для любого натурального <span class="math">n</span> выполняется формула суммы первых <span class="math">n</span> натуральных чисел:</p>
+        <div class="formula-box math">1 + 2 + 3 + … + n = ${frac('n(n + 1)', '2')}</div>
+        <p><b>1) База (<span class="math">n = 1</span>):</b> слева стоит число <span class="math">1</span>, справа ${frac('<span class="math">1 · (1 + 1)</span>', '<span class="math">2</span>')} <span class="math">=</span> ${frac('<span class="math">2</span>', '<span class="math">2</span>')} <span class="math">= 1</span>. Слева и справа равны — база верна.</p>
+        <p><b>2) Предположение (<span class="math">n = k</span>):</b> пусть верно равенство <span class="math">1 + 2 + … + k =</span> ${frac('<span class="math">k(k + 1)</span>', '<span class="math">2</span>')}.</p>
+        <p><b>3) Переход (<span class="math">n = k + 1</span>):</b> нужно доказать, что сумма до <span class="math">(k + 1)</span> равна ${frac('<span class="math">(k + 1)(k + 2)</span>', '<span class="math">2</span>')}. Заменим первые <span class="math">k</span> слагаемых по предположению:</p>
+        <div class="formula-box math">
+          (1 + 2 + … + k) + (k + 1) = ${frac('k(k + 1)', '2')} + (k + 1) = ${frac('k(k + 1) + 2(k + 1)', '2')} = ${frac('(k + 1)(k + 2)', '2')}
+        </div>
+        <p>Мы получили в точности правую часть формулы при <span class="math">n = k + 1</span>!</p>
+        <p><b>4) Вывод:</b> по принципу математической индукции формула верна для всех натуральных <span class="math">n</span>.</p>
+      </div>
+
+      <div class="item">
+        <h3>4. Типичные ошибки</h3>
+        <div class="notice">
+          <b>Ошибка 1 — забыть базу индукции.</b> Без проверки первого шага «домино» не упадёт. Например, ложное утверждение «<span class="math">n = n + 1</span>» формально проходит индукционный переход, но не имеет базы!
+        </div>
+        <div class="notice">
+          <b>Ошибка 2 — не использовать предположение в переходе.</b> При переходе к <span class="math">n = k + 1</span> нужно явно опираться на уже предположенное равенство или неравенство при <span class="math">n = k</span>.
+        </div>
+        <div class="notice">
+          <b>Ошибка 3 — неверная подстановка <span class="math">n + 1</span>.</b> Всегда аккуратно заменяйте каждую букву <span class="math">n</span> на выражение <span class="math">(k + 1)</span> в скобках, например: <span class="math">2(k + 1) − 1 = 2k + 1</span>, а не <span class="math">2k + 1 − 1</span>.
+        </div>
+      </div>
+    `
+  }
+];
+
+let selectedTopicId = topics[0].id;
+
 const tasks = [
   {
     id: 1,
+    topicId: 'induction-algebra-2026-12-27',
     title: 'Сумма первых n нечётных чисел',
     level: 'Базовый',
-    topic: 'Индукция',
     points: 10,
     text: `Докажите, что для любого натурального <span class="math">n</span> выполняется равенство:<div class="formula-box math">1 + 3 + 5 + … + (2n − 1) = n<sup>2</sup></div>`,
     theory: 'При переходе от <span class="math">n = k</span> к <span class="math">n = k + 1</span> к сумме добавляется следующее нечётное число <span class="math">2k + 1</span>. Вспомните формулу квадрата суммы.',
     hints: [
-      `<b>База индукции (<span class="math">n = 1</span>):</b> слева стоит просто <span class="math">1</span>, справа <span class="math">1<sup>2</sup> = 1</span>. Равенство верно.`,
+      `<b>База (<span class="math">n = 1</span>):</b> слева стоит <span class="math">1</span>, справа <span class="math">1<sup>2</sup> = 1</span>. Равенство верно.`,
       `<b>Предположение (<span class="math">n = k</span>):</b> считаем, что <span class="math">1 + 3 + … + (2k − 1) = k<sup>2</sup></span>.`,
-      `<b>Индукционный шаг (<span class="math">n = k + 1</span>):</b> замените первые <span class="math">k</span> слагаемых на <span class="math">k<sup>2</sup></span> и прибавьте <span class="math">2(k + 1) − 1 = 2k + 1</span>. Получится <span class="math">k<sup>2</sup> + 2k + 1 = (k + 1)<sup>2</sup></span>.`
+      `<b>Переход (<span class="math">n = k + 1</span>):</b> замените первые <span class="math">k</span> слагаемых на <span class="math">k<sup>2</sup></span> и прибавьте <span class="math">2(k + 1) − 1 = 2k + 1</span>. Получится <span class="math">k<sup>2</sup> + 2k + 1 = (k + 1)<sup>2</sup></span>.`
     ]
   },
   {
     id: 2,
-    title: 'Сумма произведений соседних чисел',
+    topicId: 'induction-algebra-2026-12-27',
+    title: 'Сумма первых n чётных чисел',
     level: 'Базовый',
-    topic: 'Индукция',
     points: 15,
-    text: `Докажите, что для любого натурального <span class="math">n</span> выполняется равенство:<div class="formula-box math">1·2 + 2·3 + … + n(n + 1) = ${frac('n(n + 1)(n + 2)', '3')}</div>`,
-    theory: 'В индукционном переходе очень удобно выносить общий множитель за скобки, а не раскрывать всё подряд.',
+    text: `Докажите, что для любого натурального <span class="math">n</span> выполняется равенство:<div class="formula-box math">2 + 4 + 6 + … + 2n = n(n + 1)</div>`,
+    theory: 'После подстановки предположения индукции удобно вынести общий множитель <span class="math">(k + 1)</span> за скобки.',
     hints: [
-      `<b>База (<span class="math">n = 1</span>):</b> слева <span class="math">1·2 = 2</span>, справа ${frac('<span class="math">1·2·3</span>', '<span class="math">3</span>')} <span class="math">= 2</span>. Верно.`,
-      `<b>Шаг (<span class="math">n = k + 1</span>):</b> замените сумму до <span class="math">k</span>-го слагаемого по предположению и прибавьте <span class="math">(k + 1)(k + 2)</span>.`,
-      `Приведите к общему знаменателю <span class="math">3</span> и вынесите общий множитель <span class="math">(k + 1)(k + 2)</span>: получите ${frac('<span class="math">(k + 1)(k + 2)(k + 3)</span>', '<span class="math">3</span>')}.`
+      `<b>База (<span class="math">n = 1</span>):</b> слева <span class="math">2</span>, справа <span class="math">1 · (1 + 1) = 2</span>. Равенство верно.`,
+      `<b>Предположение (<span class="math">n = k</span>):</b> пусть <span class="math">2 + 4 + … + 2k = k(k + 1)</span>.`,
+      `<b>Переход (<span class="math">n = k + 1</span>):</b> прибавьте <span class="math">2(k + 1)</span> к <span class="math">k(k + 1)</span> и вынесите общий множитель: <span class="math">k(k + 1) + 2(k + 1) = (k + 1)(k + 2)</span>.`
     ]
   },
   {
     id: 3,
-    title: 'Сумма квадратов',
+    topicId: 'induction-algebra-2026-12-27',
+    title: 'Делимость на 6',
     level: 'Средний',
-    topic: 'Индукция',
     points: 20,
-    text: `Докажите, что для любого натурального <span class="math">n</span> выполняется равенство:<div class="formula-box math">1<sup>2</sup> + 2<sup>2</sup> + … + n<sup>2</sup> = ${frac('n(n + 1)(2n + 1)', '6')}</div>`,
-    theory: 'Классическая формула суммы квадратов. На шаге индукции разложите квадратный трёхчлен в числителе на множители.',
+    text: `Докажите, что число <span class="math">n<sup>3</sup> + 5n</span> делится на <span class="math">6</span> при любом натуральном <span class="math">n</span>.`,
+    theory: 'В задачах на делимость раскройте выражение для <span class="math">n = k + 1</span>, выделите из него <span class="math">k<sup>3</sup> + 5k</span>, а остаток разложите на множители и докажите его кратность <span class="math">6</span>.',
     hints: [
-      `<b>База (<span class="math">n = 1</span>):</b> слева <span class="math">1<sup>2</sup> = 1</span>, справа ${frac('<span class="math">1·2·3</span>', '<span class="math">6</span>')} <span class="math">= 1</span>.`,
-      `<b>Шаг:</b> к дроби ${frac('<span class="math">k(k + 1)(2k + 1)</span>', '<span class="math">6</span>')} прибавьте <span class="math">(k + 1)<sup>2</sup></span>, приведите к знаменателю <span class="math">6</span> и вынесите <span class="math">(k + 1)</span>.`,
-      `В скобках останется <span class="math">2k<sup>2</sup> + 7k + 6</span>. Разложите это выражение на множители: <span class="math">(k + 2)(2k + 3)</span>. Это и есть правая часть при <span class="math">n = k + 1</span>.`
+      `<b>База (<span class="math">n = 1</span>):</b> <span class="math">1<sup>3</sup> + 5 · 1 = 6</span>, делится на <span class="math">6</span>.`,
+      `<b>Переход:</b> раскройте <span class="math">(k + 1)<sup>3</sup> + 5(k + 1) = k<sup>3</sup> + 3k<sup>2</sup> + 3k + 1 + 5k + 5</span>.`,
+      `Сгруппируйте так: <span class="math">(k<sup>3</sup> + 5k) + 3k(k + 1) + 6</span>. Первая скобка делится на <span class="math">6</span> по предположению; <span class="math">k(k + 1)</span> — произведение двух подряд идущих чисел, оно чётное, значит <span class="math">3k(k + 1)</span> делится на <span class="math">6</span>.`
     ]
   },
   {
     id: 4,
-    title: 'Сумма дробей',
+    topicId: 'induction-algebra-2026-12-27',
+    title: 'Сумма квадратов',
     level: 'Средний',
-    topic: 'Индукция',
     points: 25,
-    text: `Докажите, что для любого натурального <span class="math">n</span> выполняется равенство:<div class="formula-box math">${frac('1', '1·2')} + ${frac('1', '2·3')} + … + ${frac('1', 'n(n + 1)')} = ${frac('n', 'n + 1')}</div>`,
-    theory: 'Сложение дробей при переходе от <span class="math">k</span> к <span class="math">k + 1</span> приводит к красивому квадрату суммы в числителе, который сокращается со знаменателем.',
+    text: `Докажите, что для любого натурального <span class="math">n</span> выполняется равенство:<div class="formula-box math">1<sup>2</sup> + 2<sup>2</sup> + … + n<sup>2</sup> = ${frac('n(n + 1)(2n + 1)', '6')}</div>`,
+    theory: 'Классическая формула суммы квадратов. На шаге индукции приведите к общему знаменателю <span class="math">6</span>, вынесите <span class="math">(k + 1)</span> и разложите оставшийся квадратный трёхчлен.',
     hints: [
-      `<b>База (<span class="math">n = 1</span>):</b> слева ${frac('<span class="math">1</span>', '<span class="math">1·2</span>')} <span class="math">=</span> ${frac('<span class="math">1</span>', '<span class="math">2</span>')}, справа ${frac('<span class="math">1</span>', '<span class="math">1 + 1</span>')} <span class="math">=</span> ${frac('<span class="math">1</span>', '<span class="math">2</span>')}.`,
-      `<b>Шаг:</b> замените первые <span class="math">k</span> слагаемых на ${frac('<span class="math">k</span>', '<span class="math">k + 1</span>')} и прибавьте ${frac('<span class="math">1</span>', '<span class="math">(k + 1)(k + 2)</span>')}.`,
-      `Общий знаменатель — <span class="math">(k + 1)(k + 2)</span>. В числителе получится <span class="math">k<sup>2</sup> + 2k + 1 = (k + 1)<sup>2</sup></span>. Сократите на <span class="math">(k + 1)</span> и получите ${frac('<span class="math">k + 1</span>', '<span class="math">k + 2</span>')}.`
+      `<b>База (<span class="math">n = 1</span>):</b> слева <span class="math">1<sup>2</sup> = 1</span>, справа ${frac('<span class="math">1 · 2 · 3</span>', '<span class="math">6</span>')} <span class="math">= 1</span>.`,
+      `<b>Переход:</b> к дроби ${frac('<span class="math">k(k + 1)(2k + 1)</span>', '<span class="math">6</span>')} прибавьте <span class="math">(k + 1)<sup>2</sup></span>, приведите к знаменателю <span class="math">6</span> и вынесите <span class="math">(k + 1)</span>.`,
+      `В скобках останется <span class="math">2k<sup>2</sup> + 7k + 6 = (k + 2)(2k + 3)</span>. Получим ${frac('<span class="math">(k + 1)(k + 2)(2k + 3)</span>', '<span class="math">6</span>')}.`
     ]
   },
   {
     id: 5,
-    title: 'Делимость: n³ + 2n',
+    topicId: 'induction-algebra-2026-12-27',
+    title: 'Телескопическая сумма дробей',
     level: 'Средний+',
-    topic: 'Делимость',
     points: 30,
-    text: `Докажите, что для любого натурального <span class="math">n</span> число <span class="math">n<sup>3</sup> + 2n</span> делится на <span class="math">3</span>.`,
-    theory: 'В задачах на делимость нужно так преобразовать выражение для <span class="math">n = k + 1</span>, чтобы явно выделить выражение для <span class="math">n = k</span> (которое делится по предположению) и остаток, который тоже делится на <span class="math">3</span>.',
+    text: `Докажите, что для любого натурального <span class="math">n</span> выполняется равенство:<div class="formula-box math">${frac('1', '1 · 2')} + ${frac('1', '2 · 3')} + … + ${frac('1', 'n(n + 1)')} = ${frac('n', 'n + 1')}</div>`,
+    theory: 'Сложение дробей при переходе от <span class="math">k</span> к <span class="math">k + 1</span> приводит к полному квадрату в числителе, который сокращается со знаменателем.',
     hints: [
-      `<b>База (<span class="math">n = 1</span>):</b> <span class="math">1<sup>3</sup> + 2·1 = 3</span>, делится на <span class="math">3</span>.`,
-      `<b>Шаг:</b> раскройте <span class="math">(k + 1)<sup>3</sup> + 2(k + 1)</span> по формуле куба суммы: <span class="math">k<sup>3</sup> + 3k<sup>2</sup> + 3k + 1 + 2k + 2</span>.`,
-      `Сгруппируйте слагаемые так: <span class="math">(k<sup>3</sup> + 2k) + 3(k<sup>2</sup> + k + 1)</span>. Первая скобка делится на <span class="math">3</span> по предположению, вторая содержит множитель <span class="math">3</span>.`
+      `<b>База (<span class="math">n = 1</span>):</b> слева ${frac('<span class="math">1</span>', '<span class="math">1 · 2</span>')} <span class="math">=</span> ${frac('<span class="math">1</span>', '<span class="math">2</span>')}, справа ${frac('<span class="math">1</span>', '<span class="math">1 + 1</span>')} <span class="math">=</span> ${frac('<span class="math">1</span>', '<span class="math">2</span>')}.`,
+      `<b>Переход:</b> замените первые <span class="math">k</span> слагаемых на ${frac('<span class="math">k</span>', '<span class="math">k + 1</span>')} и прибавьте ${frac('<span class="math">1</span>', '<span class="math">(k + 1)(k + 2)</span>')}.`,
+      `Общий знаменатель — <span class="math">(k + 1)(k + 2)</span>. В числителе: <span class="math">k<sup>2</sup> + 2k + 1 = (k + 1)<sup>2</sup></span>. Сократите на <span class="math">(k + 1)</span> и получите ${frac('<span class="math">k + 1</span>', '<span class="math">k + 2</span>')}.`
     ]
   },
   {
     id: 6,
-    title: 'Делимость: 4ⁿ + 15n − 1',
+    topicId: 'induction-algebra-2026-12-27',
+    title: 'Делимость со степенью',
     level: 'Продвинутый',
-    topic: 'Делимость',
     points: 35,
-    text: `Докажите, что для любого натурального <span class="math">n</span> число <span class="math">4<sup>n</sup> + 15n − 1</span> делится на <span class="math">9</span>.`,
-    theory: 'Если в выражении есть степень <span class="math">a<sup>k+1</sup></span>, представьте её как <span class="math">a · a<sup>k</sup></span>, а затем искусственно выделите предположение индукции.',
+    text: `Докажите, что число <span class="math">4<sup>n</sup> + 15n − 1</span> делится на <span class="math">9</span> при всех натуральных <span class="math">n</span>.`,
+    theory: 'Если в выражении есть степень <span class="math">4<sup>k+1</sup></span>, представьте её как <span class="math">4 · 4<sup>k</sup></span>, а затем искусственно выделите скобку <span class="math">4(4<sup>k</sup> + 15k − 1)</span>.',
     hints: [
-      `<b>База (<span class="math">n = 1</span>):</b> <span class="math">4<sup>1</sup> + 15·1 − 1 = 18</span>, делится на <span class="math">9</span>.`,
-      `<b>Шаг:</b> запишите <span class="math">4<sup>k+1</sup> + 15(k + 1) − 1 = 4·4<sup>k</sup> + 15k + 14</span>. Удобно вычесть и прибавить <span class="math">4(15k − 1)</span> или просто переписать через <span class="math">4(4<sup>k</sup> + 15k − 1)</span>.`,
-      `Получим: <span class="math">4(4<sup>k</sup> + 15k − 1) − 45k + 18 = 4(4<sup>k</sup> + 15k − 1) − 9(5k − 2)</span>. Оба слагаемых делятся на <span class="math">9</span>.`
+      `<b>База (<span class="math">n = 1</span>):</b> <span class="math">4<sup>1</sup> + 15 · 1 − 1 = 18</span>, делится на <span class="math">9</span>.`,
+      `<b>Переход:</b> запишите <span class="math">4<sup>k+1</sup> + 15(k + 1) − 1 = 4 · 4<sup>k</sup> + 15k + 14</span>.`,
+      `Перепишите как <span class="math">4(4<sup>k</sup> + 15k − 1) − 45k + 18 = 4(4<sup>k</sup> + 15k − 1) − 9(5k − 2)</span>. Оба слагаемых делятся на <span class="math">9</span>.`
     ]
   },
   {
     id: 7,
-    title: 'Сумма кубов',
+    topicId: 'induction-algebra-2026-12-27',
+    title: 'Неравенство со степенями',
     level: 'Продвинутый',
-    topic: 'Индукция',
     points: 40,
-    text: `Докажите, что для любого натурального <span class="math">n</span> выполняется равенство:<div class="formula-box math">1<sup>3</sup> + 2<sup>3</sup> + … + n<sup>3</sup> = <span style="font-size:1.25em">(</span>${frac('n(n + 1)', '2')}<span style="font-size:1.25em">)</span><sup>2</sup></div>`,
-    theory: 'Удивительный факт: сумма первых <span class="math">n</span> кубов равна квадрату суммы первых <span class="math">n</span> натуральных чисел!',
+    text: `Докажите, что при всех натуральных <span class="math">n ≥ 5</span> выполняется неравенство:<div class="formula-box math">2<sup>n</sup> &gt; n<sup>2</sup></div>`,
+    theory: 'База индукции не обязана быть <span class="math">n = 1</span>! В этой задаче начинаем с <span class="math">n = 5</span>, а в переходе сравниваем <span class="math">2k<sup>2</sup></span> и <span class="math">(k + 1)<sup>2</sup></span>.',
     hints: [
-      `<b>База (<span class="math">n = 1</span>):</b> слева <span class="math">1<sup>3</sup> = 1</span>, справа <span class="math">(</span>${frac('<span class="math">1·2</span>', '<span class="math">2</span>')}<span class="math">)<sup>2</sup> = 1</span>.`,
-      `<b>Шаг:</b> к ${frac('<span class="math">k<sup>2</sup>(k + 1)<sup>2</sup></span>', '<span class="math">4</span>')} прибавьте <span class="math">(k + 1)<sup>3</sup></span>. Приведите к знаменателю <span class="math">4</span> и вынесите <span class="math">(k + 1)<sup>2</sup></span>.`,
-      `В скобках останется <span class="math">k<sup>2</sup> + 4(k + 1) = k<sup>2</sup> + 4k + 4 = (k + 2)<sup>2</sup></span>. Итог: ${frac('<span class="math">(k + 1)<sup>2</sup>(k + 2)<sup>2</sup></span>', '<span class="math">4</span>')} <span class="math">= (</span>${frac('<span class="math">(k + 1)(k + 2)</span>', '<span class="math">2</span>')}<span class="math">)<sup>2</sup></span>.`
+      `<b>База (<span class="math">n = 5</span>):</b> <span class="math">2<sup>5</sup> = 32</span>, а <span class="math">5<sup>2</sup> = 25</span>. Неравенство <span class="math">32 &gt; 25</span> верно.`,
+      `<b>Переход (<span class="math">k ≥ 5</span>):</b> умножьте предположение <span class="math">2<sup>k</sup> &gt; k<sup>2</sup></span> на <span class="math">2</span>: получим <span class="math">2<sup>k+1</sup> &gt; 2k<sup>2</sup></span>.`,
+      `Остаётся показать, что <span class="math">2k<sup>2</sup> &gt; (k + 1)<sup>2</sup></span>. Это равносильно <span class="math">k<sup>2</sup> − 2k − 1 &gt; 0</span>, или <span class="math">(k − 1)<sup>2</sup> &gt; 2</span>, что верно при всех <span class="math">k ≥ 5</span>.`
     ]
   },
   {
     id: 8,
-    title: 'Неравенство: 2ⁿ < n!',
-    level: 'Сложный',
-    topic: 'Неравенства',
+    topicId: 'induction-algebra-2026-12-27',
+    title: 'Сумма кубов',
+    level: 'Олимпиадный',
     points: 45,
-    text: `Докажите, что при всех натуральных <span class="math">n ≥ 4</span> выполняется неравенство:<div class="formula-box math">2<sup>n</sup> &lt; n!</div><small class="muted">Напомним: <span class="math">n! = 1 · 2 · 3 · … · n</span> (факториал числа <span class="math">n</span>).</small>`,
-    theory: 'База индукции не обязана быть <span class="math">n = 1</span>! В этой задаче утверждение начинает выполняться только с <span class="math">n = 4</span>.',
+    text: `Докажите, что для любого натурального <span class="math">n</span> выполняется равенство:<div class="formula-box math">1<sup>3</sup> + 2<sup>3</sup> + … + n<sup>3</sup> = <span style="font-size:1.25em">(</span>${frac('n(n + 1)', '2')}<span style="font-size:1.25em">)</span><sup>2</sup></div>`,
+    theory: 'Удивительный факт: сумма первых <span class="math">n</span> кубов равна квадрату суммы первых <span class="math">n</span> натуральных чисел!',
     hints: [
-      `<b>База (<span class="math">n = 4</span>):</b> <span class="math">2<sup>4</sup> = 16</span>, а <span class="math">4! = 24</span>. Верно: <span class="math">16 &lt; 24</span>.`,
-      `<b>Шаг (<span class="math">n = k + 1</span>, где <span class="math">k ≥ 4</span>):</b> по предположению <span class="math">2<sup>k</sup> &lt; k!</span>. Умножьте обе части на <span class="math">2</span>: получим <span class="math">2<sup>k+1</sup> &lt; 2 · k!</span>.`,
-      `Так как <span class="math">k ≥ 4</span>, то <span class="math">2 &lt; k + 1</span>, значит <span class="math">2 · k! &lt; (k + 1) · k! = (k + 1)!</span>. Следовательно, <span class="math">2<sup>k+1</sup> &lt; (k + 1)!</span>.`
+      `<b>База (<span class="math">n = 1</span>):</b> слева <span class="math">1<sup>3</sup> = 1</span>, справа <span class="math">(</span>${frac('<span class="math">1 · 2</span>', '<span class="math">2</span>')}<span class="math">)<sup>2</sup> = 1</span>.`,
+      `<b>Переход:</b> к ${frac('<span class="math">k<sup>2</sup>(k + 1)<sup>2</sup></span>', '<span class="math">4</span>')} прибавьте <span class="math">(k + 1)<sup>3</sup></span>. Приведите к знаменателю <span class="math">4</span> и вынесите <span class="math">(k + 1)<sup>2</sup></span>.`,
+      `В скобках останется <span class="math">k<sup>2</sup> + 4(k + 1) = k<sup>2</sup> + 4k + 4 = (k + 2)<sup>2</sup></span>. Итог: ${frac('<span class="math">(k + 1)<sup>2</sup>(k + 2)<sup>2</sup></span>', '<span class="math">4</span>')} <span class="math">= (</span>${frac('<span class="math">(k + 1)(k + 2)</span>', '<span class="math">2</span>')}<span class="math">)<sup>2</sup></span>.`
     ]
   },
   {
     id: 9,
+    topicId: 'induction-algebra-2026-12-27',
     title: 'Неравенство Бернулли',
-    level: 'Сложный',
-    topic: 'Неравенства',
+    level: 'Олимпиадный',
     points: 50,
     text: `Докажите, что для любого действительного <span class="math">x &gt; −1</span> и любого натурального <span class="math">n</span> выполняется неравенство:<div class="formula-box math">(1 + x)<sup>n</sup> ≥ 1 + nx</div>`,
-    theory: 'При умножении неравенства на выражение <span class="math">(1 + x)</span> крайне важно проверить его знак. Условие <span class="math">x &gt; −1</span> гарантирует, что <span class="math">1 + x &gt; 0</span>!',
+    theory: 'При умножении неравенства на выражение <span class="math">(1 + x)</span> важно проверить его знак. Условие <span class="math">x &gt; −1</span> гарантирует, что <span class="math">1 + x &gt; 0</span>!',
     hints: [
       `<b>База (<span class="math">n = 1</span>):</b> слева <span class="math">1 + x</span>, справа <span class="math">1 + x</span>. Неравенство <span class="math">1 + x ≥ 1 + x</span> верно.`,
-      `<b>Шаг:</b> умножьте верное неравенство <span class="math">(1 + x)<sup>k</sup> ≥ 1 + kx</span> на положительное число <span class="math">(1 + x)</span>. Знак неравенства сохраняется.`,
+      `<b>Переход:</b> умножьте <span class="math">(1 + x)<sup>k</sup> ≥ 1 + kx</span> на положительное число <span class="math">(1 + x)</span>. Знак неравенства сохраняется.`,
       `Раскройте правую часть: <span class="math">(1 + kx)(1 + x) = 1 + (k + 1)x + kx<sup>2</sup></span>. Так как <span class="math">kx<sup>2</sup> ≥ 0</span>, отбросим его и получим <span class="math">≥ 1 + (k + 1)x</span>.`
     ]
   },
   {
     id: 10,
-    title: 'Разбиение плоскости прямыми',
-    level: 'Олимпиадный',
-    topic: 'Комбинаторика',
+    topicId: 'induction-algebra-2026-12-27',
+    title: 'Неравенство с дробями',
+    level: 'Олимпиадный+',
     points: 55,
-    text: `На плоскости проведены <span class="math">n</span> прямых общего положения (никакие две не параллельны, и никакие три не проходят через одну точку). Докажите, что они делят плоскость на <div class="formula-box math">a<sub>n</sub> = ${frac('n(n + 1)', '2')} + 1</div> областей.`,
-    theory: 'Это пример геометрической индукции: вместо алгебраического преобразования нужно понять, сколько <i>новых</i> областей добавляет <span class="math">(k + 1)</span>-я прямая.',
+    text: `Докажите, что при всех натуральных <span class="math">n</span> выполняется неравенство:<div class="formula-box math">${frac('1', '2')} · ${frac('3', '4')} · … · ${frac('2n − 1', '2n')} ≤ ${frac('1', sqrt('2n + 1'))}</div>`,
+    theory: 'На шаге индукции умножьте предположение на положительную дробь ${frac('<span class="math">2k + 1</span>', '<span class="math">2k + 2</span>')}, а затем сравните квадраты двух положительных дробей.',
     hints: [
-      `<b>База (<span class="math">n = 1</span>):</b> одна прямая делит плоскость на <span class="math">2</span> части. Формула даёт ${frac('<span class="math">1·2</span>', '<span class="math">2</span>')} <span class="math">+ 1 = 2</span>.`,
-      `<b>Геометрия шага:</b> <span class="math">(k + 1)</span>-я прямая пересекает все <span class="math">k</span> уже проведённых прямых в <span class="math">k</span> разных точках. Эти точки делят новую прямую на <span class="math">k + 1</span> участок (отрезков и лучей).`,
-      `Каждый такой участок разрезает одну из старых областей пополам, значит прибавляется ровно <span class="math">k + 1</span> новая область: <span class="math">a<sub>k+1</sub> = (</span>${frac('<span class="math">k(k + 1)</span>', '<span class="math">2</span>')}<span class="math"> + 1) + (k + 1) = </span>${frac('<span class="math">(k + 1)(k + 2)</span>', '<span class="math">2</span>')}<span class="math"> + 1</span>.`
+      `<b>База (<span class="math">n = 1</span>):</b> слева ${frac('<span class="math">1</span>', '<span class="math">2</span>')}, справа ${frac('<span class="math">1</span>', sqrt('3'))}. Так как <span class="math">4 &gt; 3</span>, то <span class="math">2 &gt;</span> ${sqrt('3')}, значит ${frac('<span class="math">1</span>', '<span class="math">2</span>')} <span class="math">&lt;</span> ${frac('<span class="math">1</span>', sqrt('3'))}.`,
+      `<b>Переход:</b> по предположению произведение до <span class="math">(k + 1)</span>-го множителя не превосходит ${frac('<span class="math">1</span>', sqrt('2k + 1'))} <span class="math">·</span> ${frac('<span class="math">2k + 1</span>', '<span class="math">2k + 2</span>')} <span class="math">=</span> ${frac(sqrt('2k + 1'), '<span class="math">2k + 2</span>')}.`,
+      `Докажите, что ${frac(sqrt('2k + 1'), '<span class="math">2k + 2</span>')} <span class="math">≤</span> ${frac('<span class="math">1</span>', sqrt('2k + 3'))}. Возведите в квадрат и перемножьте крест-накрест: <span class="math">(2k + 1)(2k + 3) = 4k<sup>2</sup> + 8k + 3 &lt; 4k<sup>2</sup> + 8k + 4 = (2k + 2)<sup>2</sup></span>.`
     ]
   }
 ];
 
-function theoryHtml() {
-  return `
-    <h2 class="section-title">Тема 1. Закрепление: Математическая индукция</h2>
-    <p class="muted">Подробный конспект с нуля для 8 класса — один из главных методов доказательства на олимпиадах и математических играх.</p>
+function getTopicById(id) {
+  return topics.find(t => t.id === id) || topics[0];
+}
 
-    <div class="item">
-      <h3>1. В чём идея метода? (Аналогия с домино)</h3>
-      <p>Представьте бесконечно длинную цепочку костяшек домино, выстроенных друг за другом. Когда упадут <b>все</b> костяшки? Для этого нужно всего два условия:</p>
-      <div class="theory-step"><b>Первое:</b> толкнуть самую первую костяшку (она должна упасть).</div>
-      <div class="theory-step"><b>Второе:</b> поставить костяшки так, чтобы <i>каждая</i> упавшая обязательно роняла следующую за собой.</div>
-      <p>Если выполнены оба условия, то упадёт 1-я, за ней 2-я, за ней 3-я… и так до бесконечности! В математике «костяшками» являются утверждения, зависящие от натурального числа <span class="math">n</span>.</p>
-    </div>
+function selectTopic(id, pageName) {
+  selectedTopicId = id;
+  page(pageName, document.querySelector(`[data-page=${pageName}]`));
+}
 
-    <div class="item">
-      <h3>2. Строгая схема доказательства по шагам</h3>
-      <div class="theory-step"><b>Шаг 1. База индукции.</b> Проверяем, что утверждение верно при наименьшем подходящем значении <span class="math">n</span> (обычно <span class="math">n = 1</span>, иногда <span class="math">n = 4</span> или другое <span class="math">n<sub>0</sub></span>).</div>
-      <div class="theory-step"><b>Шаг 2. Индукционное предположение.</b> Предполагаем, что утверждение верно при некотором натуральном <span class="math">n = k</span> (где <span class="math">k ≥ n<sub>0</sub></span>).</div>
-      <div class="theory-step"><b>Шаг 3. Индукционный шаг (переход).</b> Доказываем, что <i>опираясь на предположение</i>, утверждение обязательно будет верно и при следующем числе <span class="math">n = k + 1</span>.</div>
-      <div class="theory-step"><b>Шаг 4. Вывод.</b> Пишем заключение: «По принципу математической индукции утверждение верно для всех натуральных <span class="math">n</span> (или всех <span class="math">n ≥ n<sub>0</sub></span>)».</div>
-    </div>
+function topicSelectorHtml(pageName) {
+  return `<div class="topic-tabs">
+    ${topics.map(tp => `<button class="topic-tab ${tp.id === selectedTopicId ? 'active' : ''}" onclick="selectTopic('${tp.id}','${pageName}')">${tp.title} · ${tp.date}</button>`).join('')}
+  </div>`;
+}
 
-    <div class="item">
-      <h3>3. Разбор классического примера</h3>
-      <p><b>Утверждение:</b> для любого натурального <span class="math">n</span> выполняется формула суммы первых <span class="math">n</span> натуральных чисел:</p>
-      <div class="formula-box math">1 + 2 + 3 + … + n = ${frac('n(n + 1)', '2')}</div>
-      <p><b>1) База (<span class="math">n = 1</span>):</b> слева стоит число <span class="math">1</span>, справа ${frac('<span class="math">1 · (1 + 1)</span>', '<span class="math">2</span>')} <span class="math">=</span> ${frac('<span class="math">2</span>', '<span class="math">2</span>')} <span class="math">= 1</span>. Слева и справа равны — база верна.</p>
-      <p><b>2) Предположение (<span class="math">n = k</span>):</b> пусть верно равенство <span class="math">1 + 2 + … + k =</span> ${frac('<span class="math">k(k + 1)</span>', '<span class="math">2</span>')}.</p>
-      <p><b>3) Шаг (<span class="math">n = k + 1</span>):</b> нужно доказать, что сумма до <span class="math">(k + 1)</span> равна ${frac('<span class="math">(k + 1)(k + 2)</span>', '<span class="math">2</span>')}. Заменим первые <span class="math">k</span> слагаемых по предположению:</p>
-      <div class="formula-box math">
-        (1 + 2 + … + k) + (k + 1) = ${frac('k(k + 1)', '2')} + (k + 1) = ${frac('k(k + 1) + 2(k + 1)', '2')} = ${frac('(k + 1)(k + 2)', '2')}
-      </div>
-      <p>Мы получили в точности правую часть формулы при <span class="math">n = k + 1</span>!</p>
-      <p><b>4) Вывод:</b> по принципу математической индукции формула верна для всех натуральных <span class="math">n</span>.</p>
+function topicBannerHtml(tp) {
+  return `<div class="topic-banner">
+    <div>
+      <h3>${tp.title} · ${tp.date}</h3>
+      <p>${tp.description}</p>
     </div>
-
-    <div class="item">
-      <h3>4. Типичные ошибки новичков</h3>
-      <div class="notice">
-        <b>Ошибка 1 — забытая база индукции.</b> Без проверки первого шага «домино» не упадёт. Например, ложное утверждение «<span class="math">n = n + 1</span>» формально проходит индукционный шаг, но не имеет базы!
-      </div>
-      <div class="notice">
-        <b>Ошибка 2 — использование того, что нужно доказать.</b> При переходе к <span class="math">n = k + 1</span> нельзя подставлять формулу для <span class="math">(k + 1)</span> в качестве уже верной. Можно использовать <b>только</b> случай <span class="math">n = k</span>.
-      </div>
-      <div class="notice">
-        <b>Ошибка 3 — неверное раскрытие скобок и приведение к общему знаменателю.</b> Всегда проверяйте, что вы выносите общий множитель корректно, а не теряете слагаемые.
-      </div>
-    </div>
-  `;
+    <span class="pill">${tp.date}</span>
+  </div>`;
 }
 
 function toast(msg) {
@@ -297,35 +340,57 @@ function logout() {
 function page(name, btn) {
   document.querySelectorAll('.nav button').forEach(x => x.classList.toggle('active', x === btn));
   let c = document.getElementById('content');
+
   if (name === 'home') {
+    const activeTopic = getTopicById(selectedTopicId);
+    const topicTasks = tasks.filter(t => t.topicId === activeTopic.id);
     c.innerHTML = `<h2 class="section-title">Твой прогресс</h2><p class="muted">Продолжай тренироваться — каждый шаг приближает к результату.</p>
     <div class="stats">
       <div class="card stat"><strong>${tasks.length}</strong><small>задач в подборке</small></div>
       <div class="card stat"><strong>${Object.keys(getSubs()).length}</strong><small>отправлено решений</small></div>
       <div class="card stat"><strong>0</strong><small>баллов в демо-рейтинге</small></div>
     </div>
-    <h3>Продолжить подготовку</h3>
-    ${tasks.map(t => `<div class="item">
-      <span class="tag">#${t.id}</span><span class="tag">${t.topic}</span><span class="tag ${levelClass(t.level)}">${t.level}</span><span class="tag">${t.points} баллов</span>
+    <h3>Темы занятий</h3>
+    ${topicSelectorHtml('home')}
+    ${topicBannerHtml(activeTopic)}
+    ${topicTasks.map(t => `<div class="item">
+      <span class="tag">#${t.id}</span><span class="tag">${activeTopic.title} · ${activeTopic.date}</span><span class="tag ${levelClass(t.level)}">${t.level}</span><span class="tag">${t.points} баллов</span>
       <div><b>${t.title}</b></div>
       <div class="muted" style="margin:6px 0">${t.text}</div>
       <button class="secondary" onclick="openTask(${t.id})">Открыть задачу</button>
     </div>`).join('')}`;
   }
-  if (name === 'theory') c.innerHTML = theoryHtml();
+
+  if (name === 'theory') {
+    const activeTopic = getTopicById(selectedTopicId);
+    c.innerHTML = `<h2 class="section-title">Теория</h2>
+    <p class="muted">Выбери тему с датой и изучи подробный конспект перед решением задач.</p>
+    ${topicSelectorHtml('theory')}
+    ${topicBannerHtml(activeTopic)}
+    ${activeTopic.theoryHtml}`;
+  }
+
   if (name === 'tasks') {
-    c.innerHTML = `<h2 class="section-title">Задачи · Математическая индукция</h2>
-    <p class="muted">10 задач по нарастающему уровню сложности. Открой любую задачу, изучи идею, используй до трёх подсказок и отправь решение.</p>
-    ${tasks.map(t => `<div class="item">
-      <span class="tag">Задача ${t.id}</span><span class="tag">${t.topic}</span><span class="tag ${levelClass(t.level)}">${t.level}</span>
+    const activeTopic = getTopicById(selectedTopicId);
+    const topicTasks = tasks.filter(t => t.topicId === activeTopic.id);
+    c.innerHTML = `<h2 class="section-title">Задачи</h2>
+    <p class="muted">Выбери тему, открой задачу, используй до трёх подсказок и отправь решение.</p>
+    ${topicSelectorHtml('tasks')}
+    ${topicBannerHtml(activeTopic)}
+    ${topicTasks.map(t => `<div class="item">
+      <span class="tag">Задача ${t.id}</span><span class="tag">${activeTopic.title} · ${activeTopic.date}</span><span class="tag ${levelClass(t.level)}">${t.level}</span>
       <h3>${t.title}</h3>
       <div>${t.text}</div>
       <button style="margin-top:8px" onclick="openTask(${t.id})">Решать · ${t.points} баллов</button>
     </div>`).join('')}`;
   }
+
   if (name === 'submit') {
     c.innerHTML = `<h2 class="section-title">Сдать решение</h2>
-    <label>Задача</label><select id="subtask">${tasks.map(t => `<option value="${t.id}">#${t.id}. ${t.title} (${t.points} б.)</option>`).join('')}</select>
+    <label>Задача</label><select id="subtask">${tasks.map(t => {
+      const tp = getTopicById(t.topicId);
+      return `<option value="${t.id}">[${tp.title} · ${tp.date}] #${t.id}. ${t.title} (${t.points} б.)</option>`;
+    }).join('')}</select>
     <label>Решение или ответ</label><textarea id="solution" placeholder="Напиши ход решения или ответ..."></textarea>
     <label class="filelabel">📷 Прикрепить фото <input id="photo" type="file" accept="image/*" capture="environment" hidden></label>
     <p class="muted" id="filename">Фото не выбрано</p>
@@ -333,6 +398,7 @@ function page(name, btn) {
     <p class="muted" id="submitmsg"></p>`;
     document.getElementById('photo').onchange = e => document.getElementById('filename').textContent = e.target.files[0]?.name || 'Фото не выбрано';
   }
+
   if (name === 'mentor') {
     c.innerHTML = `<h2 class="section-title">Чат с наставником</h2><p class="muted">Отправь вопрос, текст или фотографию решения.</p>
     <div id="chatbox">${(JSON.parse(localStorage.getItem('chat_' + current) || '[]')).map(m => `<div class="bubble ${m.from === current ? 'me' : ''}"><b>${m.from}</b><br>${esc(m.text)}${m.photo ? ' · 📷 ' + esc(m.photo) : ''}</div>`).join('')}</div>
@@ -340,15 +406,17 @@ function page(name, btn) {
     <label class="filelabel">📷 Добавить фото <input id="chatphoto" type="file" accept="image/*" capture="environment" hidden></label>
     <button style="margin-top:12px" onclick="sendChat()">Отправить</button>`;
   }
+
   if (name === 'rating') {
     c.innerHTML = `<h2 class="section-title">Рейтинг группы</h2>
-    <p class="muted">В рейтинге участвуют все ученики и наставник Mopsik.</p>
-    ${users.map((u, i) => `<div class="rank"><div><b>${i + 1}. ${u}</b> ${u === 'Mopsik' ? '<span class="tag">Наставник · админ</span>' : ''}</div><span>0 баллов</span></div>`).join('')}`;
+    <p class="muted">Единый рейтинг всех участников.</p>
+    ${users.map((u, i) => `<div class="rank"><b>${i + 1}. ${u}</b><span>0 баллов</span></div>`).join('')}`;
   }
+
   if (name === 'admin') {
-    c.innerHTML = `<h2 class="section-title">Кабинет наставника</h2><p class="muted">Здесь управление группой и проверка решений.</p>
+    c.innerHTML = `<h2 class="section-title">Кабинет наставника</h2><p class="muted">Управление группой и проверка решений.</p>
     <h3>Участники</h3>
-    ${users.map(u => `<div class="rank"><b>${u}</b><span>${u === 'Mopsik' ? 'Наставник · админ' : 'Ученик'}</span></div>`).join('')}
+    ${users.map(u => `<div class="rank"><b>${u}</b><span>0 баллов</span></div>`).join('')}
     <h3>Отправленные решения на этом устройстве</h3>
     ${Object.entries(getSubs()).map(([k, v]) => `<div class="item"><b>${esc(v.user)} · ${esc(v.title)}</b><p>${esc(v.text)}</p>${v.photo ? '<span class="tag">Есть фото: ' + esc(v.photo) + '</span>' : ''}</div>`).join('') || '<p class="muted">Пока решений нет.</p>'}`;
   }
@@ -370,17 +438,19 @@ function renderHints(id) {
 function openTask(id) {
   currentTask = id;
   let t = tasks.find(x => x.id === id);
+  let tp = getTopicById(t.topicId);
+  selectedTopicId = tp.id;
   document.querySelectorAll('.nav button').forEach(x => x.classList.toggle('active', x.dataset.page === 'tasks'));
   let c = document.getElementById('content');
   c.innerHTML = `<button class="ghost" style="margin-bottom:12px" onclick="page('tasks',document.querySelector('[data-page=tasks]'))">← Все задачи</button>
-    <div><span class="tag">Задача ${t.id}</span><span class="tag">${t.topic}</span><span class="tag ${levelClass(t.level)}">${t.level}</span><span class="tag">${t.points} баллов</span></div>
+    <div><span class="tag">Задача ${t.id}</span><span class="tag">${tp.title} · ${tp.date}</span><span class="tag ${levelClass(t.level)}">${t.level}</span><span class="tag">${t.points} баллов</span></div>
     <h2 style="margin:8px 0 12px">${t.title}</h2>
     <div style="font-size:17px">${t.text}</div>
     <h3>Идея и теория</h3><p>${t.theory}</p>
     <h3>Подсказки</h3><div id="hints"></div>
     <button id="hintbtn" class="secondary" onclick="hint(${id})">Открыть подсказку</button>
     <h3 style="margin-top:24px">Твоё решение</h3>
-    <textarea id="taskanswer" placeholder="Запиши доказательство (база, предположение, шаг индукции, вывод)..."></textarea>
+    <textarea id="taskanswer" placeholder="Запиши доказательство (база, предположение, переход, вывод)..."></textarea>
     <label class="filelabel">📷 Сфотографировать решение <input id="taskphoto" type="file" accept="image/*" capture="environment" hidden></label>
     <p class="muted" id="taskfilename">Фото не выбрано</p>
     <button onclick="submitFromTask(${id})">Сдать задачу</button>`;
@@ -392,13 +462,15 @@ function hint(id) {
   let n = opened[id] || 0;
   if (n >= 3) return;
   opened[id] = n + 1;
+  localStorage.setItem('opened_hints', JSON.stringify(opened));
   renderHints(id);
 }
 
 function getSubs() { return JSON.parse(localStorage.getItem('subs') || '{}'); }
 function saveSub(t, text, photo) {
   let s = getSubs();
-  s[Date.now()] = { user: current, title: t.title, text, photo: photo || '' };
+  let tp = getTopicById(t.topicId);
+  s[Date.now()] = { user: current, title: `${tp.title} (${tp.date}) — ${t.title}`, text, photo: photo || '' };
   localStorage.setItem('subs', JSON.stringify(s));
 }
 function submitTask() {
