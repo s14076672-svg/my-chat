@@ -155,7 +155,9 @@ const USER_PASSWORDS = Object.freeze({
   MaksimYabl: 'Sbori106',
   Amiev_amievich: 'Sbori411',
   Guest1: 'Mopsik123',
-  Mopsik: 'Mopsik123'
+  Guest2: '12345',
+  Mopsik: 'Mopsik123',
+  Yuriy: '411'
 });
 const users = Object.keys(USER_PASSWORDS);
 let current = '';
@@ -250,7 +252,9 @@ async function cloudSaveTaskProgress(username, task, state) {
     method:'POST', headers:{'Content-Type':'application/json','Prefer':'resolution=merge-duplicates,return=representation'}, body:JSON.stringify(row)
   });
   return rows?.[0] || row;
-}let currentTask = 1;
+}
+
+let currentTask = 1;
 let opened = JSON.parse(localStorage.getItem('opened_hints') || '{}');
 
 function frac(num, den) {
@@ -321,6 +325,70 @@ const topics = [
       </div>
     `
   }
+
+  ,{
+    id: 'combinatorics-review-2026-12-28',
+    title: 'Комбинаторика: повторение',
+    date: '28.12.2026',
+    description: 'Размещения, сочетания, перестановки и треугольник Паскаля. Теория и 20 задач от базового до суперолимпиадного уровня.',
+    theoryHtml: `
+      <div class="item">
+        <h3>1. Правило суммы и правило произведения</h3>
+        <p><b>Правило суммы.</b> Если объект можно выбрать одним из нескольких взаимоисключающих способов, число вариантов равно сумме количеств вариантов.</p>
+        <p><b>Правило произведения.</b> Если действие состоит из последовательных этапов, число способов равно произведению числа вариантов на каждом этапе.</p>
+        <div class="formula-box math">m вариантов, затем n вариантов ⇒ m · n</div>
+        <p>Пример: 3 рубашки и 4 пары брюк дают <b>3 · 4 = 12</b> комплектов.</p>
+      </div>
+      <div class="item">
+        <h3>2. Перестановки</h3>
+        <p>Перестановка — упорядочивание всех <span class="math">n</span> различных объектов. Число перестановок:</p>
+        <div class="formula-box math">P<sub>n</sub> = n! = 1 · 2 · 3 · … · n</div>
+        <p>Пример: 4 разные книги можно поставить на полку <b>4! = 24</b> способами.</p>
+        <p>Если среди объектов есть одинаковые, число различных перестановок уменьшается: одинаковые элементы не различаются. Например, для слова из 5 букв, где две буквы одного вида, число порядков равно <span class="math">5!/2!</span>.</p>
+      </div>
+      <div class="item">
+        <h3>3. Размещения</h3>
+        <p>Размещения — выбор <span class="math">k</span> объектов из <span class="math">n</span> с учётом порядка. Перестановка выбранных объектов меняет результат.</p>
+        <div class="formula-box math">A<sub>n</sub><sup>k</sup> = n! / (n − k)!</div>
+        <p>Пример: распределить 1-е, 2-е и 3-е места между 7 участниками можно <span class="math">A<sub>7</sub><sup>3</sup> = 7 · 6 · 5 = 210</span> способами.</p>
+      </div>
+      <div class="item">
+        <h3>4. Сочетания</h3>
+        <p>Сочетания — выбор <span class="math">k</span> объектов из <span class="math">n</span> без учёта порядка. Набор {А, Б, В} тот же самый, что {В, А, Б}.</p>
+        <div class="formula-box math">C<sub>n</sub><sup>k</sup> = n! / (k! · (n − k)!)</div>
+        <p>Пример: выбрать 2 дежурных из 6 учеников можно <span class="math">C_6^2=15</span> способами.</p>
+        <div class="notice"><b>Как не перепутать?</b> Если важны роли, места или последовательность — размещения. Если важен только состав группы — сочетания. Если упорядочиваются все объекты — перестановки.</div>
+      </div>
+      <div class="item">
+        <h3>5. Треугольник Паскаля</h3>
+        <p>В каждой строке по краям стоят единицы, а каждое внутреннее число равно сумме двух чисел над ним. Нумерация строк начинается с нулевой.</p>
+        <div class="formula-box math" style="text-align:center;line-height:1.9">
+          1<br>1&nbsp;&nbsp;1<br>1&nbsp;&nbsp;2&nbsp;&nbsp;1<br>1&nbsp;&nbsp;3&nbsp;&nbsp;3&nbsp;&nbsp;1<br>1&nbsp;&nbsp;4&nbsp;&nbsp;6&nbsp;&nbsp;4&nbsp;&nbsp;1<br>1&nbsp;&nbsp;5&nbsp;&nbsp;10&nbsp;&nbsp;10&nbsp;&nbsp;5&nbsp;&nbsp;1<br>1&nbsp;&nbsp;6&nbsp;&nbsp;15&nbsp;&nbsp;20&nbsp;&nbsp;15&nbsp;&nbsp;6&nbsp;&nbsp;1
+        </div>
+        <p>Числа строки <span class="math">n</span> — это сочетания <span class="math">C<sub>n</sub><sup>0</sup>, C<sub>n</sub><sup>1</sup>, …, C<sub>n</sub><sup>n</sup></span>. Например, строка 5 содержит коэффициенты 1, 5, 10, 10, 5, 1.</p>
+        <p>Главное тождество Паскаля:</p>
+        <div class="formula-box math">C_n^k=C_{n-1}^{k-1}+C_{n-1}^{k}</div>
+      </div>
+      <div class="item">
+        <h3>6. Бином Ньютона</h3>
+        <p>Коэффициенты разложения степени суммы берутся из соответствующей строки треугольника Паскаля:</p>
+        <div class="formula-box math">(a + b)<sup>n</sup> = C<sub>n</sub><sup>0</sup>a<sup>n</sup> + C<sub>n</sub><sup>1</sup>a<sup>n−1</sup>b + … + C<sub>n</sub><sup>n</sup>b<sup>n</sup></div>
+        <p>Например, для степени 3 коэффициенты равны 1, 3, 3, 1:</p>
+        <div class="formula-box math">(a+b)^3=a^3+3a^2b+3ab^2+b^3</div>
+      </div>
+      <div class="item">
+        <h3>7. Короткий алгоритм решения</h3>
+        <ol>
+          <li>Определи, важен ли порядок.</li>
+          <li>Проверь, выбираются все объекты или только часть.</li>
+          <li>Проверь, разрешены ли повторения.</li>
+          <li>Разбей сложный выбор на этапы или случаи.</li>
+          <li>Для ограничений используй дополнение, разбиение на случаи или треугольник Паскаля.</li>
+        </ol>
+      </div>
+    `
+  }
+
   ,{
     id: 'daily-2026-12-27',
     title: 'Задача дня · Индукция в олимпиадных задачах',
@@ -493,7 +561,7 @@ const tasks = [
     text: `Докажите, что для любого натурального <span class="math">n</span> число <span class="math">7<sup>n</sup> − 1</span> делится на 6.`,
     theory: 'В переходе представьте 7^(k+1) − 1 как 7(7^k − 1) + 6.',
     hints: [
-  'База: при n = 1 получаем 7 − 1 = 6.',
+      'База: при n = 1 получаем 7 − 1 = 6.',
       'Предположите, что 7^k − 1 делится на 6.',
       'Запишите 7^(k+1) − 1 = 7(7^k − 1) + 6. Оба слагаемых делятся на 6.'
     ]
@@ -530,6 +598,147 @@ const tasks = [
       'Предположите, что сумма до 2^k равна 2^(k+1) − 1.',
       'Прибавьте 2^(k+1): (2^(k+1) − 1) + 2^(k+1) = 2·2^(k+1) − 1 = 2^(k+2) − 1.'
     ]
+  }
+
+  ,{
+    id: 28, topicId: 'combinatorics-review-2026-12-28',
+    title: "Перестановки четырёх книг", level: "Базовый", points: 10,
+    text: "На полке стоят 4 разные книги. Сколькими способами их можно расставить в ряд?",
+    theory: "Все 4 книги используются, порядок важен.",
+    hints: ["<b>Подсказка 1.</b> Используйте число перестановок четырёх различных предметов.", "<b>Подсказка 2.</b> Для первой позиции есть 4 выбора, для второй — 3.", "<b>Подсказка 3.</b> Перемножьте 4 · 3 · 2 · 1."]
+  }
+  ,{
+    id: 29, topicId: 'combinatorics-review-2026-12-28',
+    title: "Выбор двух дежурных", level: "Базовый", points: 10,
+    text: "В классе 6 учеников. Сколькими способами можно выбрать двух дежурных, если обязанности одинаковы?",
+    theory: "Порядок выбора не важен, поэтому нужны сочетания.",
+    hints: ["<b>Подсказка 1.</b> Пары А–Б и Б–А совпадают.", "<b>Подсказка 2.</b> Используйте C(6,2).", "<b>Подсказка 3.</b> Вычислите 6 · 5 / 2."]
+  }
+  ,{
+    id: 30, topicId: 'combinatorics-review-2026-12-28',
+    title: "Два призовых места", level: "Базовый", points: 12,
+    text: "В соревновании участвуют 6 человек. Сколькими способами можно распределить первое и второе места?",
+    theory: "Места различаются, значит порядок важен.",
+    hints: ["<b>Подсказка 1.</b> Сначала выберите победителя.", "<b>Подсказка 2.</b> После этого для второго места останется 5 участников.", "<b>Подсказка 3.</b> Получите 6 · 5 вариантов."]
+  }
+  ,{
+    id: 31, topicId: 'combinatorics-review-2026-12-28',
+    title: "Команда из трёх человек", level: "Базовый", points: 12,
+    text: "Из 7 учеников нужно выбрать команду из 3 человек. Сколькими способами это можно сделать?",
+    theory: "Состав команды важен, порядок перечисления участников — нет.",
+    hints: ["<b>Подсказка 1.</b> Используйте сочетания C(7,3).", "<b>Подсказка 2.</b> Запишите формулу n!/(k!(n−k)!).", "<b>Подсказка 3.</b> Сократите факториалы и получите 35."]
+  }
+  ,{
+    id: 32, topicId: 'combinatorics-review-2026-12-28',
+    title: "Четырёхзначные числа без повторений", level: "Средний", points: 15,
+    text: "Сколько четырёхзначных чисел можно составить из цифр 0, 1, 2, 3, 4, 5 без повторения цифр?",
+    theory: "Первая цифра не может быть нулём.",
+    hints: ["<b>Подсказка 1.</b> Для первой цифры есть 5 вариантов: 1, 2, 3, 4 или 5.", "<b>Подсказка 2.</b> После выбора первой цифры остаётся 5 цифр для второй позиции.", "<b>Подсказка 3.</b> Далее остаётся 4 и 3 варианта; перемножьте количества."]
+  }
+  ,{
+    id: 33, topicId: 'combinatorics-review-2026-12-28',
+    title: "Перестановки букв слова «МАМА»", level: "Средний", points: 15,
+    text: "Сколько различных последовательностей букв можно получить перестановкой букв слова «МАМА»?",
+    theory: "Две буквы М одинаковы и две буквы А одинаковы.",
+    hints: ["<b>Подсказка 1.</b> Сначала представьте, что все 4 буквы различны: 4! порядков.", "<b>Подсказка 2.</b> Перестановки одинаковых М не создают нового слова; то же верно для А.", "<b>Подсказка 3.</b> Разделите 4! на 2! · 2!."]
+  }
+  ,{
+    id: 34, topicId: 'combinatorics-review-2026-12-28',
+    title: "Два друга рядом", level: "Средний", points: 18,
+    text: "Сколькими способами можно рассадить 7 разных учеников в ряд, если два определённых друга должны сидеть рядом?",
+    theory: "Считайте двух друзей одним блоком.",
+    hints: ["<b>Подсказка 1.</b> Объедините двух друзей в один условный объект.", "<b>Подсказка 2.</b> Получится 6 объектов, которые можно переставить 6! способами.", "<b>Подсказка 3.</b> Внутри блока друзья могут поменяться местами двумя способами."]
+  }
+  ,{
+    id: 35, topicId: 'combinatorics-review-2026-12-28',
+    title: "Ровно две единицы", level: "Средний", points: 18,
+    text: "Сколько существует пятизначных двоичных последовательностей, содержащих ровно две единицы?",
+    theory: "Нужно выбрать две позиции из пяти.",
+    hints: ["<b>Подсказка 1.</b> Выберите места, на которых стоят единицы.", "<b>Подсказка 2.</b> Остальные три позиции автоматически заполняются нулями.", "<b>Подсказка 3.</b> Количество равно C(5,2) = 10."]
+  }
+  ,{
+    id: 36, topicId: 'combinatorics-review-2026-12-28',
+    title: "Кратчайшие пути по клеткам", level: "Средний", points: 20,
+    text: "На прямоугольной сетке нужно пройти из нижнего левого угла в верхний правый, сделав ровно 3 шага вправо и 2 шага вверх. Сколько кратчайших маршрутов существует?",
+    theory: "Маршрут — перестановка трёх одинаковых шагов вправо и двух одинаковых шагов вверх.",
+    hints: ["<b>Подсказка 1.</b> Всего в маршруте 5 шагов.", "<b>Подсказка 2.</b> Выберите 2 позиции для шагов вверх (или 3 позиции для шагов вправо).", "<b>Подсказка 3.</b> Получается C(5,2) = 10 маршрутов."]
+  }
+  ,{
+    id: 37, topicId: 'combinatorics-review-2026-12-28',
+    title: "Рукопожатия", level: "Средний", points: 20,
+    text: "На встрече присутствуют 12 человек. Каждый пожал руку каждому ровно один раз. Сколько всего было рукопожатий?",
+    theory: "Каждое рукопожатие соответствует неупорядоченной паре людей.",
+    hints: ["<b>Подсказка 1.</b> Выберите пару участников из 12.", "<b>Подсказка 2.</b> Одна пара не должна считаться дважды.", "<b>Подсказка 3.</b> Вычислите C(12,2) = 66."]
+  }
+  ,{
+    id: 38, topicId: 'combinatorics-review-2026-12-28',
+    title: "Выбор с двумя размерами команды", level: "Средний+", points: 22,
+    text: "Из 8 учеников выбирают либо команду из 2 человек, либо команду из 3 человек. Сколько разных команд можно получить?",
+    theory: "Команды разных размеров не совпадают, поэтому сложите два количества.",
+    hints: ["<b>Подсказка 1.</b> Отдельно посчитайте команды из двух человек.", "<b>Подсказка 2.</b> Отдельно посчитайте команды из трёх человек.", "<b>Подсказка 3.</b> Сложите C(8,2) и C(8,3): 28 + 56."]
+  }
+  ,{
+    id: 39, topicId: 'combinatorics-review-2026-12-28',
+    title: "Три выбранных числа не соседствуют", level: "Продвинутый", points: 25,
+    text: "Сколькими способами можно выбрать 3 числа из множества {1,2,3,4,5,6,7}, чтобы никакие два выбранных числа не были соседними?",
+    theory: "Используйте сдвиг выбранных позиций, чтобы убрать обязательные промежутки.",
+    hints: ["<b>Подсказка 1.</b> Пусть выбранные числа a, b, c, где a+1 < b и b+1 < c.", "<b>Подсказка 2.</b> Положите x=a, y=b−1, z=c−2. Тогда 1 ≤ x < y < z ≤ 5.", "<b>Подсказка 3.</b> Это равносильно выбору трёх различных чисел из пяти: C(5,3)=10."]
+  }
+  ,{
+    id: 40, topicId: 'combinatorics-review-2026-12-28',
+    title: "Четвёртый элемент строки Паскаля", level: "Продвинутый", points: 25,
+    text: "Найдите четвёртый элемент (считая слева с единицы) в строке 10 треугольника Паскаля.",
+    theory: "Элементы строки 10 — C(10,0), C(10,1), C(10,2), ...",
+    hints: ["<b>Подсказка 1.</b> Нулевая позиция соответствует первому элементу.", "<b>Подсказка 2.</b> Четвёртый элемент имеет индекс k=3.", "<b>Подсказка 3.</b> Вычислите C(10,3)=120."]
+  }
+  ,{
+    id: 41, topicId: 'combinatorics-review-2026-12-28',
+    title: "Коэффициент в разложении", level: "Продвинутый", points: 28,
+    text: "Найдите коэффициент при x³y⁴ в разложении (x+y)⁷.",
+    theory: "Используйте формулу бинома Ньютона.",
+    hints: ["<b>Подсказка 1.</b> Общая форма члена: C(7,k)x^(7−k)y^k.", "<b>Подсказка 2.</b> Чтобы получить y⁴, нужно взять k=4.", "<b>Подсказка 3.</b> Коэффициент равен C(7,4)=35."]
+  }
+  ,{
+    id: 42, topicId: 'combinatorics-review-2026-12-28',
+    title: "Круговая рассадка", level: "Продвинутый", points: 30,
+    text: "Сколькими способами можно рассадить 6 разных человек за круглым столом, если рассадки, отличающиеся только поворотом стола, считаются одинаковыми?",
+    theory: "Зафиксируйте одного человека, чтобы убрать повороты.",
+    hints: ["<b>Подсказка 1.</b> Выберите одного человека и закрепите его место.", "<b>Подсказка 2.</b> Остальных пятерых можно расположить в любом порядке.", "<b>Подсказка 3.</b> Получается 5! = 120 рассадок."]
+  }
+  ,{
+    id: 43, topicId: 'combinatorics-review-2026-12-28',
+    title: "Золотая, серебряная и бронзовая медали", level: "Продвинутый", points: 30,
+    text: "В турнире участвуют 10 игроков. Сколькими способами можно распределить золотую, серебряную и бронзовую медали между ними?",
+    theory: "Три медали различаются, и один игрок не может получить две медали.",
+    hints: ["<b>Подсказка 1.</b> Для золота есть 10 вариантов.", "<b>Подсказка 2.</b> Для серебра останется 9, для бронзы — 8.", "<b>Подсказка 3.</b> Вычислите A(10,3)=10 · 9 · 8=720."]
+  }
+  ,{
+    id: 44, topicId: 'combinatorics-review-2026-12-28',
+    title: "Пять одинаковых шаров по трём коробкам", level: "Олимпиадный", points: 35,
+    text: "Сколькими способами можно разложить 5 одинаковых шаров по 3 различным коробкам так, чтобы ни одна коробка не оказалась пустой?",
+    theory: "Ищем число положительных целочисленных решений x₁+x₂+x₃=5.",
+    hints: ["<b>Подсказка 1.</b> Пусть в коробках лежат x₁, x₂, x₃ шаров, где каждое число не меньше 1.", "<b>Подсказка 2.</b> Поставьте два разделителя в четырёх промежутках между пятью шарами.", "<b>Подсказка 3.</b> Количество равно C(4,2)=6."]
+  }
+  ,{
+    id: 45, topicId: 'combinatorics-review-2026-12-28',
+    title: "Пятизначные числа, кратные пяти", level: "Олимпиадный", points: 35,
+    text: "Сколько пятизначных чисел можно составить из цифр 1,2,3,4,5 без повторений так, чтобы число делилось на 5?",
+    theory: "Последняя цифра должна быть 5.",
+    hints: ["<b>Подсказка 1.</b> Так как нуля нет, последняя цифра обязана быть 5.", "<b>Подсказка 2.</b> Остаётся расставить цифры 1,2,3,4 на первых четырёх местах.", "<b>Подсказка 3.</b> Число вариантов равно 4! = 24."]
+  }
+  ,{
+    id: 46, topicId: 'combinatorics-review-2026-12-28',
+    title: "Четыре числа без соседних", level: "Олимпиадный", points: 40,
+    text: "Сколькими способами можно выбрать 4 числа из {1,2,...,10}, чтобы никакие два выбранных числа не были соседними?",
+    theory: "Обобщите приём сдвига позиций.",
+    hints: ["<b>Подсказка 1.</b> Запишите выбранные числа a₁<a₂<a₃<a₄ и потребуйте aᵢ₊₁≥aᵢ+2.", "<b>Подсказка 2.</b> Положите bᵢ=aᵢ−(i−1). Тогда 1≤b₁<b₂<b₃<b₄≤7.", "<b>Подсказка 3.</b> Остаётся выбрать 4 числа из 7: C(7,4)=35."]
+  }
+  ,{
+    id: 47, topicId: 'combinatorics-review-2026-12-28',
+    title: "Чередование за круглым столом", level: "Суперолимпиадный", points: 50,
+    text: "За круглым столом рассаживаются 5 разных мальчиков и 5 разных девочек. Сколькими способами можно рассадить их так, чтобы мальчики и девочки чередовались? Рассадки, отличающиеся поворотом стола, считаются одинаковыми.",
+    theory: "Сначала расположите участников одного пола, затем заполните промежутки.",
+    hints: ["<b>Подсказка 1.</b> Зафиксируйте одного мальчика, чтобы не учитывать повороты.", "<b>Подсказка 2.</b> Остальных четырёх мальчиков можно расставить 4! способами.", "<b>Подсказка 3.</b> Пять девочек занимают пять промежутков между мальчиками: 5! способов. Ответ — 4! · 5! = 2880."]
   }
 
   ,{
@@ -589,20 +798,6 @@ async function login() {
     document.getElementById('loginerr').textContent = 'Проверь логин и пароль.';
     return;
   }
-  const button = document.getElementById('loginButton');
-  button.disabled = true;
-  document.getElementById('loginerr').textContent = 'Вхожу на сайт...';
-  cloudAvailable = false;
-  let cloudLoginError = null;
-  try {
-    await sbAuthAnonymous();
-    cloudAvailable = true;
-  } catch (e) {
-    // Cloud failure must not block access to the learning site.
-    cloudLoginError = e;
-    cloudAvailable = false;
-  }
-  button.disabled = false;
   document.getElementById('loginerr').textContent = '';
   current = u;
   document.getElementById('login').classList.add('hidden');
@@ -611,20 +806,40 @@ async function login() {
   document.getElementById('rolepill').textContent = u === 'Mopsik' ? 'Наставник · администратор' : 'Ученик';
   document.getElementById('adminnav').classList.toggle('hidden', u !== 'Mopsik');
   applyTheme();
-  setCloudWarning(!cloudAvailable, cloudAvailable ? '' : (isCloudNetworkError(cloudLoginError) ? 'ВКЛЮЧИТЕ VPN, ЧТОБЫ ЗАГРУЗИТЬ ФОТО: СЕРВЕРА SUPABASE МОГУТ БЫТЬ НЕДОСТУПНЫ В РОССИИ. Сайт работает, отправка сохранится на этом устройстве и синхронизируется после восстановления соединения.' : 'Сайт работает, но облачный вход не выполнен. Проверьте настройки Supabase. Отправки временно сохраняются на этом устройстве.'));
-  if (cloudAvailable) {
-    try {
-      await syncPendingSubmissions();
-      const cloudSubs = await cloudLoadSubmissions();
-      const localSubs = getSubs();
-      for (const [id, item] of Object.entries(localSubs)) if (item.pendingCloud) cloudSubs[id] = item;
-      localStorage.setItem('subs', JSON.stringify(cloudSubs));
-    } catch(e) {
-      cloudAvailable = false;
-      setCloudWarning(true, 'Облако временно недоступно. Сайт продолжает работать, локальные отправки сохраняются на этом устройстве.');
-    }
-  }
+  cloudAvailable = false;
+  setCloudWarning(false);
   page('home', document.querySelector('[data-page=home]'));
+  connectCloud(u);
+}
+
+function withTimeout(promise, ms) {
+  return Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), ms))]);
+}
+
+async function connectCloud(u) {
+  let cloudLoginError = null;
+  try {
+    await withTimeout(sbAuthAnonymous(), 8000);
+    cloudAvailable = true;
+  } catch (e) {
+    cloudLoginError = e;
+    cloudAvailable = false;
+  }
+  if (current !== u) return;
+  setCloudWarning(!cloudAvailable, cloudAvailable ? '' : (isCloudNetworkError(cloudLoginError) ? 'ВКЛЮЧИТЕ VPN, ЧТОБЫ ЗАГРУЗИТЬ ФОТО: СЕРВЕРА SUPABASE МОГУТ БЫТЬ НЕДОСТУПНЫ В РОССИИ. Сайт работает, отправка сохранится на этом устройстве и синхронизируется после восстановления соединения.' : 'Сайт работает, но облачный вход не выполнен. Проверьте настройки Supabase. Отправки временно сохраняются на этом устройстве.'));
+  if (!cloudAvailable) return;
+  try {
+    await withTimeout(syncPendingSubmissions(), 20000);
+    const cloudSubs = await withTimeout(cloudLoadSubmissions(), 15000);
+    const localSubs = getSubs();
+    for (const [id, item] of Object.entries(localSubs)) if (item.pendingCloud) cloudSubs[id] = item;
+    localStorage.setItem('subs', JSON.stringify(cloudSubs));
+    const home = document.querySelector('[data-page=home]');
+    if (current === u && home.classList.contains('active') && !document.getElementById('taskanswer')) page('home', home);
+  } catch (e) {
+    cloudAvailable = false;
+    setCloudWarning(true, 'Облако временно недоступно. Сайт продолжает работать, локальные отправки сохраняются на этом устройстве.');
+  }
 }
 
 applyTheme();
@@ -668,10 +883,7 @@ async function page(name, btn) {
     return;
   }
   if (name === 'daily') {
-    const dailyTasks = tasks.filter(t => getTopicById(t.topicId).daily);
-    const dailyTopic = getTopicById('daily-2026-12-27');
-    c.innerHTML = `<h2 class="section-title">★ Задачи дня</h2>${topicBannerHtml(dailyTopic)}<p class="muted">Ежедневная олимпиадная тренировка. Задача дня 27.12.2026 — математическая индукция, уровень муниципального этапа ВсОШ (авторская задача).</p>
-      ${dailyTasks.map(t=>{const sent=mine.filter(x=>Number(x.taskId)===t.id).length;return `<div class="item"><div><span class="tag">Задача дня · 27.12.2026</span><span class="tag ${levelClass(t.level)}">${esc(t.level)}</span><span class="tag">${t.points} баллов</span></div><h3>${esc(t.title)}</h3><div>${t.text}</div><p class="muted">Твоих отправок по этой задаче: ${sent}</p><button onclick="openTask(${t.id})">Открыть задачу и подсказки</button></div>`;}).join('') || '<p class="muted">Задача дня пока не добавлена.</p>'}`;
+    renderDaily(c, mine);
     return;
   }
   if (name === 'tasks') {
@@ -746,7 +958,8 @@ async function saveManualTaskProgress(username, taskId) {
   try {
     if (!sbAccessToken) await sbAuthAnonymous();
     await cloudSaveTaskProgress(username, task, state);
-    const refreshed = getTaskProgress();refreshed[key] = progress[key];
+    const refreshed = getTaskProgress();
+    refreshed[key] = progress[key];
     localStorage.setItem('math_task_progress', JSON.stringify(refreshed));
     toast(state === 'done' ? 'Отмечено: задача решена.' : state === 'not_done' ? 'Отмечено: задача не решена.' : 'Отметка очищена.');
   } catch (e) {
@@ -782,6 +995,13 @@ function openTask(id) {
     <h3>Идея и теория</h3><p>${t.theory}</p>
     <h3>Подсказки</h3><div id="hints"></div>
     <button id="hintbtn" class="secondary" onclick="hint(${id})">Открыть подсказку</button>
+    <h3 style="margin-top:24px">💬 Помощник</h3>
+    <p class="muted">Напиши, что непонятно, или расскажи своё решение. Я дам маленькую подсказку или проверю ход мысли.</p>
+    <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center">
+      <input id="aiText" placeholder="Напиши вопрос или своё решение" style="flex:1;min-width:180px" onkeydown="if(event.key==='Enter')aiSend(${id},this.value)">
+      <button class="secondary" onclick="aiSend(${id},document.getElementById('aiText').value)">Отправить</button>
+    </div>
+    <div id="aiLog" style="margin-top:10px"></div>
     <h3 style="margin-top:24px">Твоё решение</h3>
     <textarea id="taskanswer" placeholder="Запиши доказательство (база, предположение, переход, вывод)..."></textarea>
     <label class="filelabel">📷 Сфотографировать решение <input id="taskphoto" type="file" accept="image/*" capture="environment" hidden></label>
@@ -964,4 +1184,195 @@ function esc(s) {
   return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 </script>
+
+<style>
+.comb{display:inline-flex;align-items:center;white-space:nowrap;vertical-align:middle}
+.comb .ix{display:inline-flex;flex-direction:column;align-items:flex-start;font-size:.68em;line-height:1.1;margin-left:1px}
+.mfx sup,.mfx sub{font-size:.72em;line-height:0}
+</style>
+<script>
+(function(){
+  const SKIP='script,style,textarea,input,select,option,button,a,svg,.bubble,.review-card>p,.mfx,.comb';
+  const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const minus=t=>t.replace(/-/g,'−');
+  const comb=(L,n,k)=>`<span class="comb">${L}<span class="ix"><span>${k}</span><span>${n}</span></span></span>`;
+  function close(s,i){const o=s[i],c=o==='('?')':'}';let d=0;for(let j=i;j<s.length;j++){if(s[j]===o)d++;else if(s[j]===c&&!--d)return j;}return -1;}
+  function index(s,i){ // то, что стоит после ^ или _
+    if(s[i]==='('||s[i]==='{'){const j=close(s,i);if(j<0)return null;return{html:fmt(minus(s.slice(i+1,j))),end:j+1};}
+    const m=/^[−-]?(\d+|[A-Za-z])/.exec(s.slice(i));return m?{html:minus(m[0]),end:i+m[0].length}:null;
+  }
+  function factor(s,i){
+    let f=null,m;const r=s.slice(i);
+    if((m=/^([CA])\(\s*(\w+)\s*,\s*(\w+)\s*\)/.exec(r)))f={html:comb(m[1],m[2],m[3]),end:i+m[0].length};
+    else if((m=/^([CA])_/.exec(r))){const n=index(s,i+2);if(n&&s[n.end]==='^'){const k=index(s,n.end+1);if(k)f={html:comb(m[1],n.html,k.html),end:k.end};}}
+    if(!f&&s[i]==='('){const j=close(s,i);if(j>0){const inner=s.slice(i+1,j);if(!/[А-Яа-яЁё]/.test(inner))f={html:'('+fmt(inner)+')',bare:fmt(inner),end:j+1};}}
+    if(!f&&(m=/^(\d+([.,]\d+)?|[A-Za-z…])/.exec(r)))f={html:m[0],end:i+m[0].length};
+    if(!f)return null;
+    for(;;){
+      const c=s[f.end];let x;
+      if(c&&'!²³ⁿ₀₁₂₃₄ₖₙ'.includes(c)){f={html:f.html+c,end:f.end+1};}
+      else if((c==='^'||(c==='_'&&!/[A-Za-z]{2}$/.test(s.slice(0,f.end))))&&(x=index(s,f.end+1))){const t=c==='^'?'sup':'sub';f={html:`${f.html}<${t}>${x.html}</${t}>`,end:x.end};}
+      else return f;
+    }
+  }
+  function term(s,i,dots){
+    let f=factor(s,i);if(!f)return null;
+    let html=f.html,end=f.end,count=1;
+    for(;;){
+      const d=dots&&/^\s*·\s*/.exec(s.slice(end));
+      const g=factor(s,end+(d?d[0].length:0));
+      if(!g)break;
+      html+=(d?' · ':'')+g.html;end=g.end;count++;
+    }
+    return{html,end,bare:count===1&&f.bare!==undefined&&f.end===end?f.bare:html};
+  }
+  function fmt(s){
+    let out='',i=0;
+    while(i<s.length){
+      const a=term(s,i,true);
+      if(!a){
+        // слово по-русски, знак или пробел оставляем как есть
+        out+=esc(s[i]);i++;continue;
+      }
+      const sl=/^\s*\/\s*/.exec(s.slice(a.end));
+      const b=sl&&term(s,a.end+sl[0].length,false);
+      if(b){out+=`<span class="frac"><span>${a.bare}</span><span>${b.bare}</span></span>`;i=b.end;}
+      else{out+=a.html;i=a.end;}
+    }
+    return out;
+  }
+  function apply(root){
+    // C<sub>n</sub><sup>k</sup> -> индексы друг над другом
+    root.querySelectorAll('sub+sup').forEach(sup=>{
+      const sub=sup.previousElementSibling,t=sub.previousSibling;
+      if(sup.closest('.comb')||sub.nextSibling!==sup||!t||t.nodeType!==3||!/[CA]$/.test(t.data))return;
+      const box=document.createElement('span');
+      box.innerHTML=comb(t.data.slice(-1),sub.innerHTML,sup.innerHTML);
+      t.data=t.data.slice(0,-1);sub.replaceWith(box.firstChild);sup.remove();
+    });
+    const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),nodes=[];
+    while(walker.nextNode()){const n=walker.currentNode;if(/[\^_\/]|[CA]\(/.test(n.data)&&!n.parentElement.closest(SKIP))nodes.push(n);}
+    nodes.forEach(n=>{
+      const html=fmt(n.data);if(html===esc(n.data))return;
+      const span=document.createElement('span');span.className='mfx';span.innerHTML=html;n.replaceWith(span);
+    });
+  }
+  const obs=new MutationObserver(run);
+  function run(){obs.disconnect();apply(document.body);obs.observe(document.body,{childList:true,subtree:true,characterData:true});}
+  run();
+})();
+</script>
+
+<script>
+const AI_URL = 'https://aczdqgxddbskiqufitez.supabase.co/functions/v1/swift-worker';
+let aiHistory = {};
+let aiRec = null;
+function aiAdd(who, text){
+  const log = document.getElementById('aiLog'); if(!log) return;
+  const d = document.createElement('div');
+  d.className = 'bubble ' + (who === 'me' ? 'me' : '');
+  const b = document.createElement('b'); b.textContent = who === 'me' ? 'Ты' : 'Помощник';
+  const p = document.createElement('p'); p.textContent = text;
+  d.append(b, p); log.append(d); d.scrollIntoView({block:'nearest'});
+  return p;
+}
+async function aiSend(id, text){
+  text = (text || '').trim(); if(!text) return;
+  const t = tasks.find(x => x.id === id);
+  const input = document.getElementById('aiText'); if(input) input.value = '';
+  aiAdd('me', text);
+  const wait = aiAdd('ai', 'Думаю…');
+  const hist = aiHistory[id] = aiHistory[id] || [];
+  try{
+    const plain = document.createElement('div'); plain.innerHTML = t.text;
+    const r = await fetch(AI_URL, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({task: t.title + '. ' + plain.textContent, text, history: hist})});
+    const data = await r.json();
+    if(!r.ok || !data.answer) throw new Error(data.error || 'нет ответа');
+    wait.textContent = data.answer;
+    hist.push({role:'user', content:text}, {role:'assistant', content:data.answer});
+  }catch(e){
+    wait.textContent = 'Не получилось связаться с помощником: ' + e.message;
+  }
+}
+</script>
+
+<style>
+.mf{white-space:nowrap}
+.dtimer{margin:14px 0;padding:22px 16px;border-radius:22px;text-align:center;color:#fff;background:linear-gradient(135deg,#27245c,#5b3fd1 55%,#0e8f9e);box-shadow:0 12px 34px #3b2a8a40}
+.dtimer .cap{font-size:13px;letter-spacing:.14em;text-transform:uppercase;opacity:.85;margin-bottom:12px}
+.dtimer .clock{display:flex;justify-content:center;align-items:flex-start;gap:8px}
+.dtimer .cell b{display:block;min-width:76px;padding:12px 6px;border-radius:14px;background:#ffffff1f;border:1px solid #ffffff38;font-size:38px;line-height:1.1;font-variant-numeric:tabular-nums}
+.dtimer .cell small{display:block;margin-top:6px;font-size:11px;opacity:.8}
+.dtimer .sep{font-size:32px;padding-top:12px;opacity:.6}
+@media(max-width:420px){.dtimer .cell b{min-width:62px;font-size:30px}.dtimer .clock{gap:4px}}
+</style>
+<script>
+(function(){
+const FIRST = Date.parse('2026-12-29T00:22:00Z'); // первая новая задача; дальше каждые 24 часа
+const DAY = 24*60*60*1000;
+const F = (a,b) => frac(a,b);
+const Q = (title, level, points, text, theory, h1, h2, h3) => ({title, level, points, text, theory, hints:[h1,h2,h3]});
+const LIST = [
+ Q('Замки Субботина','Средний',15,'В коридоре ОМАВИАТа стоят 12 закрытых кабинок в ряд. Субботин за один ход может открыть любые три подряд идущие кабинки (если какая-то из них уже открыта — она закрывается). Можно ли такими операциями сделать так, чтобы открытыми оказались ровно 10 кабинок?','Важен не порядок ходов, а то, сколько раз (чётное или нечётное число) сделан каждый ход.','Раскрась кабинки по кругу в три цвета.','Что происходит с каждым цветом за один ход?','Подумай, какие две кабинки можно оставить закрытыми, чтобы это не противоречило найденному свойству, и проверь построением.'),
+ Q('Сортировка картриджей','Средний',15,'Максим Илюха выложил в ряд 8 разных картриджей для принтера, среди которых есть один «протёкший» и один «запасной». Сколькими способами он может расставить их так, чтобы «протёкший» и «запасной» не стояли на краях и не стояли рядом друг с другом?','Сначала расставь особые предметы, потом все остальные.','Сколько мест не являются крайними?','Из всех пар мест для двух особых картриджей убери соседние. Картриджи различны, порядок важен.','Оставшиеся 6 картриджей расставляются 6! способами.'),
+ Q('Дежурство на вахте','Олимпиадный',25,'В зоне 7 активистов (включая Грю, Яблонского, Ромочку и Оляха). Нужно на каждый из 7 дней недели выбрать команду из 3 дежурных так, чтобы любые два человека встретились в одной команде ровно один раз. Докажите, что это возможно (приведите пример расписания).','Всего пар 21, а каждая тройка содержит 3 пары.','Пронумеруй людей числами от 0 до 6.','Найди одну тройку, в которой разности чисел по модулю 7 все разные.','Сдвигай эту тройку на 1 каждый день (после 6 идёт 0).'),
+ Q('Очередь в MFC','Средний',15,'В очереди к Чумазой за карри стоят 10 человек, каждый на своём месте. Назовём пару человек «опасной», если между ними ровно одно место. Какое наименьшее количество человек нужно вывести из очереди, чтобы не осталось ни одной «опасной» пары? Места после ухода людей не сдвигаются.','Раздели места на независимые цепочки.','Рассмотри отдельно чётные и нечётные места.','Сколько человек можно оставить в цепочке из 5, чтобы соседи в ней не стояли оба?','Посчитай, сколько остаётся в двух цепочках, и вычти из 10.'),
+ Q('Мозговой штурм','Продвинутый',20,'На слайде записано 10 идей с номерами от 1 до 10. Идеи разбивают на 3 группы («дорогостоящие», «легко реализуемые», «перспективные») так, чтобы в каждой группе была хотя бы одна идея, а сумма номеров в «перспективной» группе была нечётной. Сколькими способами можно выбрать состав «перспективной» группы?','Чётность суммы зависит только от количества нечётных чисел.','Сколько способов взять нечётное количество из пяти нечётных номеров?','Чётные номера выбираются как угодно.','Не забудь: для двух других групп должно остаться хотя бы две идеи.'),
+ Q('Акция в магазине','Средний',15,'Яблонский продаёт энергетики по 70 рублей и чипсы по 110 рублей. У Илюхи есть ровно 1000 рублей. Сколькими способами он может потратить всю сумму без сдачи, купив хотя бы один энергетик и хотя бы одну пачку чипсов?','Это уравнение в натуральных числах.','Составь уравнение <span class="math mf">70x + 110y = 1000</span> и сократи на 10.','Переменная <span class="math mf">y</span> может быть только от 1 до 8.','Проверь, при каких <span class="math mf">y</span> число <span class="math mf">100 − 11y</span> делится на 7.'),
+ Q('Доля с карри','Продвинутый',20,'Чумазая и Колесменная вместе слепили партию лепёшек наан. Одной Чумазой понадобилось бы на 2 часа больше, чем вдвоём, а одной Колесменной — на 8 часов больше, чем вдвоём. За сколько часов они справятся вместе?','Складываются производительности, а не времена.','Пусть вместе они работают <span class="math mf">t</span> часов.',`Получается ${F('1','t + 2')} + ${F('1','t + 8')} = ${F('1','t')}.`,'Приведи к общему знаменателю и упрости.'),
+ Q('Калибр Грю','Средний',15,'Для чисел <span class="math mf">a</span> и <span class="math mf">b</span> известно, что:<div class="formula-box math">a + b = 10,&emsp; a<sup>2</sup> + b<sup>2</sup> = 58</div>Вычислите:<div class="formula-box math">a<sup>3</sup> + b<sup>3</sup>&emsp;и&emsp;a<sup>4</sup> + b<sup>4</sup></div>','Используй формулы сокращённого умножения.','Найди <span class="math mf">ab</span> из квадрата суммы.','a<sup>3</sup> + <span class="math mf">b<sup>3</sup> = (a + b)<sup>3</sup> − 3ab(a + b)</span>.','a<sup>4</sup> + <span class="math mf">b<sup>4</sup> = (a<sup>2</sup> + b<sup>2</sup>)<sup>2</sup> − 2(ab)<sup>2</sup></span>.'),
+ Q('Баланс на вахте','Средний',15,'Натуральное число <span class="math mf">n</span> (количество косяков Субботина за месяц) при делении на 5 даёт остаток 3, а при делении на 7 — остаток 4. Какой остаток даёт число <span class="math mf">n<sup>2</sup> + 2n</span> при делении на 35?','Достаточно найти остаток самого <span class="math mf">n</span> при делении на 35.','Выпиши числа с остатком 4 при делении на 7.','Найди среди них число с остатком 3 при делении на 5.','Подставь найденный остаток в выражение.'),
+ Q('Расход топлива для дрона','Продвинутый',20,'Дрон летит до крыши MFC со скоростью <span class="math mf">v</span> км/ч, а обратно — со скоростью <span class="math mf">v + 4</span> км/ч. Расстояние в одну сторону 12 км. Весь путь туда и обратно занял ровно 2 часа 30 минут. Найдите <span class="math mf">v</span>.','Время равно расстоянию, делённому на скорость.','2 часа 30 минут — это 2,5 часа.',`Составь уравнение ${F('12','v')} + ${F('12','v + 4')} = 2,5.`,'Получи квадратное уравнение и возьми положительный корень.'),
+ Q('Система на пересдаче','Продвинутый',20,'Решите в натуральных числах уравнение (<span class="math mf">x</span> — число выбитых дверей, <span class="math mf">y</span> — число оставшихся ключей у Субботина):<div class="formula-box math">xy + 2x + 3y = 20</div>','Разложи левую часть на множители.','Прибавь к обеим частям одно и то же число.','Должно получиться <span class="math mf">(x + 3)(y + 2)</span>.','Переберите делители и учтите, что <span class="math mf">x</span> и <span class="math mf">y</span> натуральные. Ответ может оказаться неожиданным.'),
+ Q('Разложение от химички','Олимпиадный',25,'Разложите на два множителя выражение<div class="formula-box math">x<sup>4</sup> + 4y<sup>4</sup></div>Множители должны иметь целые коэффициенты. Затем докажите, что при любом натуральном <span class="math mf">x > 1</span> число <span class="math mf">x<sup>4</sup> + 4</span> составное.','Тождество Софи Жермен: выдели полный квадрат.','Прибавь и вычти <span class="math mf">4x<sup>2</sup>y<sup>2</sup></span>.','Получится разность квадратов.','Для составного числа нужно показать, что оба множителя больше 1.'),
+ Q('Дробный замес','Средний',15,`Найдите все целые значения <span class="math mf">n</span>, при которых дробь ${F('3n + 11','n + 2')} является целым числом.`,'Выдели целую часть.','Представь <span class="math mf">3n + 11</span> как <span class="math mf">3(n + 2)</span> плюс число.','Знаменатель должен быть делителем этого числа.','Не забудь отрицательные делители.'),
+ Q('Неравенство Колесменной','Олимпиадный',25,`Докажите, что для любых положительных <span class="math mf">x</span> и <span class="math mf">y</span>:<div class="formula-box math">${F('x','y')} + ${F('y','x')} ≥ 2</div>и с его помощью докажите, что для любых положительных <span class="math mf">a</span>, <span class="math mf">b</span>, c:<div class="formula-box math">(a + b + c)<span style="font-size:1.6em;vertical-align:middle">(</span>${F('1','a')} + ${F('1','b')} + ${F('1','c')}<span style="font-size:1.6em;vertical-align:middle">)</span> ≥ 9</div>`,'Квадрат любого числа неотрицателен.','Начни с <span class="math mf">(x − y)<sup>2</sup> ≥ 0</span>.','Раскрой скобки во втором неравенстве.','Сгруппируй слагаемые в три пары взаимно обратных дробей.'),
+ Q('Степени бардака','Средний',15,'Какой цифрой оканчивается число<div class="formula-box math">2<sup>2026</sup> + 3<sup>2026</sup> ?</div>','Последние цифры степеней повторяются по кругу.','Выпиши последние цифры первых степеней двойки и тройки.','Найди длину периода.','Возьми остаток от деления 2026 на длину периода.'),
+ Q('Рукопожатия после MFC','Средний',15,'В ОМАВИАТе 9 человек. Можно ли, чтобы каждый пожал руку ровно 3 другим и при этом не было замкнутых «троек» (когда все трое пожали руки друг другу)?','Представь людей точками, а рукопожатия — отрезками.','Сколько всего «участий» в рукопожатиях?','Каждое рукопожатие считается дважды.','Проверь чётность.'),
+ Q('Тайна замка','Базовый',10,'На замке Субботина код из 3 разных цифр. Все три цифры простые, их сумма чётная, а само трёхзначное число делится на 5. Сколько всего таких кодов существует?','Начни с самого сильного условия.','Простые цифры: 2, 3, 5, 7.','Определи последнюю цифру по делимости на 5.','Подбери две другие цифры по чётности суммы и учти их порядок.'),
+ Q('Вес картриджа','Средний',15,'У Илюхи 9 внешне одинаковых картриджей, один из них пустой (легче остальных). Как за 2 взвешивания на чашечных весах без гирь гарантированно найти пустой картридж?','У взвешивания три исхода.','Раздели картриджи на три равные группы.','Что скажет равновесие о третьей группе?','Повтори тот же приём внутри найденной группы.'),
+ Q('Полоса препятствий','Продвинутый',20,`В коридоре шириной 1 м и длиной 10 м расставлены 11 стульев (считаем их точками). Докажите, что найдутся два стула на расстоянии не более ${sqrt('2')} м друг от друга.`,'Принцип Дирихле.','Раздели коридор на равные квадраты.','Стульев на один больше, чем квадратов.','Найди наибольшее расстояние между точками одного квадрата.'),
+ Q('Сумма от физика','Средний',15,`Вычислите без калькулятора:<div class="formula-box math">${F('1','1 · 2')} + ${F('1','2 · 3')} + ${F('1','3 · 4')} + … + ${F('1','99 · 100')}</div>`,'Разложи каждое слагаемое в разность двух дробей.',`Проверь: ${F('1','n(n + 1)')} = ${F('1','n')} − ${F('1','n + 1')}.`,'Запиши несколько первых и последних слагаемых.','Посмотри, какие дроби сокращаются.')
+];
+const date = ms => new Date(ms).toLocaleDateString('ru-RU');
+let released = 0;
+function unlock(){
+  let added = false;
+  while(released < LIST.length && Date.now() >= FIRST + released*DAY){
+    const when = date(FIRST + released*DAY), topicId = 'daily-auto-' + (released+1);
+    topics.push({id:topicId, daily:true, date:when, title:'Задача дня', description:'Ежедневная олимпиадная тренировка.'});
+    tasks.push(Object.assign({id:101+released, topicId}, LIST[released]));
+    released++; added = true;
+  }
+  return added;
+}
+window.renderDaily = function(c, mine){
+  const all = tasks.filter(t => getTopicById(t.topicId).daily).reverse();
+  const newest = released ? 100 + released : null;
+  const current_ = newest ? all.filter(t => t.id === newest) : all;
+  const past = newest ? all.filter(t => t.id !== newest) : [];
+  const card = t => `<div class="item"><div><span class="tag">Задача дня · ${getTopicById(t.topicId).date}</span><span class="tag ${levelClass(t.level)}">${esc(t.level)}</span><span class="tag">${t.points} баллов</span></div><h3>${esc(t.title)}</h3><div>${t.text}</div><p class="muted">Твоих отправок по этой задаче: ${mine.filter(x => Number(x.taskId) === t.id).length}</p><button onclick="openTask(${t.id})">Открыть задачу и подсказки</button></div>`;
+  const clock = released < LIST.length
+    ? `<div class="dtimer"><div class="cap">До новой задачи дня</div><div class="clock">
+        <div class="cell"><b id="dH">00</b><small>часы</small></div><span class="sep">:</span>
+        <div class="cell"><b id="dM">00</b><small>минуты</small></div><span class="sep">:</span>
+        <div class="cell"><b id="dS">00</b><small>секунды</small></div></div></div>`
+    : '<div class="dtimer"><div class="cap">Все задачи из подборки открыты</div></div>';
+  c.innerHTML = `<h2 class="section-title">★ Задачи дня</h2>${current_.map(card).join('')}${clock}${past.length ? '<h3>Прошлые задачи</h3>' + past.map(card).join('') : ''}`;
+  tick();
+};
+function tick(){
+  if(unlock() && document.querySelector('.dtimer')) page('daily', document.querySelector('[data-page=daily]'));
+  const h = document.getElementById('dH'); if(!h) return;
+  const left = Math.max(0, Math.ceil((FIRST + released*DAY - Date.now())/1000));
+  const two = n => String(n).padStart(2,'0');
+  h.textContent = two(Math.floor(left/3600));
+  document.getElementById('dM').textContent = two(Math.floor(left/60)%60);
+  document.getElementById('dS').textContent = two(left%60);
+}
+unlock();
+setInterval(tick, 1000);
+})();
+</script>
+<style>.mf{white-space:nowrap}</style>
 </body></html>
