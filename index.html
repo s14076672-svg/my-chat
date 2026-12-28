@@ -16,6 +16,44 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-
 .topic-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 16px}.topic-tab{background:#f0f3f9;color:#4a5568;padding:8px 14px;border-radius:99px;font-size:13px;font-weight:600}.topic-tab.active{background:var(--blue);color:#fff}
 .hint{background:#fff8e6;border:1px solid #f4e3b4;border-radius:12px;padding:12px 14px;margin:8px 0}.notice{font-size:13px;background:#fff7e8;border:1px solid #f2dfb6;color:#74551a;padding:12px 14px;border-radius:12px;margin-top:14px}.formula-box{background:#f8faff;border:1px solid #dfe6f6;border-radius:14px;padding:14px 16px;margin:12px 0;overflow-x:auto}.theory-step{border-left:3px solid var(--blue);padding:4px 0 4px 14px;margin:12px 0}.success{color:var(--green)}.hidden{display:none!important}.rank{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.bubble{background:#edf1ff;border-radius:14px;padding:12px;margin:8px 0;max-width:85%}.bubble.me{background:#e5f7ef;margin-left:auto}.filelabel{display:inline-flex;gap:8px;align-items:center;background:#edf1ff;color:#304fc5;padding:10px 14px;border-radius:11px;cursor:pointer;font-weight:650}.foot{font-size:12px;color:var(--muted);margin-top:24px}
 
+.chat-layout{display:grid;grid-template-columns:220px 1fr;gap:14px;min-height:420px}
+@media(max-width:760px){.chat-layout{grid-template-columns:1fr}}
+.chat-contacts{border:1px solid var(--line);border-radius:14px;padding:10px;max-height:520px;overflow:auto;background:var(--card)}
+.chat-contact{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:10px 12px;border-radius:12px;background:transparent;color:var(--ink);border:0;margin:2px 0;font-weight:600}
+.chat-contact:hover{background:#edf1ff}
+.chat-contact.active{background:var(--blue);color:#fff}
+.chat-contact .meta{font-size:11px;font-weight:500;opacity:.75;margin-left:auto}
+.chat-panel{border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;min-height:420px;background:var(--card)}
+.chat-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:10px;flex-wrap:wrap}
+.chat-log{flex:1;overflow:auto;max-height:360px;padding:4px 2px 12px}
+.chat-compose{display:flex;gap:8px;align-items:flex-end;margin-top:auto;padding-top:10px;border-top:1px solid var(--line)}
+.chat-compose textarea{min-height:52px;margin:0;flex:1}
+.chat-compose button{flex:none}
+.bubble time{display:block;font-size:11px;color:var(--muted);margin-top:4px}
+.ban-pill{font-size:11px;background:#feeceb;color:#c02828;border-radius:8px;padding:2px 7px}
+[data-theme="dark"] .chat-contact:hover{background:#293449}
+[data-theme="dark"] .chat-contact.active{background:var(--blue);color:#fff}
+
+
+.rating-table{width:100%;border-collapse:collapse;font-size:13px;margin:12px 0;overflow-x:auto;display:block}
+.rating-table table{width:100%;border-collapse:collapse;min-width:640px}
+.rating-table th,.rating-table td{border:1px solid var(--line);padding:8px 10px;text-align:center;vertical-align:middle}
+.rating-table th{background:#f0f3f9;font-weight:700;font-size:12px;color:#3a4660}
+.rating-table td.name-cell{text-align:left;min-width:140px}
+.rating-table tr.me-row{background:#eef6ff}
+.rating-table .ok{color:var(--green);font-weight:700}
+.rating-table .bad{color:var(--red);font-weight:700}
+.rating-table .part{color:var(--amber);font-weight:700}
+.rating-table .zero{color:var(--muted)}
+.task-status{display:inline-block;font-size:11px;font-weight:700;padding:4px 8px;border-radius:8px;margin-left:6px}
+.task-status.done{background:#e6f6ef;color:#117a54}
+.task-status.not_done{background:#feeceb;color:#c02828}
+.task-status.partial{background:#fff3e0;color:#b45309}
+.task-status.pending{background:#f0f3f9;color:#58657d}
+[data-theme="dark"] .rating-table th{background:#293449;color:#e5e7eb}
+[data-theme="dark"] .rating-table tr.me-row{background:#1e2a44}
+
+
 /* Красивая запись дробей и математических формул */
 .frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:0.92em;margin:0 2px}
 .frac > span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px;line-height:1.15}
@@ -115,6 +153,60 @@ button, .filelabel { min-height: 44px; }
   .content { padding: 18px; }
 }
 
+
+/* === NEW FEATURES CSS === */
+.strike-box{background:linear-gradient(135deg,#fff7ed,#ffedd5);border:1px solid #fdba74;border-radius:16px;padding:16px;margin:14px 0}
+[data-theme="dark"] .strike-box{background:linear-gradient(135deg,#431407,#7c2d12);border-color:#c2410c}
+.strike-fire{font-size:28px;display:inline-block;animation:flicker 1.2s ease-in-out infinite}
+@keyframes flicker{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+.strike-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px}
+.strike-day{aspect-ratio:1;border-radius:8px;background:#f0f3f9;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--muted)}
+.strike-day.on{background:#f97316;color:#fff;box-shadow:0 0 0 2px #fdba74}
+.strike-day.today{outline:2px solid var(--blue)}
+[data-theme="dark"] .strike-day{background:#374151}
+[data-theme="dark"] .strike-day.on{background:#ea580c}
+
+.progress-map{display:flex;flex-direction:column;gap:12px;margin:16px 0}
+.pm-node{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card);position:relative}
+.pm-node.locked{opacity:.55;filter:grayscale(.4)}
+.pm-node.unlocked{border-color:#86efac}
+.pm-node.done{border-color:var(--green);background:#f0fdf4}
+[data-theme="dark"] .pm-node.done{background:#052e16}
+.pm-bar{height:6px;background:#e5e7eb;border-radius:99px;margin-top:8px;overflow:hidden}
+.pm-bar > i{display:block;height:100%;background:linear-gradient(90deg,#22c55e,#16a34a);border-radius:99px;transition:width .4s}
+
+.pascal-wrap{overflow-x:auto;padding:12px 0}
+.pascal-row{display:flex;justify-content:center;gap:4px;margin:3px 0}
+.pascal-cell{min-width:42px;height:36px;border-radius:10px;background:#eef2ff;border:1px solid #c7d2fe;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;cursor:pointer;user-select:none;transition:.15s}
+.pascal-cell:hover{transform:scale(1.08);background:#c7d2fe}
+.pascal-cell.active{background:var(--blue);color:#fff;border-color:var(--blue);box-shadow:0 0 0 3px #bfdbfe}
+.pascal-cell.parent{background:#fef3c7;border-color:#f59e0b;color:#92400e}
+.pascal-info{margin-top:10px;padding:12px;border-radius:12px;background:#f8faff;border:1px solid #dfe6f6;min-height:48px}
+[data-theme="dark"] .pascal-cell{background:#1e293b;border-color:#334155;color:#e2e8f0}
+[data-theme="dark"] .pascal-cell.active{background:var(--blue)}
+[data-theme="dark"] .pascal-cell.parent{background:#78350f;border-color:#f59e0b;color:#fef3c7}
+
+.combo-builder{border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0;background:var(--card)}
+.combo-pool,.combo-selected{display:flex;flex-wrap:wrap;gap:8px;min-height:52px;padding:10px;border-radius:12px;border:2px dashed var(--line);margin:8px 0}
+.combo-selected{border-color:var(--blue);background:#f0f5ff}
+.combo-item{padding:10px 14px;border-radius:12px;background:#e0e7ff;color:#312e81;font-weight:700;cursor:grab;user-select:none;touch-action:none}
+.combo-item.dragging{opacity:.5}
+.combo-count{font-size:22px;font-weight:800;color:var(--blue);margin:8px 0}
+
+.formula-toolbar{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.formula-toolbar button{padding:7px 11px;font-size:13px;border-radius:10px;background:#edf1ff;color:#304fc5;font-weight:650}
+.formula-toolbar button:hover{filter:brightness(1.05)}
+
+.focus-overlay{position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;flex-direction:column;padding:16px;overflow:auto}
+.focus-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.focus-timer{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:1px}
+.focus-exit{background:#fee2e2;color:#b91c1c}
+
+#confetti-canvas{position:fixed;inset:0;pointer-events:none;z-index:9999}
+
+.interactive-panel{border:1px solid var(--line);border-radius:16px;padding:16px;margin:16px 0;background:var(--card)}
+.interactive-panel h3{margin:0 0 8px}
+
 </style>
 </head>
 <body>
@@ -136,16 +228,21 @@ button, .filelabel { min-height: 44px; }
    <button data-page="tasks" onclick="page('tasks',this)">✎ Задачи</button>
    <button data-page="daily" onclick="page('daily',this)">★ Задачи дня</button>
    <button data-page="submit" onclick="page('submit',this)">⇧ Сдать решение</button>
-   <button data-page="mentor" onclick="page('mentor',this)">☏ Наставник</button>
+   <button data-page="chat" onclick="page('chat',this)">💬 Чат</button>
+   <button data-page="battles" onclick="page('battles',this)">⚡ Баттлы</button>
+   <button data-page="mathgames" onclick="page('mathgames',this)">♟ Мат игры</button>
    <button data-page="rating" onclick="page('rating',this)">★ Рейтинг</button>
    <button data-page="settings" onclick="page('settings',this)">⚙ Настройки</button>
-   <button id="adminnav" data-page="admin" onclick="page('admin',this)">⚙ Кабинет наставника</button>
+   <button id="adminnav" data-page="admin" onclick="page('admin',this)" class="hidden">⚙ Проверка</button>
   </nav>
   <main class="card content" id="content"></main>
  </div>
 </section>
 </div>
 <div id="cloudWarning" class="cloud-warning hidden" role="status">ВКЛЮЧИТЕ VPN, ЧТОБЫ ЗАГРУЗИТЬ ФОТО: СЕРВЕРА SUPABASE МОГУТ БЫТЬ НЕДОСТУПНЫ В РОССИИ. Решения пока сохраняются на этом устройстве и отправятся в облако после восстановления соединения.</div>
+
+<canvas id="confetti-canvas"></canvas>
+<div id="focusMode" class="focus-overlay hidden"></div>
 <div id="toast" class="toast hidden"></div>
 
 <script>
@@ -237,8 +334,73 @@ async function cloudLoadSubmissions() {
   return map;
 }
 
-// Отдельные отметки наставника о выполнении задач, даже без отправки решения.
+// Отдельные отметки о выполнении задач, даже без отправки решения.
+
 function getTaskProgress() { return JSON.parse(localStorage.getItem('math_task_progress') || '{}'); }
+
+function setLocalTaskProgress(username, task, state) {
+  const progress = getTaskProgress();
+  const key = username + '|' + task.id;
+  progress[key] = {
+    username,
+    task_id: String(task.id),
+    task_title: task.title,
+    topic_id: task.topicId || '',
+    state,
+    updated_at: new Date().toISOString(),
+    updated_by: current || 'Mopsik'
+  };
+  localStorage.setItem('math_task_progress', JSON.stringify(progress));
+  return progress[key];
+}
+
+/** Итоговое состояние задачи ученика: ручная отметка важнее, иначе — по проверке решения */
+function getUserTaskState(username, taskId) {
+  const progress = getTaskProgress();
+  const key = username + '|' + taskId;
+  const row = progress[key];
+  if (row && row.state && row.state !== 'unset') return row.state; // done | not_done | partial
+  const subs = Object.values(getSubs()).filter(s => s.user === username && Number(s.taskId) === Number(taskId));
+  if (!subs.length) return 'unset';
+  if (subs.some(s => s.status === 'correct')) return 'done';
+  if (subs.some(s => s.status === 'partial')) return 'partial';
+  if (subs.some(s => s.status === 'wrong')) return 'not_done';
+  return 'pending'; // отправлено, ждёт проверки
+}
+
+function taskStatusBadge(state) {
+  if (state === 'done') return '<span class="task-status done">✓ Решена</span>';
+  if (state === 'not_done') return '<span class="task-status not_done">✗ Не решена</span>';
+  if (state === 'partial') return '<span class="task-status partial">◐ Частично</span>';
+  if (state === 'pending') return '<span class="task-status pending">◷ На проверке</span>';
+  return '';
+}
+
+function ratingTopics() {
+  // Основные темы без «задач дня»-пустышек + одна сводная колонка для daily
+  const main = topics.filter(t => !t.daily);
+  const hasDaily = tasks.some(t => getTopicById(t.topicId).daily);
+  const list = main.map(t => ({ id: t.id, title: t.title, short: t.title.split(':')[0].slice(0, 22) }));
+  if (hasDaily) list.push({ id: '__daily__', title: 'Задачи дня', short: 'Задачи дня' });
+  return list;
+}
+
+function countUserTopicStats(username, topicRef) {
+  let done = 0, wrong = 0, partial = 0, pending = 0;
+  const topicTasks = tasks.filter(t => {
+    if (topicRef.id === '__daily__') return getTopicById(t.topicId).daily;
+    return t.topicId === topicRef.id;
+  });
+  for (const t of topicTasks) {
+    const st = getUserTaskState(username, t.id);
+    if (st === 'done') done++;
+    else if (st === 'not_done') wrong++;
+    else if (st === 'partial') partial++;
+    else if (st === 'pending') pending++;
+  }
+  return { done, wrong, partial, pending, total: topicTasks.length };
+}
+
 async function cloudLoadTaskProgress() {
   const rows = await sbRequest('/rest/v1/task_progress?select=*&order=username.asc,task_id.asc');
   const map = {};
@@ -544,18 +706,7 @@ const tasks = [
     ]
   }
 ,
-  {
-    id: 11, topicId: 'induction-algebra-2026-12-27',
-    title: 'Сумма квадратов натуральных чисел', level: 'Средний', points: 25,
-    text: `Докажите по индукции, что для любого натурального <span class="math">n</span>:<div class="formula-box math">1<sup>2</sup> + 2<sup>2</sup> + … + n<sup>2</sup> = ${frac('n(n + 1)(2n + 1)', '6')}</div>`,
-    theory: 'При переходе добавьте квадрат следующего числа (k + 1)² и вынесите общие множители.',
-    hints: [
-      'Проверьте базу при n = 1: обе части равны 1.',
-      `Предположите, что сумма до k равна ${frac('k(k + 1)(2k + 1)', '6')}. Для k + 1 прибавьте (k + 1)².`,
-      `Вынесите (k + 1): ${frac('k(k + 1)(2k + 1) + 6(k + 1)²', '6')} = ${frac('(k + 1)(k + 2)(2k + 3)', '6')}.`
-    ]
-  },
-  {
+{
     id: 12, topicId: 'induction-algebra-2026-12-27',
     title: 'Делимость степени двойки', level: 'Продвинутый', points: 35,
     text: `Докажите, что для любого натурального <span class="math">n</span> число <span class="math">7<sup>n</sup> − 1</span> делится на 6.`,
@@ -803,7 +954,7 @@ async function login() {
   document.getElementById('login').classList.add('hidden');
   document.getElementById('app').classList.remove('hidden');
   document.getElementById('welcome').textContent = 'Привет, ' + u + '!';
-  document.getElementById('rolepill').textContent = u === 'Mopsik' ? 'Наставник · администратор' : 'Ученик';
+  document.getElementById('rolepill').textContent = 'Ученик';
   document.getElementById('adminnav').classList.toggle('hidden', u !== 'Mopsik');
   applyTheme();
   cloudAvailable = false;
@@ -834,8 +985,9 @@ async function connectCloud(u) {
     const localSubs = getSubs();
     for (const [id, item] of Object.entries(localSubs)) if (item.pendingCloud) cloudSubs[id] = item;
     localStorage.setItem('subs', JSON.stringify(cloudSubs));
-    const home = document.querySelector('[data-page=home]');
-    if (current === u && home.classList.contains('active') && !document.getElementById('taskanswer')) page('home', home);
+    try { await withTimeout(cloudLoadTaskProgress(), 12000); } catch (pe) { console.warn('task_progress', pe); }
+    const activeBtn = document.querySelector('.nav button.active');
+    if (current === u && activeBtn) page(activeBtn.dataset.page, activeBtn);
   } catch (e) {
     cloudAvailable = false;
     setCloudWarning(true, 'Облако временно недоступно. Сайт продолжает работать, локальные отправки сохраняются на этом устройстве.');
@@ -889,7 +1041,7 @@ async function page(name, btn) {
   if (name === 'tasks') {
     const topicTasks = tasks.filter(t => t.topicId === selectedTopicId);
     c.innerHTML = `<h2 class="section-title">Задачи</h2>${topicSelectorHtml('tasks')}${topicBannerHtml(topic)}<p class="muted">Выбери задачу, изучи условие и отправь решение.</p>
-      ${topicTasks.map(t=>{const sent=mine.filter(x=>Number(x.taskId)===t.id).length;return `<div class="item"><div><span class="tag">Задача ${t.id}</span><span class="tag ${levelClass(t.level)}">${esc(t.level)}</span><span class="tag">${t.points} баллов</span></div><h3>${esc(t.title)}</h3><div>${t.text}</div><p class="muted">Твоих отправок по этой задаче: ${sent}</p><button onclick="openTask(${t.id})">Открыть задачу</button></div>`;}).join('') || '<p class="muted">В этой теме пока нет задач.</p>'}`;
+      ${topicTasks.map(t=>{const sent=mine.filter(x=>Number(x.taskId)===t.id).length;const st=getUserTaskState(current,t.id);return `<div class="item"><div><span class="tag">Задача ${t.id}</span><span class="tag ${levelClass(t.level)}">${esc(t.level)}</span><span class="tag">${t.points} баллов</span>${taskStatusBadge(st)}</div><h3>${esc(t.title)}</h3><div>${t.text}</div><p class="muted">Твоих отправок по этой задаче: ${sent}</p><button onclick="openTask(${t.id})">Открыть задачу</button></div>`;}).join('') || '<p class="muted">В этой теме пока нет задач.</p>'}`;
     return;
   }
   if (name === 'submit') {
@@ -897,37 +1049,122 @@ async function page(name, btn) {
       <label for="subtask">Задача</label><select id="subtask">${tasks.map(t=>`<option value="${t.id}">${t.id}. ${esc(t.title)}</option>`).join('')}</select>
       <label for="solution">Текст решения</label><textarea id="solution" placeholder="Напиши своё решение..."></textarea>
       <label class="filelabel">📷 Прикрепить фотографию <input id="photo" type="file" accept="image/*" capture="environment" hidden></label><p class="muted" id="submitfilename">Фото не выбрано</p>
-      <button onclick="submitTask()">Отправить наставнику</button><p id="submitmsg" class="muted"></p>`;
+      <button onclick="submitTask()">Отправить на проверку</button><p id="submitmsg" class="muted"></p>`;
     document.getElementById('photo').onchange = e => document.getElementById('submitfilename').textContent = e.target.files[0]?.name || 'Фото не выбрано';
     return;
   }
-  if (name === 'mentor') {
-    const chat = JSON.parse(localStorage.getItem('chat_' + current) || '[]');
-    c.innerHTML = `<h2 class="section-title">Наставник</h2><p class="muted">Напиши наставнику сообщение.</p>
-      ${chat.map(m=>`<div class="bubble ${m.from===current?'me':''}"><b>${esc(m.from===current?'Ты':'Наставник')}</b><p>${esc(m.text)}</p>${m.photo?`<small>Прикреплён файл: ${esc(m.photo)}</small>`:''}</div>`).join('') || '<p class="muted">Сообщений пока нет.</p>'}
-      <label for="chattext">Сообщение</label><textarea id="chattext" placeholder="Напиши сообщение..."></textarea><button onclick="sendChat()">Отправить</button>
-      <p class="notice">Чат в этой версии хранится локально в браузере. Для обмена сообщениями между разными устройствами требуется отдельная таблица чата в Supabase.</p>`;
+  if (name === 'chat') {
+    if (isBannedBy(current, current)) { /* noop */ }
+    const bans = getMyBans();
+    const peers = users.filter(u => u !== current && !bans.includes(u));
+    const activePeer = window._chatPeer || (peers.includes('Mopsik') ? 'Mopsik' : (peers[0] || ''));
+    window._chatPeer = activePeer;
+    const messages = activePeer ? getChatThread(current, activePeer) : [];
+    const bannedList = bans.slice();
+
+    const contactsHtml = `
+      <button type="button" class="chat-contact ${activePeer==='__all__'?'active':''}" onclick="openChatPeer('__all__')">
+        ${avatarHtml('Общий')}<span>Общий чат</span>
+      </button>
+      ${peers.map(u => {
+        const last = getChatThread(current, u).slice(-1)[0];
+        const preview = last ? (last.text || '').slice(0, 28) : 'Нет сообщений';
+        return `<button type="button" class="chat-contact ${activePeer===u?'active':''}" onclick="openChatPeer('${esc(u)}')">
+          ${avatarHtml(u)}<span style="min-width:0;overflow:hidden;text-overflow:ellipsis">${esc(u)}</span>
+          <span class="meta">${esc(preview)}</span>
+        </button>`;
+      }).join('') || '<p class="muted" style="padding:8px">Нет доступных собеседников</p>'}
+      ${bannedList.length ? `<div style="margin-top:12px;padding:8px"><small class="muted">В бане (только у тебя):</small>${bannedList.map(u =>
+        `<div class="row" style="margin-top:6px;justify-content:space-between"><span class="ban-pill">${esc(u)}</span><button class="ghost" style="padding:6px 10px" onclick="unbanUser('${esc(u)}')">Разбанить</button></div>`
+      ).join('')}</div>` : ''}`;
+
+    let headTitle = 'Выбери собеседника';
+    let headActions = '';
+    let compose = '<p class="muted">Выбери, кому написать.</p>';
+    let logHtml = '';
+
+    if (activePeer === '__all__') {
+      headTitle = 'Общий чат';
+      const allMsg = getGeneralChat().filter(m => !bans.includes(m.from));
+      logHtml = allMsg.map(m => bubbleHtml(m, current)).join('') || '<p class="muted">Пока тихо. Напиши первое сообщение.</p>';
+      compose = chatComposeHtml('__all__');
+    } else if (activePeer) {
+      headTitle = activePeer;
+      logHtml = messages.map(m => bubbleHtml(m, current)).join('') || '<p class="muted">Начни диалог — напиши сообщение.</p>';
+      compose = chatComposeHtml(activePeer);
+      headActions = `<button class="ghost" onclick="banUser('${esc(activePeer)}')">В бан</button>`;
+    }
+
+    c.innerHTML = `<h2 class="section-title">💬 Чат</h2>
+      <p class="muted">Пиши любому участнику. Бан скрывает человека <b>только у тебя</b> — на остальных это не влияет.</p>
+      <div class="chat-layout">
+        <div class="chat-contacts">${contactsHtml}</div>
+        <div class="chat-panel">
+          <div class="chat-head"><div class="rank-main">${activePeer && activePeer!=='__all__' ? avatarHtml(activePeer) : ''}<b>${esc(headTitle)}</b></div><div class="row">${headActions}</div></div>
+          <div class="chat-log" id="chatLog">${logHtml}</div>
+          ${compose}
+        </div>
+      </div>`;
+    const log = document.getElementById('chatLog');
+    if (log) log.scrollTop = log.scrollHeight;
     return;
   }
   if (name === 'rating') {
-    const ranking = users.filter(u=>u!=='Mopsik').map(u=>{const arr=subs.filter(x=>x.user===u);return {user:u,points:arr.reduce((n,x)=>n+(Number(x.points)||0),0),sent:arr.length,correct:arr.filter(x=>x.status==='correct').length};}).sort((a,b)=>b.points-a.points||b.correct-a.correct||b.sent-a.sent);
-    c.innerHTML = `<h2 class="section-title">Рейтинг</h2><p class="muted">Баллы начисляются после проверки наставником.</p>${ranking.map((x,i)=>`<div class="rank"><div class="rank-main"><b>${i+1}.</b>${avatarHtml(x.user)}<b>${esc(x.user)}</b>${x.user===current?'<span class="tag">Это ты</span>':''}</div><div><b>${x.points}</b> баллов <small class="muted">· ${x.sent} отправок</small></div></div>`).join('')}`;
+    const topicCols = ratingTopics();
+    const ranking = users.map(u => {
+      const arr = subs.filter(x => x.user === u);
+      const points = arr.reduce((n, x) => n + (Number(x.points) || 0), 0);
+      const perTopic = topicCols.map(tc => countUserTopicStats(u, tc));
+      const done = perTopic.reduce((s, x) => s + x.done, 0);
+      const wrong = perTopic.reduce((s, x) => s + x.wrong, 0);
+      const partial = perTopic.reduce((s, x) => s + x.partial, 0);
+      return { user: u, points, done, wrong, partial, sent: arr.length, perTopic };
+    }).sort((a, b) => b.points - a.points || b.done - a.done || b.sent - a.sent);
+
+    const cell = (n, cls) => n ? `<span class="${cls}">${n}</span>` : `<span class="zero">0</span>`;
+    const head = topicCols.map(tc => `<th title="${esc(tc.title)}">${esc(tc.short)}<br><small class="muted">✓ / ✗</small></th>`).join('');
+    const body = ranking.map((x, i) => {
+      const topicCells = x.perTopic.map(st => {
+        const ok = cell(st.done, 'ok');
+        const bad = cell(st.wrong, 'bad');
+        const part = st.partial ? ` <span class="part">(${st.partial}◐)</span>` : '';
+        return `<td>${ok}&nbsp;/&nbsp;${bad}${part}</td>`;
+      }).join('');
+      return `<tr class="${x.user === current ? 'me-row' : ''}">
+        <td>${i + 1}</td>
+        <td class="name-cell"><div class="rank-main">${avatarHtml(x.user)}<b>${esc(x.user)}</b>${x.user === current ? '<span class="tag">Это ты</span>' : ''}</div></td>
+        <td><b>${x.points}</b></td>
+        <td class="ok">${x.done}</td>
+        <td class="bad">${x.wrong}</td>
+        ${topicCells}
+      </tr>`;
+    }).join('');
+
+    c.innerHTML = `<h2 class="section-title">Рейтинг</h2>
+      <p class="muted">Баллы и отметки появляются после проверки. В ячейках тем: <b class="ok">верно</b> / <b class="bad">неверно</b> (в скобках — частично).</p>
+      <div class="rating-table"><table>
+        <thead><tr>
+          <th>#</th><th>Ученик</th><th>Баллы</th><th>Всего ✓</th><th>Всего ✗</th>${head}
+        </tr></thead>
+        <tbody>${body || '<tr><td colspan="20">Пока нет данных</td></tr>'}</tbody>
+      </table></div>
+      `;
     return;
   }
   if (name === 'settings') {
-    c.innerHTML = `<h2 class="section-title">Настройки</h2><div class="review-card"><div class="rank-main">${avatarHtml(current,true)}<div><b>${esc(current)}</b><div class="muted">${current==='Mopsik'?'Наставник · администратор':'Ученик'}</div></div></div>
+    c.innerHTML = `<h2 class="section-title">Настройки</h2><div class="review-card"><div class="rank-main">${avatarHtml(current,true)}<div><b>${esc(current)}</b><div class="muted">Ученик</div></div></div>
       <label for="avatarfile">Изменить аватар</label><input id="avatarfile" type="file" accept="image/*" onchange="uploadAvatar(event)"><label>Тема оформления</label><div class="row"><button class="secondary" onclick="setTheme(false)">Светлая</button><button class="secondary" onclick="setTheme(true)">Тёмная</button></div></div>`;
     return;
   }
   if (name === 'admin' && current === 'Mopsik') {
     const allSubs = Object.entries(getSubs()).sort((a,b)=>new Date(b[1].submittedAt||0)-new Date(a[1].submittedAt||0));
-    c.innerHTML = `<h2 class="section-title">Кабинет наставника</h2><p class="muted">Проверяй присланные решения и отмечай выполнение задач.</p>
+    c.innerHTML = `<h2 class="section-title">Проверка</h2><p class="muted">Проверка решений и отметки по задачам.</p>
       <h3>Отметки выполнения задач</h3><div class="review-card"><label for="progressStudent">Ученик</label><select id="progressStudent" onchange="renderMentorProgressTasks()">${users.filter(u=>u!=='Mopsik').map(u=>`<option value="${esc(u)}">${esc(u)}</option>`).join('')}</select><div id="mentorProgressTasks"></div></div>
       <h3>Участники</h3>${users.filter(u=>u!=='Mopsik').map(u=>`<div class="rank"><div class="rank-main">${avatarHtml(u)}<b>${esc(u)}</b></div><span>${Object.values(getSubs()).filter(s=>s.user===u).length} отправок</span></div>`).join('')}
       <h3>Решения на проверку</h3>${allSubs.map(([k,v])=>`<div class="review-card"><div class="rank-main">${avatarHtml(v.user)}<b>${esc(v.user)} · ${esc(v.title)}</b></div><p>${esc(v.text||'Текстового решения нет.')}</p>
       ${(v.photoUrl||v.photoData)?`<a href="${v.photoUrl||v.photoData}" target="_blank" rel="noopener"><img src="${v.photoUrl||v.photoData}" alt="Фото решения" style="display:block;width:auto;max-width:100%;max-height:520px;object-fit:contain;border-radius:12px;margin:10px 0"></a>`:''}
       <div class="muted">Статус: ${statusLabel(v.status)}</div><label>Результат проверки</label><select id="status-${esc(k)}"><option value="pending" ${!v.status||v.status==='pending'?'selected':''}>Ожидает проверки</option><option value="correct" ${v.status==='correct'?'selected':''}>Правильно</option><option value="wrong" ${v.status==='wrong'?'selected':''}>Неправильно</option><option value="partial" ${v.status==='partial'?'selected':''}>Частично верно</option></select>
-      <label>Комментарий наставника</label><textarea id="comment-${esc(k)}">${esc(v.comment||'')}</textarea><button onclick="reviewSubmission('${esc(k)}')">Сохранить проверку</button></div>`).join('') || '<p class="muted">Пока решений нет.</p>'}`;
+      <label>Комментарий</label><textarea id="comment-${esc(k)}">${esc(v.comment||'')}</textarea><button onclick="reviewSubmission('${esc(k)}')">Сохранить проверку</button></div>`).join('') || '<p class="muted">Пока решений нет.</p>'}`;
     renderMentorProgressTasks();
     return;
   }
@@ -939,10 +1176,30 @@ function renderMentorProgressTasks() {
   const student = document.getElementById('progressStudent')?.value || users.find(u=>u!=='Mopsik');
   if (!host || !student) return;
   const progress = getTaskProgress();
-  host.innerHTML = tasks.map(t => {
-    const row = progress[student + '|' + t.id];
-    const state = row?.state || 'unset';
-    return `<div class="item"><b>${esc(t.title)}</b><label>Отметка наставника</label><div class="row"><select id="manual-progress-${t.id}" style="flex:1;min-width:180px"><option value="unset" ${state==='unset'?'selected':''}>Не отмечено</option><option value="done" ${state==='done'?'selected':''}>Решена</option><option value="not_done" ${state==='not_done'?'selected':''}>Не решена</option></select><button type="button" onclick="saveManualTaskProgress('${esc(student)}',${t.id})">Сохранить</button></div>${row?.updated_at ? `<small class="muted">Обновлено: ${new Date(row.updated_at).toLocaleString('ru-RU')}</small>` : ''}</div>`;
+  const byTopic = {};
+  for (const t of tasks) {
+    const tp = getTopicById(t.topicId);
+    const key = tp.daily ? 'Задачи дня' : (tp.title + ' · ' + tp.date);
+    (byTopic[key] = byTopic[key] || []).push(t);
+  }
+  host.innerHTML = Object.entries(byTopic).map(([topicName, list]) => {
+    const rows = list.map(t => {
+      const row = progress[student + '|' + t.id];
+      const state = row?.state || getUserTaskState(student, t.id);
+      const st = (state === 'pending') ? 'unset' : state;
+      return `<div class="item" style="padding:10px 0"><div class="row" style="justify-content:space-between;gap:8px"><b style="flex:1">${esc(t.title)}</b>${taskStatusBadge(getUserTaskState(student, t.id))}</div>
+        <label>Отметка</label>
+        <div class="row"><select id="manual-progress-${t.id}" style="flex:1;min-width:160px">
+          <option value="unset" ${st==='unset'?'selected':''}>Не отмечено</option>
+          <option value="done" ${st==='done'?'selected':''}>Решена</option>
+          <option value="partial" ${st==='partial'?'selected':''}>Частично</option>
+          <option value="not_done" ${st==='not_done'?'selected':''}>Не решена</option>
+        </select>
+        <button type="button" onclick="saveManualTaskProgress('${esc(student)}',${t.id})">Сохранить</button></div>
+        ${row?.updated_at ? `<small class="muted">Обновлено: ${new Date(row.updated_at).toLocaleString('ru-RU')}</small>` : ''}
+      </div>`;
+    }).join('');
+    return `<h4 style="margin:16px 0 6px">${esc(topicName)}</h4>${rows}`;
   }).join('');
 }
 async function saveManualTaskProgress(username, taskId) {
@@ -951,17 +1208,15 @@ async function saveManualTaskProgress(username, taskId) {
   const select = document.getElementById('manual-progress-' + taskId);
   if (!task || !select) return;
   const state = select.value;
-  const progress = getTaskProgress();
-  const key = username + '|' + taskId;
-  progress[key] = {username, task_id:String(taskId), task_title:task.title, state, updated_at:new Date().toISOString(), updated_by:'Mopsik'};
-  localStorage.setItem('math_task_progress', JSON.stringify(progress));
+  setLocalTaskProgress(username, task, state);
   try {
     if (!sbAccessToken) await sbAuthAnonymous();
-    await cloudSaveTaskProgress(username, task, state);
-    const refreshed = getTaskProgress();
-    refreshed[key] = progress[key];
-    localStorage.setItem('math_task_progress', JSON.stringify(refreshed));
-    toast(state === 'done' ? 'Отмечено: задача решена.' : state === 'not_done' ? 'Отмечено: задача не решена.' : 'Отметка очищена.');
+    if (state !== 'unset') await cloudSaveTaskProgress(username, task, state);
+    else {
+      // очистка: пишем unset в облако
+      await cloudSaveTaskProgress(username, task, 'unset');
+    }
+    toast(state === 'done' ? 'Отмечено: задача решена.' : state === 'not_done' ? 'Отмечено: задача не решена.' : state === 'partial' ? 'Отмечено: частично.' : 'Отметка очищена.');
   } catch (e) {
     toast('Отметка сохранена на этом устройстве, но не в облаке: ' + e.message);
   }
@@ -989,7 +1244,7 @@ function openTask(id) {
   document.querySelectorAll('.nav button').forEach(x => x.classList.toggle('active', x.dataset.page === returnPage));
   let c = document.getElementById('content');
   c.innerHTML = `<button class="ghost" style="margin-bottom:12px" onclick="page('${returnPage}',document.querySelector('[data-page=${returnPage}]'))">← ${tp.daily ? 'Задача дня' : 'Все задачи'}</button>` + `
-    <div><span class="tag">Задача ${t.id}</span><span class="tag">${tp.title} · ${tp.date}</span><span class="tag ${levelClass(t.level)}">${t.level}</span><span class="tag">${t.points} баллов</span></div>
+    <div><span class="tag">Задача ${t.id}</span><span class="tag">${tp.title} · ${tp.date}</span><span class="tag ${levelClass(t.level)}">${t.level}</span><span class="tag">${t.points} баллов</span>${taskStatusBadge(getUserTaskState(current, t.id))}</div>
     <h2 style="margin:8px 0 12px">${t.title}</h2>
     <div style="font-size:17px">${t.text}</div>
     <h3>Идея и теория</h3><p>${t.theory}</p>
@@ -1115,8 +1370,28 @@ async function reviewSubmission(id) {
   const task=tasks.find(t=>t.id===Number(item.taskId));
   item.points=status==='correct'?(task?.points||0):status==='partial'?Math.round((task?.points||0)/2):0;
   item.reviewedAt=new Date().toISOString(); localStorage.setItem('subs',JSON.stringify(subs));
-  try { await sbRequest('/rest/v1/submissions?id=eq.' + encodeURIComponent(item.cloudId || id), {method:'PATCH', headers:{'Content-Type':'application/json','Prefer':'return=minimal'}, body:JSON.stringify({status:item.status,comment:item.comment,points:item.points,reviewed_at:item.reviewedAt})}); } catch(e) { toast('Не удалось сохранить проверку в облако: ' + e.message); return; }
-  toast('Проверка сохранена.'); page('admin',document.querySelector('[data-page=admin]'));
+  // Синхронизируем отметку выполнения задачи
+  if (task) {
+    const progState = status==='correct' ? 'done' : status==='partial' ? 'partial' : status==='wrong' ? 'not_done' : 'unset';
+    setLocalTaskProgress(item.user, task, progState);
+    try {
+      if (!sbAccessToken) await sbAuthAnonymous();
+      if (progState !== 'unset') await cloudSaveTaskProgress(item.user, task, progState);
+    } catch (pe) { console.warn('progress sync', pe); }
+  }
+  try {
+    await sbRequest('/rest/v1/submissions?id=eq.' + encodeURIComponent(item.cloudId || id), {
+      method:'PATCH',
+      headers:{'Content-Type':'application/json','Prefer':'return=minimal'},
+      body:JSON.stringify({status:item.status,comment:item.comment,points:item.points,reviewed_at:item.reviewedAt})
+    });
+  } catch(e) {
+    toast('Проверка сохранена локально, облако: ' + e.message);
+    page('admin',document.querySelector('[data-page=admin]'));
+    return;
+  }
+  toast('Проверка сохранена. Отметка ученика обновлена.');
+  page('admin',document.querySelector('[data-page=admin]'));
 }
 function getProfiles(){return JSON.parse(localStorage.getItem('math_profiles')||'{}');}
 function avatarHtml(user,big=false){
@@ -1150,7 +1425,7 @@ async function submitTask() {
     await saveSub(t, txt, f?.name, imageData);
     msg.textContent = f && !imageData
       ? 'Решение сохранено, но фото не удалось обработать. Попробуй JPG или PNG.'
-      : (cloudAvailable ? 'Решение и фотография отправлены наставнику в облако.' : 'Решение сохранено на этом устройстве. Включите VPN/восстановите соединение, чтобы отправить фото наставнику.');
+      : (cloudAvailable ? 'Решение и фотография отправлены на проверку.' : 'Решение сохранено на этом устройстве. Включите VPN/восстановите соединение, чтобы отправить фото на проверку.');
     document.getElementById('solution').value = '';
     document.getElementById('photo').value = '';
   } catch (error) {
@@ -1165,21 +1440,97 @@ async function submitFromTask(id) {
   try {
     const imageData = await compressSubmissionImage(f);
     await saveSub(t, txt, f?.name, imageData);
-    toast(cloudAvailable ? 'Решение и фото отправлены наставнику в облако.' : 'Решение сохранено на устройстве. Включите VPN/восстановите соединение для отправки фото.');
+    toast(cloudAvailable ? 'Решение и фото отправлены на проверку.' : 'Решение сохранено на устройстве. Включите VPN/восстановите соединение для отправки фото на проверку.');
     page('home', document.querySelector('[data-page=home]'));
   } catch (error) {
     toast(error.message || 'Не удалось сохранить фотографию.');
   }
 }
-function sendChat() {
-  let text = document.getElementById('chattext').value.trim();
-  let f = document.getElementById('chatphoto').files[0];
-  if (!text && !f) return;
-  let a = JSON.parse(localStorage.getItem('chat_' + current) || '[]');
-  a.push({ from: current, text, photo: f?.name || '' });
-  localStorage.setItem('chat_' + current, JSON.stringify(a));
-  page('mentor', document.querySelector('[data-page=mentor]'));
+
+function getChatStore() {
+  return JSON.parse(localStorage.getItem('math_chat_v2') || '{"dm":{},"general":[]}');
 }
+function saveChatStore(store) {
+  localStorage.setItem('math_chat_v2', JSON.stringify(store));
+}
+function dmKey(a, b) {
+  return [a, b].sort().join('|');
+}
+function getChatThread(a, b) {
+  const store = getChatStore();
+  return store.dm[dmKey(a, b)] || [];
+}
+function getGeneralChat() {
+  return getChatStore().general || [];
+}
+function getMyBans() {
+  return JSON.parse(localStorage.getItem('math_bans_' + current) || '[]');
+}
+function setMyBans(list) {
+  localStorage.setItem('math_bans_' + current, JSON.stringify(list));
+}
+function isBannedBy(owner, target) {
+  try {
+    return JSON.parse(localStorage.getItem('math_bans_' + owner) || '[]').includes(target);
+  } catch (e) { return false; }
+}
+function bubbleHtml(m, me) {
+  const mine = m.from === me;
+  const when = m.at ? new Date(m.at).toLocaleString('ru-RU') : '';
+  return `<div class="bubble ${mine ? 'me' : ''}"><b>${esc(mine ? 'Ты' : m.from)}</b><p>${esc(m.text)}</p>${m.photo ? `<small>Файл: ${esc(m.photo)}</small>` : ''}<time>${esc(when)}</time></div>`;
+}
+function chatComposeHtml(peer) {
+  return `<div class="chat-compose">
+    <textarea id="chattext" placeholder="${peer === '__all__' ? 'Сообщение в общий чат...' : 'Сообщение...'}" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChatMsg();}"></textarea>
+    <button type="button" onclick="sendChatMsg()">Отправить</button>
+  </div>`;
+}
+function openChatPeer(peer) {
+  window._chatPeer = peer;
+  page('chat', document.querySelector('[data-page=chat]'));
+}
+function banUser(username) {
+  if (!current) return;
+  if (username === current) return;
+  const bans = getMyBans();
+  if (!bans.includes(username)) {
+    bans.push(username);
+    setMyBans(bans);
+  }
+  if (window._chatPeer === username) window._chatPeer = '__all__';
+  toast(username + ' в бане (только у тебя).');
+  page('chat', document.querySelector('[data-page=chat]'));
+}
+function unbanUser(username) {
+  setMyBans(getMyBans().filter(u => u !== username));
+  toast(username + ' разбанен.');
+  page('chat', document.querySelector('[data-page=chat]'));
+}
+function sendChatMsg() {
+  const textEl = document.getElementById('chattext');
+  const text = (textEl?.value || '').trim();
+  if (!text || !current) return;
+  const peer = window._chatPeer;
+  if (!peer) return toast('Выбери собеседника.');
+  if (peer !== '__all__' && isBannedBy(current, peer)) {
+    return toast('Этот пользователь у тебя в бане. Сначала разбань.');
+  }
+  // Если тебя забанил собеседник — сообщение всё равно уходит к нему локально, но он его не увидит
+  const msg = { id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), from: current, to: peer, text, at: new Date().toISOString() };
+  const store = getChatStore();
+  if (peer === '__all__') {
+    store.general = store.general || [];
+    store.general.push(msg);
+  } else {
+    const key = dmKey(current, peer);
+    store.dm[key] = store.dm[key] || [];
+    store.dm[key].push(msg);
+  }
+  saveChatStore(store);
+  page('chat', document.querySelector('[data-page=chat]'));
+}
+function sendChat() { sendChatMsg(); }
+
 function esc(s) {
   return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
@@ -1308,32 +1659,151 @@ async function aiSend(id, text){
 </style>
 <script>
 (function(){
-const FIRST = Date.parse('2026-12-29T00:22:00Z'); // первая новая задача; дальше каждые 24 часа
+const FIRST = Date.parse('2026-12-29T00:35:00Z'); // через ~15 часов от сейчас; дальше каждые 24 часа
 const DAY = 24*60*60*1000;
 const F = (a,b) => frac(a,b);
 const Q = (title, level, points, text, theory, h1, h2, h3) => ({title, level, points, text, theory, hints:[h1,h2,h3]});
 const LIST = [
- Q('Замки Субботина','Средний',15,'В коридоре ОМАВИАТа стоят 12 закрытых кабинок в ряд. Субботин за один ход может открыть любые три подряд идущие кабинки (если какая-то из них уже открыта — она закрывается). Можно ли такими операциями сделать так, чтобы открытыми оказались ровно 10 кабинок?','Важен не порядок ходов, а то, сколько раз (чётное или нечётное число) сделан каждый ход.','Раскрась кабинки по кругу в три цвета.','Что происходит с каждым цветом за один ход?','Подумай, какие две кабинки можно оставить закрытыми, чтобы это не противоречило найденному свойству, и проверь построением.'),
- Q('Сортировка картриджей','Средний',15,'Максим Илюха выложил в ряд 8 разных картриджей для принтера, среди которых есть один «протёкший» и один «запасной». Сколькими способами он может расставить их так, чтобы «протёкший» и «запасной» не стояли на краях и не стояли рядом друг с другом?','Сначала расставь особые предметы, потом все остальные.','Сколько мест не являются крайними?','Из всех пар мест для двух особых картриджей убери соседние. Картриджи различны, порядок важен.','Оставшиеся 6 картриджей расставляются 6! способами.'),
- Q('Дежурство на вахте','Олимпиадный',25,'В зоне 7 активистов (включая Грю, Яблонского, Ромочку и Оляха). Нужно на каждый из 7 дней недели выбрать команду из 3 дежурных так, чтобы любые два человека встретились в одной команде ровно один раз. Докажите, что это возможно (приведите пример расписания).','Всего пар 21, а каждая тройка содержит 3 пары.','Пронумеруй людей числами от 0 до 6.','Найди одну тройку, в которой разности чисел по модулю 7 все разные.','Сдвигай эту тройку на 1 каждый день (после 6 идёт 0).'),
- Q('Очередь в MFC','Средний',15,'В очереди к Чумазой за карри стоят 10 человек, каждый на своём месте. Назовём пару человек «опасной», если между ними ровно одно место. Какое наименьшее количество человек нужно вывести из очереди, чтобы не осталось ни одной «опасной» пары? Места после ухода людей не сдвигаются.','Раздели места на независимые цепочки.','Рассмотри отдельно чётные и нечётные места.','Сколько человек можно оставить в цепочке из 5, чтобы соседи в ней не стояли оба?','Посчитай, сколько остаётся в двух цепочках, и вычти из 10.'),
- Q('Мозговой штурм','Продвинутый',20,'На слайде записано 10 идей с номерами от 1 до 10. Идеи разбивают на 3 группы («дорогостоящие», «легко реализуемые», «перспективные») так, чтобы в каждой группе была хотя бы одна идея, а сумма номеров в «перспективной» группе была нечётной. Сколькими способами можно выбрать состав «перспективной» группы?','Чётность суммы зависит только от количества нечётных чисел.','Сколько способов взять нечётное количество из пяти нечётных номеров?','Чётные номера выбираются как угодно.','Не забудь: для двух других групп должно остаться хотя бы две идеи.'),
- Q('Акция в магазине','Средний',15,'Яблонский продаёт энергетики по 70 рублей и чипсы по 110 рублей. У Илюхи есть ровно 1000 рублей. Сколькими способами он может потратить всю сумму без сдачи, купив хотя бы один энергетик и хотя бы одну пачку чипсов?','Это уравнение в натуральных числах.','Составь уравнение <span class="math mf">70x + 110y = 1000</span> и сократи на 10.','Переменная <span class="math mf">y</span> может быть только от 1 до 8.','Проверь, при каких <span class="math mf">y</span> число <span class="math mf">100 − 11y</span> делится на 7.'),
- Q('Доля с карри','Продвинутый',20,'Чумазая и Колесменная вместе слепили партию лепёшек наан. Одной Чумазой понадобилось бы на 2 часа больше, чем вдвоём, а одной Колесменной — на 8 часов больше, чем вдвоём. За сколько часов они справятся вместе?','Складываются производительности, а не времена.','Пусть вместе они работают <span class="math mf">t</span> часов.',`Получается ${F('1','t + 2')} + ${F('1','t + 8')} = ${F('1','t')}.`,'Приведи к общему знаменателю и упрости.'),
- Q('Калибр Грю','Средний',15,'Для чисел <span class="math mf">a</span> и <span class="math mf">b</span> известно, что:<div class="formula-box math">a + b = 10,&emsp; a<sup>2</sup> + b<sup>2</sup> = 58</div>Вычислите:<div class="formula-box math">a<sup>3</sup> + b<sup>3</sup>&emsp;и&emsp;a<sup>4</sup> + b<sup>4</sup></div>','Используй формулы сокращённого умножения.','Найди <span class="math mf">ab</span> из квадрата суммы.','a<sup>3</sup> + <span class="math mf">b<sup>3</sup> = (a + b)<sup>3</sup> − 3ab(a + b)</span>.','a<sup>4</sup> + <span class="math mf">b<sup>4</sup> = (a<sup>2</sup> + b<sup>2</sup>)<sup>2</sup> − 2(ab)<sup>2</sup></span>.'),
- Q('Баланс на вахте','Средний',15,'Натуральное число <span class="math mf">n</span> (количество косяков Субботина за месяц) при делении на 5 даёт остаток 3, а при делении на 7 — остаток 4. Какой остаток даёт число <span class="math mf">n<sup>2</sup> + 2n</span> при делении на 35?','Достаточно найти остаток самого <span class="math mf">n</span> при делении на 35.','Выпиши числа с остатком 4 при делении на 7.','Найди среди них число с остатком 3 при делении на 5.','Подставь найденный остаток в выражение.'),
- Q('Расход топлива для дрона','Продвинутый',20,'Дрон летит до крыши MFC со скоростью <span class="math mf">v</span> км/ч, а обратно — со скоростью <span class="math mf">v + 4</span> км/ч. Расстояние в одну сторону 12 км. Весь путь туда и обратно занял ровно 2 часа 30 минут. Найдите <span class="math mf">v</span>.','Время равно расстоянию, делённому на скорость.','2 часа 30 минут — это 2,5 часа.',`Составь уравнение ${F('12','v')} + ${F('12','v + 4')} = 2,5.`,'Получи квадратное уравнение и возьми положительный корень.'),
- Q('Система на пересдаче','Продвинутый',20,'Решите в натуральных числах уравнение (<span class="math mf">x</span> — число выбитых дверей, <span class="math mf">y</span> — число оставшихся ключей у Субботина):<div class="formula-box math">xy + 2x + 3y = 20</div>','Разложи левую часть на множители.','Прибавь к обеим частям одно и то же число.','Должно получиться <span class="math mf">(x + 3)(y + 2)</span>.','Переберите делители и учтите, что <span class="math mf">x</span> и <span class="math mf">y</span> натуральные. Ответ может оказаться неожиданным.'),
- Q('Разложение от химички','Олимпиадный',25,'Разложите на два множителя выражение<div class="formula-box math">x<sup>4</sup> + 4y<sup>4</sup></div>Множители должны иметь целые коэффициенты. Затем докажите, что при любом натуральном <span class="math mf">x > 1</span> число <span class="math mf">x<sup>4</sup> + 4</span> составное.','Тождество Софи Жермен: выдели полный квадрат.','Прибавь и вычти <span class="math mf">4x<sup>2</sup>y<sup>2</sup></span>.','Получится разность квадратов.','Для составного числа нужно показать, что оба множителя больше 1.'),
- Q('Дробный замес','Средний',15,`Найдите все целые значения <span class="math mf">n</span>, при которых дробь ${F('3n + 11','n + 2')} является целым числом.`,'Выдели целую часть.','Представь <span class="math mf">3n + 11</span> как <span class="math mf">3(n + 2)</span> плюс число.','Знаменатель должен быть делителем этого числа.','Не забудь отрицательные делители.'),
- Q('Неравенство Колесменной','Олимпиадный',25,`Докажите, что для любых положительных <span class="math mf">x</span> и <span class="math mf">y</span>:<div class="formula-box math">${F('x','y')} + ${F('y','x')} ≥ 2</div>и с его помощью докажите, что для любых положительных <span class="math mf">a</span>, <span class="math mf">b</span>, c:<div class="formula-box math">(a + b + c)<span style="font-size:1.6em;vertical-align:middle">(</span>${F('1','a')} + ${F('1','b')} + ${F('1','c')}<span style="font-size:1.6em;vertical-align:middle">)</span> ≥ 9</div>`,'Квадрат любого числа неотрицателен.','Начни с <span class="math mf">(x − y)<sup>2</sup> ≥ 0</span>.','Раскрой скобки во втором неравенстве.','Сгруппируй слагаемые в три пары взаимно обратных дробей.'),
- Q('Степени бардака','Средний',15,'Какой цифрой оканчивается число<div class="formula-box math">2<sup>2026</sup> + 3<sup>2026</sup> ?</div>','Последние цифры степеней повторяются по кругу.','Выпиши последние цифры первых степеней двойки и тройки.','Найди длину периода.','Возьми остаток от деления 2026 на длину периода.'),
- Q('Рукопожатия после MFC','Средний',15,'В ОМАВИАТе 9 человек. Можно ли, чтобы каждый пожал руку ровно 3 другим и при этом не было замкнутых «троек» (когда все трое пожали руки друг другу)?','Представь людей точками, а рукопожатия — отрезками.','Сколько всего «участий» в рукопожатиях?','Каждое рукопожатие считается дважды.','Проверь чётность.'),
- Q('Тайна замка','Базовый',10,'На замке Субботина код из 3 разных цифр. Все три цифры простые, их сумма чётная, а само трёхзначное число делится на 5. Сколько всего таких кодов существует?','Начни с самого сильного условия.','Простые цифры: 2, 3, 5, 7.','Определи последнюю цифру по делимости на 5.','Подбери две другие цифры по чётности суммы и учти их порядок.'),
- Q('Вес картриджа','Средний',15,'У Илюхи 9 внешне одинаковых картриджей, один из них пустой (легче остальных). Как за 2 взвешивания на чашечных весах без гирь гарантированно найти пустой картридж?','У взвешивания три исхода.','Раздели картриджи на три равные группы.','Что скажет равновесие о третьей группе?','Повтори тот же приём внутри найденной группы.'),
- Q('Полоса препятствий','Продвинутый',20,`В коридоре шириной 1 м и длиной 10 м расставлены 11 стульев (считаем их точками). Докажите, что найдутся два стула на расстоянии не более ${sqrt('2')} м друг от друга.`,'Принцип Дирихле.','Раздели коридор на равные квадраты.','Стульев на один больше, чем квадратов.','Найди наибольшее расстояние между точками одного квадрата.'),
- Q('Сумма от физика','Средний',15,`Вычислите без калькулятора:<div class="formula-box math">${F('1','1 · 2')} + ${F('1','2 · 3')} + ${F('1','3 · 4')} + … + ${F('1','99 · 100')}</div>`,'Разложи каждое слагаемое в разность двух дробей.',`Проверь: ${F('1','n(n + 1)')} = ${F('1','n')} − ${F('1','n + 1')}.`,'Запиши несколько первых и последних слагаемых.','Посмотри, какие дроби сокращаются.')
-];
+ Q('Замки Субботина','Средний',15,
+  'В коридоре ОМАВИАТа стоят 12 закрытых кабинок в ряд. Субботин за один ход может открыть любые три подряд идущие кабинки (если какая-то из них уже открыта — она закрывается). Можно ли такими операциями сделать так, чтобы открытыми оказались ровно 10 кабинок?',
+  'Важен не порядок ходов, а то, сколько раз (чётное или нечётное число) сделан каждый ход.',
+  'Раскрась кабинки по кругу в три цвета.',
+  'Что происходит с каждым цветом за один ход?',
+  'Подумай, какие две кабинки можно оставить закрытыми, чтобы это не противоречило найденному свойству, и проверь построением.'),
+
+ Q('Сортировка картриджей','Средний',15,
+  'Максим Илюха выложил в ряд 8 разных картриджей для принтера, среди которых есть один «протёкший» и один «запасной». Сколькими способами он может расставить их так, чтобы «протёкший» и «запасной» не стояли на краях и не стояли рядом друг с другом?',
+  'Сначала расставь особые предметы, потом все остальные.',
+  'Сколько мест не являются крайними?',
+  'Из всех пар мест для двух особых картриджей убери соседние. Картриджи различны, порядок важен.',
+  'Оставшиеся 6 картриджей расставляются 6! способами.'),
+
+ Q('Дежурство на вахте','Олимпиадный',25,
+  'В зоне 7 активистов (включая Грю, Яблонского, Ромочку и Оляха). Нужно на каждый из 7 дней недели выбрать команду из 3 дежурных так, чтобы любые два человека встретились в одной команде ровно один раз. Докажите, что это возможно (приведите пример расписания).',
+  'Всего пар 21, а каждая тройка содержит 3 пары.',
+  'Пронумеруй людей числами от 0 до 6.',
+  'Найди одну тройку, в которой разности чисел по модулю 7 все разные.',
+  'Сдвигай эту тройку на 1 каждый день (после 6 идёт 0).'),
+
+ Q('Очередь в MFC','Средний',15,
+  'В очереди к Чумазой за карри стоят 10 человек, каждый на своём месте. Назовём пару человек «опасной», если между ними ровно одно место. Какое наименьшее количество человек нужно вывести из очереди, чтобы не осталось ни одной «опасной» пары? Места после ухода людей не сдвигаются.',
+  'Раздели места на независимые цепочки.',
+  'Рассмотри отдельно чётные и нечётные места.',
+  'Сколько человек можно оставить в цепочке из 5, чтобы соседи в ней не стояли оба?',
+  'Посчитай, сколько остаётся в двух цепочках, и вычти из 10.'),
+
+ Q('Мозговой штурм','Продвинутый',20,
+  'На слайде записано 10 идей с номерами от 1 до 10. Идеи разбивают на 3 группы («дорогостоящие», «легко реализуемые», «перспективные») так, чтобы в каждой группе была хотя бы одна идея, а сумма номеров в «перспективной» группе была нечётной. Сколькими способами можно выбрать состав «перспективной» группы?',
+  'Чётность суммы зависит только от количества нечётных чисел.',
+  'Сколько способов взять нечётное количество из пяти нечётных номеров?',
+  'Чётные номера выбираются как угодно.',
+  'Не забудь: для двух других групп должно остаться хотя бы две идеи.'),
+
+ Q('Акция в «Красное & Белое»','Средний',15,
+  'Яблонский продаёт энергетики по 70 рублей и чипсы по 110 рублей. У Илюхи есть ровно 1000 рублей. Сколькими способами он может потратить всю сумму без сдачи, купив хотя бы один энергетик и хотя бы одну пачку чипсов?',
+  'Это уравнение в натуральных числах.',
+  'Составь уравнение <span class="math">70x + 110y = 1000</span> и сократи на 10.',
+  'Переменная <span class="math">y</span> может быть только от 1 до 8.',
+  'Проверь, при каких <span class="math">y</span> число <span class="math">100 − 11y</span> делится на 7.'),
+
+ Q('Доля с карри','Продвинутый',20,
+  'Чумазая и Колесменная вместе слепили партию лепёшек наан. Если бы Чумазая лепила одна, ей понадобилось бы на 2 часа больше, чем если бы они работали вдвоём. А если бы лепила только Колесменная — на 8 часов больше, чем вдвоём. За сколько часов они справятся вместе?',
+  'Складываются производительности, а не времена.',
+  'Пусть вместе они работают <span class="math">t</span> часов.',
+  `Получается ${F('1','t + 2')} + ${F('1','t + 8')} = ${F('1','t')}.`,
+  'Приведи к общему знаменателю и упрости.'),
+
+ Q('Калибр Грю','Средний',15,
+  `Для чисел <span class="math">a</span> и <span class="math">b</span> известно, что:<div class="formula-box math">a + b = 10,&emsp; a<sup>2</sup> + b<sup>2</sup> = 58</div>Вычислите <span class="math">a<sup>3</sup> + b<sup>3</sup></span> и <span class="math">a<sup>4</sup> + b<sup>4</sup></span>.`,
+  'Используй формулы сокращённого умножения.',
+  'Найди <span class="math">ab</span> из квадрата суммы: <span class="math">(a + b)<sup>2</sup> = a<sup>2</sup> + 2ab + b<sup>2</sup></span>.',
+  `<span class="math">a<sup>3</sup> + b<sup>3</sup> = (a + b)<sup>3</sup> − 3ab(a + b)</span>.`,
+  `<span class="math">a<sup>4</sup> + b<sup>4</sup> = (a<sup>2</sup> + b<sup>2</sup>)<sup>2</sup> − 2(ab)<sup>2</sup></span>.`),
+
+ Q('Баланс на вахте','Средний',15,
+  `Натуральное число <span class="math">n</span> (количество проёбов Субботина за месяц) при делении на 5 даёт остаток 3, а при делении на 7 — остаток 4. Какой остаток даёт число <span class="math">n<sup>2</sup> + 2n</span> при делении на 35?`,
+  'Достаточно найти остаток самого <span class="math">n</span> при делении на 35.',
+  'Выпиши числа с остатком 4 при делении на 7.',
+  'Найди среди них число с остатком 3 при делении на 5.',
+  'Подставь найденный остаток в выражение.'),
+
+ Q('Расход топлива для дрона','Продвинутый',20,
+  `Ромочка настроил дрон так, что он летит со скоростью <span class="math">v</span> км/ч туда (до крыши MFC) и со скоростью <span class="math">v + 4</span> км/ч обратно. Расстояние в одну сторону — 12 км. Весь путь туда и обратно занял ровно 2 часа 30 минут. Найдите скорость <span class="math">v</span>.`,
+  'Время равно расстоянию, делённому на скорость.',
+  '2 часа 30 минут — это 2,5 часа.',
+  `Составь уравнение ${F('12','v')} + ${F('12','v + 4')} = 2,5.`,
+  'Получи квадратное уравнение и возьми положительный корень.'),
+
+ Q('Система на пересдаче','Продвинутый',20,
+  `Решите в натуральных числах уравнение (где <span class="math">x</span> — число выбитых дверей, а <span class="math">y</span> — число оставшихся ключей у Субботина):<div class="formula-box math">xy + 2x + 3y = 20</div>`,
+  'Разложи левую часть на множители.',
+  'Прибавь к обеим частям одно и то же число.',
+  'Должно получиться <span class="math">(x + 3)(y + 2)</span>.',
+  'Переберите делители и учтите, что <span class="math">x</span> и <span class="math">y</span> натуральные.'),
+
+ Q('Разложение от химички','Олимпиадный',25,
+  `Разложите на два множителя выражение<div class="formula-box math">x<sup>4</sup> + 4y<sup>4</sup></div>Множители должны иметь целые коэффициенты. Затем докажите, что при любом натуральном <span class="math">x &gt; 1</span> число <span class="math">x<sup>4</sup> + 4</span> составное.`,
+  'Тождество Софи Жермен: выдели полный квадрат.',
+  'Прибавь и вычти <span class="math">4x<sup>2</sup>y<sup>2</sup></span>.',
+  'Получится разность квадратов.',
+  'Для составного числа нужно показать, что оба множителя больше 1.'),
+
+ Q('Дробный замес','Средний',15,
+  `Найдите все целые значения <span class="math">n</span>, при которых дробь ${F('3n + 11','n + 2')} является целым числом.`,
+  'Выдели целую часть.',
+  'Представь <span class="math">3n + 11</span> как <span class="math">3(n + 2)</span> плюс число.',
+  'Знаменатель должен быть делителем этого числа.',
+  'Не забудь отрицательные делители.'),
+
+ Q('Неравенство Колесменной','Олимпиадный',25,
+  `Докажите, что для любых положительных <span class="math">x</span> и <span class="math">y</span>:<div class="formula-box math">${F('x','y')} + ${F('y','x')} ≥ 2</div>и с его помощью докажите, что для любых положительных <span class="math">a</span>, <span class="math">b</span>, <span class="math">c</span>:<div class="formula-box math">(a + b + c)<span style="font-size:1.6em;vertical-align:middle">(</span>${F('1','a')} + ${F('1','b')} + ${F('1','c')}<span style="font-size:1.6em;vertical-align:middle">)</span> ≥ 9</div>`,
+  'Квадрат любого числа неотрицателен.',
+  'Начни с <span class="math">(x − y)<sup>2</sup> ≥ 0</span>.',
+  'Раскрой скобки во втором неравенстве.',
+  'Сгруппируй слагаемые в три пары взаимно обратных дробей.'),
+
+ Q('Степени бардака','Средний',15,
+  `Какой цифрой оканчивается число<div class="formula-box math">2<sup>2026</sup> + 3<sup>2026</sup></div>`,
+  'Последние цифры степеней повторяются по кругу.',
+  'Выпиши последние цифры первых степеней двойки и тройки.',
+  'Найди длину периода.',
+  'Возьми остаток от деления 2026 на длину периода.'),
+
+ Q('Рукопожатия после MFC','Средний',15,
+  'В ОМАВИАТе 9 человек. Можно ли, чтобы каждый пожал руку ровно 3 другим и при этом не было замкнутых «троек» (когда все трое пожали руки друг другу)?',
+  'Представь людей точками, а рукопожатия — отрезками.',
+  'Сколько всего «участий» в рукопожатиях?',
+  'Каждое рукопожатие считается дважды.',
+  'Проверь чётность.'),
+
+ Q('Тайна замка','Базовый',10,
+  'На замке Субботина код из 3 разных цифр. Все три цифры простые, их сумма чётная, а само трёхзначное число делится на 5. Сколько всего таких кодов существует?',
+  'Начни с самого сильного условия.',
+  'Простые цифры: 2, 3, 5, 7.',
+  'Определи последнюю цифру по делимости на 5.',
+  'Подбери две другие цифры по чётности суммы и учти их порядок.'),
+
+ Q('Вес картриджа','Средний',15,
+  'У Илюхи 9 внешне одинаковых картриджей, один из них пустой (легче остальных). Как за 2 взвешивания на чашечных весах без гирь гарантированно найти пустой картридж?',
+  'У взвешивания три исхода.',
+  'Раздели картриджи на три равные группы.',
+  'Что скажет равновесие о третьей группе?',
+  'Повтори тот же приём внутри найденной группы.'),
+
+ Q('Полоса препятствий','Продвинутый',20,
+  `В коридоре шириной 1 м и длиной 10 м расставлены 11 стульев (считаем их точками). Докажите, что найдутся два стула на расстоянии не более ${sqrt('2')} м друг от друга.`,
+  'Принцип Дирихле.',
+  'Раздели коридор на равные квадраты.',
+  'Стульев на один больше, чем квадратов.',
+  'Найди наибольшее расстояние между точками одного квадрата.'),
+
+ Q('Сумма от физика','Средний',15,
+  `Вычислите без калькулятора:<div class="formula-box math">${F('1','1 · 2')} + ${F('1','2 · 3')} + ${F('1','3 · 4')} + … + ${F('1','99 · 100')}</div>`,
+  'Разложи каждое слагаемое в разность двух дробей.',
+  `Проверь: ${F('1','n(n + 1)')} = ${F('1','n')} − ${F('1','n + 1')}.`,
+  'Запиши несколько первых и последних слагаемых.',
+  'Посмотри, какие дроби сокращаются.')
+]
 const date = ms => new Date(ms).toLocaleDateString('ru-RU');
 let released = 0;
 function unlock(){
@@ -1351,7 +1821,7 @@ window.renderDaily = function(c, mine){
   const newest = released ? 100 + released : null;
   const current_ = newest ? all.filter(t => t.id === newest) : all;
   const past = newest ? all.filter(t => t.id !== newest) : [];
-  const card = t => `<div class="item"><div><span class="tag">Задача дня · ${getTopicById(t.topicId).date}</span><span class="tag ${levelClass(t.level)}">${esc(t.level)}</span><span class="tag">${t.points} баллов</span></div><h3>${esc(t.title)}</h3><div>${t.text}</div><p class="muted">Твоих отправок по этой задаче: ${mine.filter(x => Number(x.taskId) === t.id).length}</p><button onclick="openTask(${t.id})">Открыть задачу и подсказки</button></div>`;
+  const card = t => `<div class="item"><div><span class="tag">Задача дня · ${getTopicById(t.topicId).date}</span><span class="tag ${levelClass(t.level)}">${esc(t.level)}</span><span class="tag">${t.points} баллов</span>${taskStatusBadge(getUserTaskState(current, t.id))}</div><h3>${esc(t.title)}</h3><div>${t.text}</div><p class="muted">Твоих отправок по этой задаче: ${mine.filter(x => Number(x.taskId) === t.id).length}</p><button onclick="openTask(${t.id})">Открыть задачу и подсказки</button></div>`;
   const clock = released < LIST.length
     ? `<div class="dtimer"><div class="cap">До новой задачи дня</div><div class="clock">
         <div class="cell"><b id="dH">00</b><small>часы</small></div><span class="sep">:</span>
@@ -1375,4 +1845,762 @@ setInterval(tick, 1000);
 })();
 </script>
 <style>.mf{white-space:nowrap}</style>
+
+<script>
+/* ========== NEW FEATURES: STREAKS, CONFETTI, PASCAL, COMBO, PROGRESS MAP, FORMULA, FOCUS ========== */
+
+// ---- STREAKS ----
+function getStrikeData() {
+  return JSON.parse(localStorage.getItem('math_strike_' + (current || 'guest')) || '{"days":[],"last":""}');
+}
+function saveStrikeData(d) {
+  localStorage.setItem('math_strike_' + (current || 'guest'), JSON.stringify(d));
+}
+function todayKey() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function markStrikeActivity() {
+  if (!current) return;
+  const data = getStrikeData();
+  const today = todayKey();
+  if (data.days.includes(today)) return;
+  data.days.push(today);
+  data.days = [...new Set(data.days)].sort();
+  data.last = today;
+  // keep last 60 days
+  if (data.days.length > 60) data.days = data.days.slice(-60);
+  saveStrikeData(data);
+}
+function currentStrike() {
+  const data = getStrikeData();
+  if (!data.days.length) return 0;
+  const set = new Set(data.days);
+  let streak = 0;
+  let d = new Date();
+  // if today not done, start from yesterday
+  const today = todayKey();
+  if (!set.has(today)) {
+    d.setDate(d.getDate() - 1);
+  }
+  for (let i = 0; i < 60; i++) {
+    const key = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+    if (set.has(key)) { streak++; d.setDate(d.getDate() - 1); }
+    else break;
+  }
+  return streak;
+}
+function strikeCalendarHtml() {
+  const data = getStrikeData();
+  const set = new Set(data.days);
+  const today = todayKey();
+  const streak = currentStrike();
+  // last 28 days
+  const cells = [];
+  for (let i = 27; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const key = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+    const on = set.has(key);
+    const isToday = key === today;
+    cells.push(`<div class="strike-day ${on?'on':''} ${isToday?'today':''}" title="${key}">${d.getDate()}</div>`);
+  }
+  return `<div class="strike-box">
+    <div class="row" style="justify-content:space-between">
+      <div><span class="strike-fire">🔥</span> <b>Strike: ${streak} ${streak===1?'день':streak<5?'дня':'дней'}</b>
+      <div class="muted" style="font-size:13px">Решай хотя бы одну задачу в день — иначе strike сгорит</div></div>
+      <span class="pill">${data.days.length} активных дней</span>
+    </div>
+    <div class="strike-cal">${cells.join('')}</div>
+  </div>`;
+}
+
+// ---- CONFETTI ----
+function launchConfetti(duration = 2800) {
+  const canvas = document.getElementById('confetti-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const colors = ['#4263eb','#22c55e','#f59e0b','#ef4444','#a855f7','#06b6d4','#f97316'];
+  const pieces = Array.from({length: 140}, () => ({
+    x: Math.random() * canvas.width,
+    y: -20 - Math.random() * 80,
+    w: 6 + Math.random() * 8,
+    h: 8 + Math.random() * 10,
+    color: colors[Math.floor(Math.random()*colors.length)],
+    vy: 2 + Math.random() * 4,
+    vx: -2 + Math.random() * 4,
+    rot: Math.random() * Math.PI,
+    vr: -0.2 + Math.random() * 0.4
+  }));
+  const start = performance.now();
+  function frame(t) {
+    const elapsed = t - start;
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    pieces.forEach(p => {
+      p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+      ctx.restore();
+    });
+    if (elapsed < duration) requestAnimationFrame(frame);
+    else ctx.clearRect(0,0,canvas.width,canvas.height);
+  }
+  requestAnimationFrame(frame);
+}
+
+// Hook confetti into review when status becomes correct
+const _origReview = window.reviewSubmission;
+if (typeof reviewSubmission === 'function') {
+  window.reviewSubmission = async function(id) {
+    const statusEl = document.getElementById('status-' + id);
+    const wasCorrect = statusEl && statusEl.value === 'correct';
+    await _origReview(id);
+    if (wasCorrect) {
+      launchConfetti();
+      toast('Правильно! 🎉');
+    }
+  };
+}
+
+// Also celebrate when student opens a task that is already marked correct
+function maybeCelebrateTask(taskId) {
+  if (getUserTaskState(current, taskId) === 'done') {
+    // subtle, only once per session
+    if (!window._celebrated) window._celebrated = {};
+    if (!window._celebrated[taskId]) {
+      window._celebrated[taskId] = true;
+      setTimeout(() => launchConfetti(1800), 300);
+    }
+  }
+}
+
+// ---- INTERACTIVE PASCAL TRIANGLE ----
+function binom(n, k) {
+  if (k < 0 || k > n) return 0;
+  if (k === 0 || k === n) return 1;
+  let r = 1;
+  for (let i = 1; i <= k; i++) r = r * (n - k + i) / i;
+  return Math.round(r);
+}
+function renderPascalInteractive(maxRows = 8) {
+  let html = '<div class="pascal-wrap" id="pascalWrap">';
+  for (let n = 0; n <= maxRows; n++) {
+    html += '<div class="pascal-row">';
+    for (let k = 0; k <= n; k++) {
+      const val = binom(n, k);
+      html += `<div class="pascal-cell" data-n="${n}" data-k="${k}" onclick="pascalClick(${n},${k})">${val}</div>`;
+    }
+    html += '</div>';
+  }
+  html += '</div><div class="pascal-info" id="pascalInfo">Кликни по любой ячейке — покажу, откуда взялось число (тождество Паскаля).</div>';
+  return html;
+}
+window.pascalClick = function(n, k) {
+  document.querySelectorAll('.pascal-cell').forEach(c => c.classList.remove('active','parent'));
+  const cell = document.querySelector(`.pascal-cell[data-n="${n}"][data-k="${k}"]`);
+  if (cell) cell.classList.add('active');
+  const info = document.getElementById('pascalInfo');
+  if (n === 0) {
+    info.innerHTML = `<b>C(0,0) = 1</b> — основание треугольника.`;
+    return;
+  }
+  const left = binom(n-1, k-1);
+  const right = binom(n-1, k);
+  const val = binom(n, k);
+  // highlight parents
+  if (k-1 >= 0) {
+    const p1 = document.querySelector(`.pascal-cell[data-n="${n-1}"][data-k="${k-1}"]`);
+    if (p1) p1.classList.add('parent');
+  }
+  if (k <= n-1) {
+    const p2 = document.querySelector(`.pascal-cell[data-n="${n-1}"][data-k="${k}"]`);
+    if (p2) p2.classList.add('parent');
+  }
+  info.innerHTML = `<b>C<sub>${n}</sub><sup>${k}</sup> = ${val}</b><br>
+    По тождеству Паскаля: C<sub>${n-1}</sub><sup>${k-1}</sup> + C<sub>${n-1}</sub><sup>${k}</sup> = ${left} + ${right} = <b>${val}</b>`;
+};
+
+// ---- VISUAL COMBINATORICS BUILDER ----
+const COMBO_ITEMS = ['📘','📕','📗','📙','📓','📒','📔','📚'];
+function renderComboBuilder() {
+  return `<div class="combo-builder" id="comboBuilder">
+    <p class="muted">Перетаскивай книги в нижнюю зону (или кликай). Считаем сочетания — порядок не важен.</p>
+    <div><b>Все книги (n = 8)</b></div>
+    <div class="combo-pool" id="comboPool"></div>
+    <div><b>Выбрано (k)</b></div>
+    <div class="combo-selected" id="comboSelected"></div>
+    <div class="combo-count" id="comboCount">C(8, 0) = 1</div>
+    <p class="muted" id="comboHint">Выбери несколько книг — увидишь число сочетаний.</p>
+    <button type="button" class="secondary" onclick="comboReset()">Сбросить</button>
+  </div>`;
+}
+function comboInit() {
+  const pool = document.getElementById('comboPool');
+  const selected = document.getElementById('comboSelected');
+  if (!pool || !selected) return;
+  pool.innerHTML = '';
+  selected.innerHTML = '';
+  COMBO_ITEMS.forEach((emoji, i) => {
+    const el = document.createElement('div');
+    el.className = 'combo-item';
+    el.textContent = emoji + ' ' + (i+1);
+    el.dataset.id = i;
+    el.onclick = () => comboToggle(i, el);
+    pool.appendChild(el);
+  });
+  comboUpdate();
+}
+window.comboToggle = function(id, el) {
+  const selected = document.getElementById('comboSelected');
+  const pool = document.getElementById('comboPool');
+  if (el.parentElement === selected) {
+    pool.appendChild(el);
+  } else {
+    selected.appendChild(el);
+  }
+  comboUpdate();
+};
+window.comboReset = function() {
+  comboInit();
+};
+function comboUpdate() {
+  const k = document.getElementById('comboSelected')?.children.length || 0;
+  const n = 8;
+  const c = binom(n, k);
+  const el = document.getElementById('comboCount');
+  if (el) el.textContent = `C(${n}, ${k}) = ${c}`;
+  const hint = document.getElementById('comboHint');
+  if (hint) {
+    if (k === 0) hint.textContent = 'Выбери несколько книг — увидишь число сочетаний.';
+    else if (k === 1) hint.textContent = 'Одна книга — 8 способов выбрать её.';
+    else hint.textContent = `Способов выбрать ${k} книг из 8 без учёта порядка: ${c}.`;
+  }
+}
+
+// ---- PROGRESS MAP ----
+function progressMapHtml() {
+  const mainTopics = topics.filter(t => !t.daily);
+  return `<div class="progress-map">
+    ${mainTopics.map(tp => {
+      const topicTasks = tasks.filter(t => t.topicId === tp.id);
+      const done = topicTasks.filter(t => getUserTaskState(current, t.id) === 'done').length;
+      const total = topicTasks.length || 1;
+      const pct = Math.round(100 * done / total);
+      const unlocked = done > 0 || tp === mainTopics[0];
+      const allDone = done === total && total > 0;
+      return `<div class="pm-node ${allDone?'done':unlocked?'unlocked':'locked'}">
+        <div class="row" style="justify-content:space-between">
+          <b>${esc(tp.title)}</b>
+          <span class="tag">${done}/${total}</span>
+        </div>
+        <div class="muted" style="font-size:13px">${esc(tp.date)} · ${allDone ? 'Тема закрыта ✓' : unlocked ? 'В процессе' : 'Пока закрыто'}</div>
+        <div class="pm-bar"><i style="width:${pct}%"></i></div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+// ---- FORMULA TOOLBAR ----
+function formulaToolbarHtml(textareaId) {
+  return `<div class="formula-toolbar">
+    <button type="button" onclick="insertFormula('${textareaId}','frac')">дробь a/b</button>
+    <button type="button" onclick="insertFormula('${textareaId}','sqrt')">√</button>
+    <button type="button" onclick="insertFormula('${textareaId}','pow')">xⁿ</button>
+    <button type="button" onclick="insertFormula('${textareaId}','sub')">xₙ</button>
+    <button type="button" onclick="insertFormula('${textareaId}','cdot')">·</button>
+    <button type="button" onclick="insertFormula('${textareaId}','leq')">≤</button>
+    <button type="button" onclick="insertFormula('${textareaId}','geq')">≥</button>
+    <button type="button" onclick="insertFormula('${textareaId}','neq')">≠</button>
+  </div>`;
+}
+window.insertFormula = function(textareaId, kind) {
+  const ta = document.getElementById(textareaId);
+  if (!ta) return;
+  const start = ta.selectionStart || 0;
+  const end = ta.selectionEnd || 0;
+  const before = ta.value.slice(0, start);
+  const after = ta.value.slice(end);
+  let insert = '';
+  if (kind === 'frac') insert = '( )/()';
+  else if (kind === 'sqrt') insert = '√()';
+  else if (kind === 'pow') insert = '^()';
+  else if (kind === 'sub') insert = '_()';
+  else if (kind === 'cdot') insert = ' · ';
+  else if (kind === 'leq') insert = ' ≤ ';
+  else if (kind === 'geq') insert = ' ≥ ';
+  else if (kind === 'neq') insert = ' ≠ ';
+  ta.value = before + insert + after;
+  const pos = start + (kind === 'frac' ? 1 : kind === 'sqrt' || kind === 'pow' || kind === 'sub' ? insert.indexOf('(')+1 : insert.length);
+  ta.focus();
+  ta.setSelectionRange(pos, pos);
+};
+
+// ---- FOCUS MODE ----
+let focusTimerId = null;
+let focusSecondsLeft = 25 * 60;
+window.enterFocusMode = function(taskId) {
+  const t = tasks.find(x => x.id === taskId);
+  if (!t) return;
+  const overlay = document.getElementById('focusMode');
+  focusSecondsLeft = 25 * 60;
+  overlay.classList.remove('hidden');
+  overlay.innerHTML = `
+    <div class="focus-bar">
+      <div class="focus-timer" id="focusTimer">25:00</div>
+      <div class="row">
+        <button class="secondary" onclick="focusPauseToggle()" id="focusPauseBtn">Пауза</button>
+        <button class="focus-exit" onclick="exitFocusMode()">Выйти из фокуса</button>
+      </div>
+    </div>
+    <div class="card" style="max-width:800px;margin:0 auto;flex:1">
+      <div><span class="tag">Задача ${t.id}</span><span class="tag ${levelClass(t.level)}">${esc(t.level)}</span></div>
+      <h2 style="margin:10px 0">${esc(t.title)}</h2>
+      <div style="font-size:17px">${t.text}</div>
+      <h3 style="margin-top:20px">Твоё решение</h3>
+      ${formulaToolbarHtml('focusAnswer')}
+      <textarea id="focusAnswer" placeholder="Пиши решение здесь..." style="min-height:160px"></textarea>
+      <button style="margin-top:12px" onclick="submitFromFocus(${t.id})">Сдать задачу</button>
+    </div>`;
+  if (focusTimerId) clearInterval(focusTimerId);
+  focusTimerId = setInterval(focusTick, 1000);
+};
+let focusPaused = false;
+window.focusPauseToggle = function() {
+  focusPaused = !focusPaused;
+  const btn = document.getElementById('focusPauseBtn');
+  if (btn) btn.textContent = focusPaused ? 'Продолжить' : 'Пауза';
+};
+function focusTick() {
+  if (focusPaused) return;
+  focusSecondsLeft = Math.max(0, focusSecondsLeft - 1);
+  const m = Math.floor(focusSecondsLeft / 60);
+  const s = focusSecondsLeft % 60;
+  const el = document.getElementById('focusTimer');
+  if (el) el.textContent = String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+  if (focusSecondsLeft === 0) {
+    clearInterval(focusTimerId);
+    toast('Время фокуса вышло! Можно продолжить или выйти.');
+  }
+}
+window.exitFocusMode = function() {
+  if (focusTimerId) clearInterval(focusTimerId);
+  focusTimerId = null;
+  focusPaused = false;
+  document.getElementById('focusMode').classList.add('hidden');
+};
+window.submitFromFocus = async function(id) {
+  const txt = document.getElementById('focusAnswer')?.value.trim() || '';
+  if (!txt) { toast('Напиши решение'); return; }
+  const t = tasks.find(x => x.id === id);
+  await saveSub(t, txt, '', '');
+  markStrikeActivity();
+  toast(cloudAvailable ? 'Решение отправлено!' : 'Сохранено на устройстве.');
+  exitFocusMode();
+  page('home', document.querySelector('[data-page=home]'));
+};
+
+// ---- Patch page() and openTask to show new UI ----
+const _origPage = page;
+window.page = async function(name, btn) {
+  await _origPage(name, btn);
+  // after original render, enhance
+  if (name === 'home' && current) {
+    const c = document.getElementById('content');
+    if (c) {
+      const extra = document.createElement('div');
+      extra.innerHTML = `
+        <h3 style="margin-top:24px">⚡ Твой strike</h3>
+        ${strikeCalendarHtml()}
+        <h3>Карта прогресса</h3>
+        <p class="muted">Чем больше задач решено — тем дальше открывается дерево тем.</p>
+        ${progressMapHtml()}`;
+      c.appendChild(extra);
+    }
+  }
+  if (name === 'theory' && current) {
+    const c = document.getElementById('content');
+    const tp = getTopicById(selectedTopicId);
+    if (c && tp.id.includes('combinatorics')) {
+      const panel = document.createElement('div');
+      panel.className = 'interactive-panel';
+      panel.innerHTML = `
+        <h3>Интерактивный треугольник Паскаля</h3>
+        <p class="muted">Кликни по числу — увидишь, из каких двух оно сложилось.</p>
+        ${renderPascalInteractive(8)}
+        <h3 style="margin-top:20px">Конструктор сочетаний</h3>
+        ${renderComboBuilder()}`;
+      c.appendChild(panel);
+      setTimeout(comboInit, 50);
+    } else if (c && tp.id.includes('induction')) {
+      const panel = document.createElement('div');
+      panel.className = 'interactive-panel';
+      panel.innerHTML = `
+        <h3>Интерактив: идея индукции</h3>
+        <p class="muted">Представь цепочку домино. База — толкаем первую. Переход — каждая роняет следующую.</p>
+        <div class="row" style="gap:6px;flex-wrap:wrap;margin:12px 0" id="dominoRow">
+          ${Array.from({length:10},(_,i)=>`<div class="combo-item" id="dom${i}" style="min-width:36px;text-align:center">${i+1}</div>`).join('')}
+        </div>
+        <button type="button" class="secondary" onclick="fallDominoes()">Толкнуть первую (база)</button>
+        <p class="muted" id="dominoMsg">Пока все стоят.</p>`;
+      c.appendChild(panel);
+    }
+  }
+};
+
+window.fallDominoes = function() {
+  let i = 0;
+  const msg = document.getElementById('dominoMsg');
+  function fall() {
+    const el = document.getElementById('dom' + i);
+    if (!el) { if (msg) msg.textContent = 'Все домино упали — утверждение верно для всех n!'; return; }
+    el.style.transition = 'transform .25s, opacity .25s';
+    el.style.transform = 'rotate(90deg) translateY(12px)';
+    el.style.opacity = '0.4';
+    if (msg) msg.textContent = `Упало домино ${i+1}. Переход сработал.`;
+    i++;
+    setTimeout(fall, 280);
+  }
+  fall();
+};
+
+const _origOpenTask = openTask;
+window.openTask = function(id) {
+  _origOpenTask(id);
+  markStrikeActivity();
+  maybeCelebrateTask(id);
+  // inject formula toolbar + focus button
+  const ta = document.getElementById('taskanswer');
+  if (ta) {
+    const toolbar = document.createElement('div');
+    toolbar.innerHTML = formulaToolbarHtml('taskanswer');
+    ta.parentNode.insertBefore(toolbar, ta);
+  }
+  const c = document.getElementById('content');
+  if (c) {
+    const btn = document.createElement('button');
+    btn.className = 'secondary';
+    btn.style.margin = '12px 0';
+    btn.textContent = '🎯 Режим фокуса (25 мин)';
+    btn.onclick = () => enterFocusMode(id);
+    const firstH3 = c.querySelector('h3');
+    if (firstH3) c.insertBefore(btn, firstH3);
+    else c.appendChild(btn);
+  }
+};
+
+// Also mark streak on successful submit
+const _origSaveSub = saveSub;
+window.saveSub = async function(t, text, photo, photoData) {
+  await _origSaveSub(t, text, photo, photoData);
+  markStrikeActivity();
+};
+
+// Celebrate when admin marks correct — already patched reviewSubmission above
+// Extra: if student sees home and has new correct, could confetti once
+
+console.log('Math Games 8 — interactive features loaded');
+</script>
+
+
+<script>
+/* ===== OLYMPIAD BANK + BATTLES + MATH GAMES ===== */
+const OLYMP_BANK = [{"id": 200, "title": "Квадрат суммы", "topic": "algebra", "subject": "Алгебра", "level": "Средний", "points": 15, "text": "Известно, что a + b = 7 и ab = 10. Найдите a² + b².", "theory": "Используй (a+b)² = a² + 2ab + b².", "answer": "29", "hints": ["49 − 20 = 29", "", ""]}, {"id": 201, "title": "Куб суммы", "topic": "algebra", "subject": "Алгебра", "level": "Средний+", "points": 20, "text": "Известно, что a + b = 5 и ab = 6. Найдите a³ + b³.", "theory": "a³ + b³ = (a+b)(a² − ab + b²) = (a+b)((a+b)² − 3ab).", "answer": "35", "hints": ["5·(25−18)=35", "", ""]}, {"id": 202, "title": "Уравнение в натуральных", "topic": "algebra", "subject": "Алгебра", "level": "Средний", "points": 15, "text": "Найдите все натуральные решения уравнения xy + x + y = 14.", "theory": "Прибавь 1: (x+1)(y+1)=15. Перебери делители.", "answer": "4", "hints": ["Пары (x,y): (1,7),(2,4),(4,2),(7,1),(14,0) — натуральные: (1,7),(2,4),(4,2),(7,1)", "", ""]}, {"id": 203, "title": "Дробь целая", "topic": "algebra", "subject": "Алгебра", "level": "Средний", "points": 15, "text": "Найдите все целые n, при которых (n+3)/(n−2) — целое число.", "theory": "Выдели целую часть: 1 + 5/(n−2). Знаменатель делит 5.", "answer": "3,1,7,-3", "hints": ["n−2 ∈ {±1,±5} → n ∈ {3,1,7,−3}", "", ""]}, {"id": 204, "title": "Система", "topic": "algebra", "subject": "Алгебра", "level": "Продвинутый", "points": 25, "text": "Решите систему: x + y = 5, x² + y² = 13.", "theory": "Из первого y=5−x. Подставь. Или найди xy из квадрата суммы.", "answer": "2 и 3", "hints": ["xy=6, числа 2 и 3", "", ""]}, {"id": 205, "title": "Неравенство", "topic": "algebra", "subject": "Алгебра", "level": "Средний", "points": 15, "text": "Найдите наименьшее целое n > 1, для которого n² > 5n + 14.", "theory": "n² − 5n − 14 > 0, (n−7)(n+2)>0.", "answer": "8", "hints": ["n ≥ 8", "", ""]}, {"id": 206, "title": "Прогрессия", "topic": "algebra", "subject": "Алгебра", "level": "Средний", "points": 15, "text": "Сумма первых n членов арифметической прогрессии равна n² + 3n. Найдите 10-й член.", "theory": "a_n = S_n − S_{n−1}.", "answer": "22", "hints": ["S_10=130, S_9=108, a_10=22", "", ""]}, {"id": 207, "title": "Квадратное", "topic": "algebra", "subject": "Алгебра", "level": "Средний+", "points": 20, "text": "Корни уравнения x² − 6x + q = 0 равны, и каждый корень равен 3. Найдите q.", "theory": "По теореме Виета или подстановке.", "answer": "9", "hints": ["q=9", "", ""]}, {"id": 208, "title": "Модуль", "topic": "algebra", "subject": "Алгебра", "level": "Средний", "points": 15, "text": "Сколько целых решений имеет уравнение |x−3| + |x+1| = 6?", "theory": "На числовой прямой: сумма расстояний до −1 и 3 равна 6.", "answer": "7", "hints": ["Все x от −2 до 4 включительно: 7 решений", "", ""]}, {"id": 209, "title": "Степень", "topic": "algebra", "subject": "Алгебра", "level": "Базовый", "points": 10, "text": "Чему равно 2⁴ · 4² · 8?", "theory": "Приведи к основанию 2.", "answer": "2048", "hints": ["16·16·8=2048", "", ""]}, {"id": 210, "title": "Делимость", "topic": "number-theory", "subject": "Теория чисел", "level": "Средний", "points": 15, "text": "Найдите наименьшее натуральное n, делящееся на 12, 18 и 30.", "theory": "НОК(12,18,30).", "answer": "180", "hints": ["НОК=180", "", ""]}, {"id": 211, "title": "Остатки", "topic": "number-theory", "subject": "Теория чисел", "level": "Средний", "points": 15, "text": "Число n при делении на 5 даёт остаток 3, при делении на 7 — остаток 4. Какой остаток даёт n при делении на 35, если 0 < n < 35?", "theory": "Перебери числа ≡4 (mod 7).", "answer": "18", "hints": ["n=18", "", ""]}, {"id": 212, "title": "Последняя цифра", "topic": "number-theory", "subject": "Теория чисел", "level": "Базовый", "points": 10, "text": "Какой цифрой оканчивается 7²⁰²⁶?", "theory": "Цикл последних цифр 7: 7,9,3,1.", "answer": "9", "hints": ["2026 mod 4 = 2 → 9", "", ""]}, {"id": 213, "title": "Простые", "topic": "number-theory", "subject": "Теория чисел", "level": "Средний", "points": 15, "text": "Сколько простых чисел меньше 30?", "theory": "Выпиши: 2,3,5,7,11,13,17,19,23,29.", "answer": "10", "hints": ["10", "", ""]}, {"id": 214, "title": "Чётность", "topic": "number-theory", "subject": "Теория чисел", "level": "Средний", "points": 15, "text": "Докажите, что n³ + n всегда чётно. (Для баттла: чему равно (n³+n) mod 2 для любого целого n?)", "theory": "n³+n = n(n²+1). Если n чётно — ясно. Если нечётно, n²+1 чётно.", "answer": "0", "hints": ["0", "", ""]}, {"id": 215, "title": "НОД", "topic": "number-theory", "subject": "Теория чисел", "level": "Средний", "points": 15, "text": "Найдите НОД(252, 198).", "theory": "Алгоритм Евклида.", "answer": "18", "hints": ["252=1·198+54; 198=3·54+36; 54=1·36+18; 36=2·18 → 18", "", ""]}, {"id": 216, "title": "Делители", "topic": "number-theory", "subject": "Теория чисел", "level": "Средний+", "points": 20, "text": "Сколько положительных делителей у числа 360?", "theory": "360=2³·3²·5¹ → (3+1)(2+1)(1+1)=24", "answer": "24", "hints": ["24", "", ""]}, {"id": 217, "title": "Сравнение", "topic": "number-theory", "subject": "Теория чисел", "level": "Продвинутый", "points": 25, "text": "Найдите остаток от деления 3²⁰ на 7.", "theory": "3¹≡3, 3²≡2, 3³≡6≡−1, 3⁶≡1 (mod 7). 20=3·6+2 → 3²⁰≡3²≡2", "answer": "2", "hints": ["2", "", ""]}, {"id": 218, "title": "Сумма цифр", "topic": "number-theory", "subject": "Теория чисел", "level": "Средний", "points": 15, "text": "Найдите наименьшее натуральное число, сумма цифр которого равна 20, а само число делится на 9.", "theory": "Число делится на 9 ⇔ сумма цифр делится на 9. 20 не делится на 9, ближайшее… сумма должна быть кратна 9, значит задача: сумма=20 и кратна 9 — невозможно? Перечитай: сумма=20, делится на 9 — сумма должна ≡0 mod 9, 20≡2, невозможно. Для баттла: существует ли такое число? Ответ: 0 (нет).", "answer": "0", "hints": ["0", "", ""]}, {"id": 219, "title": "Факториал", "topic": "number-theory", "subject": "Теория чисел", "level": "Средний+", "points": 20, "text": "Сколько нулей в конце числа 25! ?", "theory": "Число пятёрок в разложении: ⌊25/5⌋+⌊5/5⌋=5+1=6", "answer": "6", "hints": ["6", "", ""]}, {"id": 220, "title": "Треугольник", "topic": "geometry", "subject": "Геометрия", "level": "Средний", "points": 15, "text": "В прямоугольном треугольнике катеты 6 и 8. Найдите гипотенузу.", "theory": "Пифагор.", "answer": "10", "hints": ["10", "", ""]}, {"id": 221, "title": "Площадь", "topic": "geometry", "subject": "Геометрия", "level": "Средний", "points": 15, "text": "Площадь прямоугольника 48, одна сторона 6. Найдите периметр.", "theory": "Вторая сторона 8, периметр 28.", "answer": "28", "hints": ["28", "", ""]}, {"id": 222, "title": "Угол", "topic": "geometry", "subject": "Геометрия", "level": "Базовый", "points": 10, "text": "Два угла треугольника равны 40° и 65°. Найдите третий.", "theory": "Сумма углов 180°.", "answer": "75", "hints": ["75", "", ""]}, {"id": 223, "title": "Окружность", "topic": "geometry", "subject": "Геометрия", "level": "Средний", "points": 15, "text": "Радиус окружности 5. Найдите длину окружности (ответ в виде 10π — для баттла введите коэффициент при π).", "theory": "C=2πr=10π. Введите 10.", "answer": "10", "hints": ["10", "", ""]}, {"id": 224, "title": "Площадь круга", "topic": "geometry", "subject": "Геометрия", "level": "Средний", "points": 15, "text": "Диаметр круга 14. Найдите площадь (коэффициент при π).", "theory": "r=7, S=49π. Ответ: 49", "answer": "49", "hints": ["49", "", ""]}, {"id": 225, "title": "Средняя линия", "topic": "geometry", "subject": "Геометрия", "level": "Средний", "points": 15, "text": "Средняя линия трапеции равна 9, высота 4. Найдите площадь.", "theory": "S = m·h = 36.", "answer": "36", "hints": ["36", "", ""]}, {"id": 226, "title": "Пифагор-2", "topic": "geometry", "subject": "Геометрия", "level": "Средний+", "points": 20, "text": "В прямоугольном треугольнике гипотенуза 13, один катет 5. Найдите второй катет.", "theory": "b²=169−25=144, b=12", "answer": "12", "hints": ["12", "", ""]}, {"id": 227, "title": "Равносторонний", "topic": "geometry", "subject": "Геометрия", "level": "Средний", "points": 15, "text": "Сторона равностороннего треугольника равна 6. Найдите высоту (ответ √3 · k, введите k).", "theory": "h=3√3, k=3", "answer": "3", "hints": ["3", "", ""]}, {"id": 228, "title": "Параллелограмм", "topic": "geometry", "subject": "Геометрия", "level": "Средний", "points": 15, "text": "Стороны параллелограмма 5 и 8, угол между ними 90°. Найдите площадь.", "theory": "Прямой угол → прямоугольник, S=40", "answer": "40", "hints": ["40", "", ""]}, {"id": 229, "title": "Координаты", "topic": "geometry", "subject": "Геометрия", "level": "Средний+", "points": 20, "text": "Расстояние между точками A(1,2) и B(4,6).", "theory": "√((4−1)²+(6−2)²)=√(9+16)=5", "answer": "5", "hints": ["5", "", ""]}, {"id": 230, "title": "Перестановки", "topic": "combinatorics", "subject": "Комбинаторика", "level": "Базовый", "points": 10, "text": "Сколькими способами можно выстроить в ряд 5 разных человек?", "theory": "5!=120", "answer": "120", "hints": ["120", "", ""]}, {"id": 231, "title": "Сочетания", "topic": "combinatorics", "subject": "Комбинаторика", "level": "Базовый", "points": 10, "text": "Сколькими способами выбрать 3 человека из 7?", "theory": "C(7,3)=35", "answer": "35", "hints": ["35", "", ""]}, {"id": 232, "title": "Размещения", "topic": "combinatorics", "subject": "Комбинаторика", "level": "Средний", "points": 15, "text": "Сколькими способами можно раздать 3 различные медали 10 участникам?", "theory": "A(10,3)=10·9·8=720", "answer": "720", "hints": ["720", "", ""]}, {"id": 233, "title": "С пустыми", "topic": "combinatorics", "subject": "Комбинаторика", "level": "Средний+", "points": 20, "text": "Сколькими способами разложить 4 одинаковых шара по 3 различным коробкам (пустые разрешены)?", "theory": "Звёзды и перегородки: C(4+3−1,3−1)=C(6,2)=15", "answer": "15", "hints": ["15", "", ""]}, {"id": 234, "title": "Без пустых", "topic": "combinatorics", "subject": "Комбинаторика", "level": "Средний+", "points": 20, "text": "Сколькими способами разложить 5 одинаковых шаров по 3 различным коробкам, чтобы ни одна не была пустой?", "theory": "C(5−1,3−1)=C(4,2)=6", "answer": "6", "hints": ["6", "", ""]}, {"id": 235, "title": "Рукопожатия", "topic": "combinatorics", "subject": "Комбинаторика", "level": "Средний", "points": 15, "text": "В комнате 9 человек, каждый пожал руку каждому. Сколько рукопожатий?", "theory": "C(9,2)=36", "answer": "36", "hints": ["36", "", ""]}, {"id": 236, "title": "Двоичные", "topic": "combinatorics", "subject": "Комбинаторика", "level": "Средний", "points": 15, "text": "Сколько существует 6-битных строк с ровно тремя единицами?", "theory": "C(6,3)=20", "answer": "20", "hints": ["20", "", ""]}, {"id": 237, "title": "Пути", "topic": "combinatorics", "subject": "Комбинаторика", "level": "Средний+", "points": 20, "text": "Число кратчайших путей из (0,0) в (4,3) по сетке (только вправо и вверх).", "theory": "C(7,3)=35", "answer": "35", "hints": ["35", "", ""]}, {"id": 238, "title": "Круг", "topic": "combinatorics", "subject": "Комбинаторика", "level": "Продвинутый", "points": 25, "text": "Сколькими способами рассадить 6 разных людей за круглым столом (повороты не различаем)?", "theory": "5!=120", "answer": "120", "hints": ["120", "", ""]}, {"id": 239, "title": "Слово", "topic": "combinatorics", "subject": "Комбинаторика", "level": "Средний", "points": 15, "text": "Сколько различных перестановок букв слова «МАТЕМАТИКА»? (11 букв: М2, А3, Т2, Е1, И1, К1)", "theory": "11!/(2!3!2!)=1663200/2? 11!=39916800, / (2·6·2)=39916800/24=1663200", "answer": "1663200", "hints": ["1663200", "", ""]}, {"id": 240, "title": "Сумма ряда", "topic": "algebra", "subject": "Алгебра", "level": "Средний", "points": 15, "text": "Найдите сумму 1+3+5+…+99.", "theory": "n², где n=50", "answer": "2500", "hints": ["2500", "", ""]}, {"id": 241, "title": "Геомпрогрессия", "topic": "algebra", "subject": "Алгебра", "level": "Средний", "points": 15, "text": "Сумма 1+2+4+…+2⁸.", "theory": "2⁹−1=511", "answer": "511", "hints": ["511", "", ""]}, {"id": 242, "title": "Уравнение", "topic": "algebra", "subject": "Алгебра", "level": "Средний+", "points": 20, "text": "Сколько целых решений у |x−1| + |x−5| ≤ 6?", "theory": "На отрезке [0,6]: 7 точек", "answer": "7", "hints": ["7", "", ""]}, {"id": 243, "title": "Квадраты", "topic": "algebra", "subject": "Алгебра", "level": "Средний", "points": 15, "text": "Чему равно 15² − 14²?", "theory": "Разность квадратов (15−14)(15+14)=29", "answer": "29", "hints": ["29", "", ""]}, {"id": 244, "title": "Дробь", "topic": "algebra", "subject": "Алгебра", "level": "Средний", "points": 15, "text": "Упростите 1/(1·2)+1/(2·3)+1/(3·4)+1/(4·5). Ответ — обыкновенная дробь a/b, введите a+b.", "theory": "Телескоп: 1−1/5=4/5, a+b=9", "answer": "9", "hints": ["9", "", ""]}, {"id": 245, "title": "Система2", "topic": "algebra", "subject": "Алгебра", "level": "Продвинутый", "points": 25, "text": "x+y+z=6, xy+yz+zx=11, xyz=6. Найдите x²+y²+z².", "theory": "(x+y+z)²−2(xy+…)=36−22=14", "answer": "14", "hints": ["14", "", ""]}, {"id": 246, "title": "Корень", "topic": "algebra", "subject": "Алгебра", "level": "Средний", "points": 15, "text": "Найдите √(16/25) · 10.", "theory": "4/5 · 10 = 8", "answer": "8", "hints": ["8", "", ""]}, {"id": 247, "title": "Проценты", "topic": "algebra", "subject": "Алгебра", "level": "Базовый", "points": 10, "text": "Число увеличили на 20%, затем уменьшили на 20%. На сколько процентов оно изменилось относительно исходного? (уменьшилось на …)", "theory": "0.8·1.2=0.96, на 4%", "answer": "4", "hints": ["4", "", ""]}, {"id": 248, "title": "Возраст", "topic": "algebra", "subject": "Алгебра", "level": "Средний", "points": 15, "text": "Сейчас отцу 36, сыну 8. Через сколько лет отец будет втрое старше сына?", "theory": "36+x=3(8+x) → 36+x=24+3x → 12=2x → 6", "answer": "6", "hints": ["6", "", ""]}, {"id": 249, "title": "Линейное", "topic": "algebra", "subject": "Алгебра", "level": "Базовый", "points": 10, "text": "Решите 3x−7=2x+5.", "theory": "x=12", "answer": "12", "hints": ["12", "", ""]}, {"id": 250, "title": "Степени2", "topic": "algebra", "subject": "Алгебра", "level": "Средний", "points": 15, "text": "Представьте 8⁵ как степень двойки: 2^k. Найдите k.", "theory": "8=2³, k=15", "answer": "15", "hints": ["15", "", ""]}, {"id": 251, "title": "Неравенство2", "topic": "algebra", "subject": "Алгебра", "level": "Средний+", "points": 20, "text": "Наибольшее целое n, для которого 2ⁿ < 1000.", "theory": "2⁹=512, 2¹⁰=1024>1000 → 9", "answer": "9", "hints": ["9", "", ""]}, {"id": 252, "title": "Среднее", "topic": "algebra", "subject": "Алгебра", "level": "Средний", "points": 15, "text": "Среднее арифметическое 5 чисел равно 12. Сумма четырёх из них 40. Найдите пятое.", "theory": "Сумма всех 60, пятое 20", "answer": "20", "hints": ["20", "", ""]}, {"id": 253, "title": "Модуль2", "topic": "algebra", "subject": "Алгебра", "level": "Средний+", "points": 20, "text": "Сколько целых x удовлетворяют |2x−3| < 5?", "theory": "−1 < x < 4, целые 0,1,2,3 → 4", "answer": "4", "hints": ["4", "", ""]}, {"id": 254, "title": "Параметры", "topic": "algebra", "subject": "Алгебра", "level": "Продвинутый", "points": 25, "text": "При каком наименьшем целом a уравнение x² − ax + 4 = 0 имеет два различных действительных корня?", "theory": "D=a²−16>0, |a|>4, наименьшее целое a=5 (или −5, наименьшее по значению −5? Обычно наименьшее положительное 5; возьмём 5)", "answer": "5", "hints": ["5", "", ""]}, {"id": 255, "title": "Делимость2", "topic": "number-theory", "subject": "Теория чисел", "level": "Средний", "points": 15, "text": "Найдите сумму всех натуральных делителей числа 28.", "theory": "1+2+4+7+14+28=56", "answer": "56", "hints": ["56", "", ""]}, {"id": 256, "title": "Простые2", "topic": "number-theory", "subject": "Теория чисел", "level": "Средний", "points": 15, "text": "Какое наименьшее простое число больше 50?", "theory": "53", "answer": "53", "hints": ["53", "", ""]}, {"id": 257, "title": "Остаток2", "topic": "number-theory", "subject": "Теория чисел", "level": "Средний+", "points": 20, "text": "Остаток от деления 2¹⁰ на 10 (последняя цифра 2¹⁰).", "theory": "2¹⁰=1024 → 4", "answer": "4", "hints": ["4", "", ""]}, {"id": 258, "title": "НОД2", "topic": "number-theory", "subject": "Теория чисел", "level": "Средний", "points": 15, "text": "НОД(48, 180).", "theory": "12", "answer": "12", "hints": ["12", "", ""]}, {"id": 259, "title": "НОК2", "topic": "number-theory", "subject": "Теория чисел", "level": "Средний", "points": 15, "text": "НОК(8, 12, 18).", "theory": "72", "answer": "72", "hints": ["72", "", ""]}, {"id": 260, "title": "Цифры", "topic": "number-theory", "subject": "Теория чисел", "level": "Средний+", "points": 20, "text": "Сколько трёхзначных чисел делится на 15?", "theory": "От 105 до 990: 105/15=7, 990/15=66 → 66−7+1=60", "answer": "60", "hints": ["60", "", ""]}, {"id": 261, "title": "Чёт-нечёт", "topic": "number-theory", "subject": "Теория чисел", "level": "Базовый", "points": 10, "text": "Сумма 1+2+…+100. Чему равна?", "theory": "5050", "answer": "5050", "hints": ["5050", "", ""]}, {"id": 262, "title": "Квадрат мод", "topic": "number-theory", "subject": "Теория чисел", "level": "Продвинутый", "points": 25, "text": "Какой остаток даёт 17² при делении на 13?", "theory": "17≡4, 16≡3 (mod 13)", "answer": "3", "hints": ["3", "", ""]}, {"id": 263, "title": "Сумма цифр2", "topic": "number-theory", "subject": "Теория чисел", "level": "Средний", "points": 15, "text": "Найдите сумму цифр числа 9999−1234.", "theory": "8765 → 8+7+6+5=26", "answer": "26", "hints": ["26", "", ""]}, {"id": 264, "title": "Степень мод", "topic": "number-theory", "subject": "Теория чисел", "level": "Продвинутый", "points": 25, "text": "Остаток 5⁴ при делении на 13.", "theory": "625 / 13: 13·48=624, остаток 1", "answer": "1", "hints": ["1", "", ""]}, {"id": 265, "title": "Площадь2", "topic": "geometry", "subject": "Геометрия", "level": "Средний", "points": 15, "text": "Площадь треугольника со сторонами-основанием 10 и высотой 7.", "theory": "35", "answer": "35", "hints": ["35", "", ""]}, {"id": 266, "title": "Периметр", "topic": "geometry", "subject": "Геометрия", "level": "Базовый", "points": 10, "text": "Периметр квадрата со стороной 9.", "theory": "36", "answer": "36", "hints": ["36", "", ""]}, {"id": 267, "title": "Диагональ", "topic": "geometry", "subject": "Геометрия", "level": "Средний+", "points": 20, "text": "Диагональ квадрата со стороной 1 (в виде √k, введите k).", "theory": "√2 → 2", "answer": "2", "hints": ["2", "", ""]}, {"id": 268, "title": "Объём", "topic": "geometry", "subject": "Геометрия", "level": "Средний", "points": 15, "text": "Объём прямоугольного параллелепипеда 2×3×4.", "theory": "24", "answer": "24", "hints": ["24", "", ""]}, {"id": 269, "title": "Углы2", "topic": "geometry", "subject": "Геометрия", "level": "Средний", "points": 15, "text": "В равнобедренном треугольнике угол при вершине 20°. Угол при основании?", "theory": "80", "answer": "80", "hints": ["80", "", ""]}, {"id": 270, "title": "Касательная", "topic": "geometry", "subject": "Геометрия", "level": "Средний+", "points": 20, "text": "Из точки вне окружности проведены две касательные длиной 12. Отрезки касательных равны. Чему равна длина второй?", "theory": "12", "answer": "12", "hints": ["12", "", ""]}, {"id": 271, "title": "Теорема", "topic": "geometry", "subject": "Геометрия", "level": "Продвинутый", "points": 25, "text": "В прямоугольном треугольнике с катетами 3 и 4 высота к гипотенузе равна? (дробь a/b, введите a+b)", "theory": "Гипотенуза 5, h=12/5, a+b=17", "answer": "17", "hints": ["17", "", ""]}, {"id": 272, "title": "Окружность2", "topic": "geometry", "subject": "Геометрия", "level": "Средний", "points": 15, "text": "Хорда равна радиусу. Центральный угол (в градусах)?", "theory": "60", "answer": "60", "hints": ["60", "", ""]}, {"id": 273, "title": "Площадь кольца", "topic": "geometry", "subject": "Геометрия", "level": "Средний+", "points": 20, "text": "Радиусы 5 и 3. Площадь кольца — коэффициент при π.", "theory": "25−9=16", "answer": "16", "hints": ["16", "", ""]}, {"id": 274, "title": "Координаты2", "topic": "geometry", "subject": "Геометрия", "level": "Средний", "points": 15, "text": "Середина отрезка A(0,0), B(8,6). Сумма координат середины.", "theory": "(4,3) → 7", "answer": "7", "hints": ["7", "", ""]}, {"id": 275, "title": "Индукция-число", "topic": "mixed", "subject": "Алгебра", "level": "Средний", "points": 15, "text": "Чему равна сумма 1²+2²+…+10²?", "theory": "n(n+1)(2n+1)/6 при n=10: 385", "answer": "385", "hints": ["385", "", ""]}, {"id": 276, "title": "Кубы", "topic": "mixed", "subject": "Алгебра", "level": "Средний+", "points": 20, "text": "1³+2³+…+5³ = ?", "theory": "(5·6/2)²=225", "answer": "225", "hints": ["225", "", ""]}, {"id": 277, "title": "Бином", "topic": "mixed", "subject": "Комбинаторика", "level": "Средний+", "points": 20, "text": "Коэффициент при x² в (1+x)⁵.", "theory": "C(5,2)=10", "answer": "10", "hints": ["10", "", ""]}, {"id": 278, "title": "Паскаль", "topic": "mixed", "subject": "Комбинаторика", "level": "Средний", "points": 15, "text": "C(10,2) = ?", "theory": "45", "answer": "45", "hints": ["45", "", ""]}, {"id": 279, "title": "Перестановки2", "topic": "mixed", "subject": "Комбинаторика", "level": "Средний", "points": 15, "text": "Сколькими способами 4 книги поставить на полку, если 2 конкретные должны быть рядом?", "theory": "3!·2=12", "answer": "12", "hints": ["12", "", ""]}, {"id": 280, "title": "Остаток3", "topic": "mixed", "subject": "Теория чисел", "level": "Средний", "points": 15, "text": "1001 при делении на 7 — остаток?", "theory": "1001=7·143 → 0", "answer": "0", "hints": ["0", "", ""]}, {"id": 281, "title": "Простое", "topic": "mixed", "subject": "Теория чисел", "level": "Средний", "points": 15, "text": "Является ли 91 простым? (1 — да, 0 — нет)", "theory": "7·13=91 → 0", "answer": "0", "hints": ["0", "", ""]}, {"id": 282, "title": "Сумма", "topic": "mixed", "subject": "Алгебра", "level": "Базовый", "points": 10, "text": "2+4+6+…+20 = ?", "theory": "n=10, n(n+1)=110", "answer": "110", "hints": ["110", "", ""]}, {"id": 283, "title": "Уравнение3", "topic": "mixed", "subject": "Алгебра", "level": "Средний", "points": 15, "text": "Корень уравнения 2ˣ = 32.", "theory": "5", "answer": "5", "hints": ["5", "", ""]}, {"id": 284, "title": "Логарифм-лёгкий", "topic": "mixed", "subject": "Алгебра", "level": "Средний+", "points": 20, "text": "Если 3ˣ=81, то x=?", "theory": "4", "answer": "4", "hints": ["4", "", ""]}, {"id": 285, "title": "Площадь3", "topic": "mixed", "subject": "Геометрия", "level": "Средний", "points": 15, "text": "Ромб со стороной 5 и высотой 4. Площадь?", "theory": "20", "answer": "20", "hints": ["20", "", ""]}, {"id": 286, "title": "Пифагор3", "topic": "mixed", "subject": "Геометрия", "level": "Базовый", "points": 10, "text": "Катет 9, гипотенуза 15. Второй катет?", "theory": "12", "answer": "12", "hints": ["12", "", ""]}, {"id": 287, "title": "Делители2", "topic": "mixed", "subject": "Теория чисел", "level": "Средний+", "points": 20, "text": "Число делителей 48.", "theory": "48=2⁴·3 → 10", "answer": "10", "hints": ["10", "", ""]}, {"id": 288, "title": "Факториал2", "topic": "mixed", "subject": "Теория чисел", "level": "Средний", "points": 15, "text": "Сколько нулей в конце 10!?", "theory": "2", "answer": "2", "hints": ["2", "", ""]}, {"id": 289, "title": "Сочетания2", "topic": "mixed", "subject": "Комбинаторика", "level": "Средний", "points": 15, "text": "C(8,3)=?", "theory": "56", "answer": "56", "hints": ["56", "", ""]}, {"id": 290, "title": "Арифметика", "topic": "mixed", "subject": "Алгебра", "level": "Средний", "points": 15, "text": "10-й член арифметической прогрессии 3,7,11,…", "theory": "3+9·4=39", "answer": "39", "hints": ["39", "", ""]}, {"id": 291, "title": "Геом", "topic": "mixed", "subject": "Алгебра", "level": "Средний", "points": 15, "text": "5-й член геом. прогрессии 2,6,18,…", "theory": "2·3⁴=162", "answer": "162", "hints": ["162", "", ""]}, {"id": 292, "title": "Модуль3", "topic": "mixed", "subject": "Алгебра", "level": "Средний", "points": 15, "text": "Решите |x|=5. Сумма корней.", "theory": "0", "answer": "0", "hints": ["0", "", ""]}, {"id": 293, "title": "Квадрат", "topic": "mixed", "subject": "Алгебра", "level": "Базовый", "points": 10, "text": "√144 = ?", "theory": "12", "answer": "12", "hints": ["12", "", ""]}, {"id": 294, "title": "Степень3", "topic": "mixed", "subject": "Алгебра", "level": "Средний", "points": 15, "text": "(-2)⁵ = ?", "theory": "-32", "answer": "-32", "hints": ["-32", "", ""]}, {"id": 295, "title": "Смешанная", "topic": "mixed", "subject": "Алгебра", "level": "Продвинутый", "points": 25, "text": "Найдите (1+2+…+n) при n=20.", "theory": "210", "answer": "210", "hints": ["210", "", ""]}, {"id": 296, "title": "Геом2", "topic": "mixed", "subject": "Геометрия", "level": "Средний+", "points": 20, "text": "Площадь правильного шестиугольника со стороной 2 — коэффициент при √3.", "theory": "6·(√3/4)·4 = 6√3 → 6", "answer": "6", "hints": ["6", "", ""]}, {"id": 297, "title": "Числа", "topic": "mixed", "subject": "Теория чисел", "level": "Средний", "points": 15, "text": "Сколько чисел от 1 до 100 делятся на 3 или на 5?", "theory": "⌊100/3⌋+⌊100/5⌋−⌊100/15⌋=33+20−6=47", "answer": "47", "hints": ["47", "", ""]}, {"id": 298, "title": "Инвариант", "topic": "mixed", "subject": "Теория чисел", "level": "Олимпиадный", "points": 30, "text": "На доске числа 1,2,…,9. Разрешается заменить a,b на a+b и |a−b|. Может ли остаться два нуля? (1 — да, 0 — нет)", "theory": "Чётность суммы квадратов или сумма по модулю 2: сумма нечётных… классика — сумма всегда ≡ 45 ≡ 1 (mod 2), два нуля дают 0. Ответ 0.", "answer": "0", "hints": ["0", "", ""]}, {"id": 299, "title": "Комбинаторика3", "topic": "mixed", "subject": "Комбинаторика", "level": "Продвинутый", "points": 25, "text": "Сколькими способами выбрать 4 карты из 36 так, что все разных мастей? (по одной масти)", "theory": "9⁴ = 6561", "answer": "6561", "hints": ["6561", "", ""]}, {"id": 300, "title": "Геом3", "topic": "mixed", "subject": "Геометрия", "level": "Олимпиадный", "points": 30, "text": "В треугольнике стороны 6,8,10. Радиус вписанной окружности?", "theory": "Прямоугольный, r=(a+b−c)/2=(6+8−10)/2=2", "answer": "2", "hints": ["2", "", ""]}, {"id": 301, "title": "Алгебра-олимп", "topic": "mixed", "subject": "Алгебра", "level": "Олимпиадный", "points": 30, "text": "Найдите все пары натуральных (x,y), для которых 1/x + 1/y = 1/2. Сколько таких пар?", "theory": "y=2x/(x−2), x>2. x=3,4,6 → 3 пары", "answer": "3", "hints": ["3", "", ""]}, {"id": 302, "title": "ТЧ-олимп", "topic": "mixed", "subject": "Теория чисел", "level": "Олимпиадный", "points": 30, "text": "Найдите последнюю цифру суммы 1!+2!+…+20!.", "theory": "С 10! все кончаются на 0. 1!+…+9! последняя цифра: 1+2+6+4+2+2+4+2+8=31 → 1", "answer": "1", "hints": ["1", "", ""]}, {"id": 303, "title": "Геом-олимп", "topic": "mixed", "subject": "Геометрия", "level": "Олимпиадный", "points": 30, "text": "Точки A,B,C,D на прямой в этом порядке, AB=BC=CD=1. Сколько различных расстояний между ними?", "theory": "1,2,3 → 3", "answer": "3", "hints": ["3", "", ""]}, {"id": 304, "title": "Комб-олимп", "topic": "mixed", "subject": "Комбинаторика", "level": "Олимпиадный", "points": 30, "text": "Сколько существует положительных делителей у 2³·3²·5?", "theory": "(3+1)(2+1)(1+1)=24", "answer": "24", "hints": ["24", "", ""]}];
+
+// Merge olympiad bank into tasks for general use (battle + practice)
+function ensureOlympTopics() {
+  const need = [
+    {id:'olymp-algebra', title:'Олимпиадная алгебра', date:'сборка', description:'Задачи муниципального уровня · алгебра', theoryHtml:'<p>Краткие задачи с числовым ответом — удобны для баттлов и быстрой проверки.</p>'},
+    {id:'olymp-nt', title:'Олимпиадная теория чисел', date:'сборка', description:'Делимость, остатки, НОД/НОК', theoryHtml:'<p>Классика муниципального этапа.</p>'},
+    {id:'olymp-geo', title:'Олимпиадная геометрия', date:'сборка', description:'Треугольники, площади, Пифагор', theoryHtml:'<p>Счётные геометрические задачи.</p>'},
+    {id:'olymp-comb', title:'Олимпиадная комбинаторика', date:'сборка', description:'Перестановки, сочетания, пути', theoryHtml:'<p>Подсчёт без тяжёлых формул.</p>'},
+    {id:'olymp-mixed', title:'Смешанные олимпиадные', date:'сборка', description:'Разные темы, уровень муниципалки', theoryHtml:'<p>Микс для баттлов.</p>'}
+  ];
+  for (const t of need) {
+    if (!topics.find(x => x.id === t.id)) topics.push(t);
+  }
+  const mapTopic = {algebra:'olymp-algebra','number-theory':'olymp-nt',geometry:'olymp-geo',combinatorics:'olymp-comb',mixed:'olymp-mixed'};
+  for (const p of OLYMP_BANK) {
+    if (tasks.find(t => t.id === p.id)) continue;
+    tasks.push({
+      id: p.id,
+      topicId: mapTopic[p.topic] || 'olymp-mixed',
+      title: p.title,
+      level: p.level,
+      points: p.points,
+      text: p.text + (p.answer ? `<div class="notice" style="margin-top:8px">Для баттла ответ числовой (или короткий). В обычном режиме можно писать полное решение.</div>` : ''),
+      theory: p.theory || '',
+      hints: (p.hints || []).filter(Boolean).length ? p.hints : ['Подумай о базовых формулах.', 'Разбей на случаи.', 'Проверь крайние значения.'],
+      answer: p.answer || '',
+      subject: p.subject || ''
+    });
+  }
+}
+ensureOlympTopics();
+
+/* ---- BATTLES ---- */
+function getBattles() {
+  return JSON.parse(localStorage.getItem('math_battles_v1') || '{}');
+}
+function saveBattles(m) {
+  localStorage.setItem('math_battles_v1', JSON.stringify(m));
+}
+function battleId() {
+  return 'b-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+}
+function randomOlympTask() {
+  const bank = tasks.filter(t => t.answer && t.id >= 200);
+  if (!bank.length) return tasks[0];
+  return bank[Math.floor(Math.random() * bank.length)];
+}
+
+window.createBattleInvite = function() {
+  const format = document.getElementById('battleFormat')?.value || '1v1';
+  const opp1 = document.getElementById('battleOpp1')?.value;
+  const opp2 = document.getElementById('battleOpp2')?.value;
+  if (!opp1 || opp1 === current) return toast('Выбери соперника');
+  const players = [current, opp1];
+  if (format === '2v2' || format === '2v1') {
+    if (opp2 && opp2 !== current && opp2 !== opp1) players.push(opp2);
+  }
+  if (format === '2v1' && players.length < 3) return toast('Для 2 на 1 нужно двое соперников или напарник');
+  const task = randomOlympTask();
+  const id = battleId();
+  const battles = getBattles();
+  battles[id] = {
+    id,
+    format,
+    host: current,
+    players: [...new Set(players)],
+    invited: players.filter(p => p !== current),
+    accepted: [current],
+    declined: [],
+    taskId: task.id,
+    status: 'pending', // pending | active | finished
+    answers: {}, // user -> {text, at, correct}
+    createdAt: new Date().toISOString(),
+    startedAt: null,
+    winner: null
+  };
+  saveBattles(battles);
+  toast('Приглашение отправлено!');
+  page('battles', document.querySelector('[data-page=battles]'));
+};
+
+window.respondBattle = function(id, accept) {
+  const battles = getBattles();
+  const b = battles[id];
+  if (!b || b.status !== 'pending') return;
+  if (accept) {
+    if (!b.accepted.includes(current)) b.accepted.push(current);
+    b.declined = b.declined.filter(x => x !== current);
+    // all invited accepted?
+    const need = b.players.length;
+    if (b.accepted.length >= need) {
+      b.status = 'active';
+      b.startedAt = new Date().toISOString();
+    }
+  } else {
+    b.declined.push(current);
+    b.accepted = b.accepted.filter(x => x !== current);
+    b.status = 'declined';
+  }
+  saveBattles(battles);
+  page('battles', document.querySelector('[data-page=battles]'));
+  if (b.status === 'active') openBattleRoom(id);
+};
+
+window.openBattleRoom = function(id) {
+  const battles = getBattles();
+  const b = battles[id];
+  if (!b) return toast('Баттл не найден');
+  if (b.status === 'pending') return toast('Ждём, пока все примут приглашение');
+  window._battleId = id;
+  page('battle_room', document.querySelector('[data-page=battles]'));
+};
+
+window.submitBattleAnswer = function() {
+  const id = window._battleId;
+  const battles = getBattles();
+  const b = battles[id];
+  if (!b || b.status !== 'active') return;
+  if (b.answers[current]) return toast('Ты уже отправил ответ');
+  const text = (document.getElementById('battleAnswer')?.value || '').trim();
+  if (!text) return toast('Введи ответ');
+  const task = tasks.find(t => t.id === b.taskId);
+  const normalized = text.replace(/\s+/g, '').toLowerCase();
+  const correctAns = String(task?.answer || '').replace(/\s+/g, '').toLowerCase();
+  // allow multiple answers separated by comma in bank
+  const okList = correctAns.split(/[,;]/).map(s => s.trim()).filter(Boolean);
+  const correct = okList.some(a => a === normalized) || normalized === correctAns;
+  b.answers[current] = { text, at: new Date().toISOString(), correct };
+  // winner: first correct
+  if (correct && !b.winner) {
+    b.winner = current;
+    b.status = 'finished';
+    b.finishedAt = new Date().toISOString();
+    markStrikeActivity();
+    launchConfetti();
+  } else if (Object.keys(b.answers).length >= b.players.length) {
+    b.status = 'finished';
+    b.finishedAt = new Date().toISOString();
+    // winner = fastest correct if any
+    const correctOnes = Object.entries(b.answers).filter(([,v]) => v.correct).sort((a,c) => new Date(a[1].at) - new Date(c[1].at));
+    if (correctOnes.length) b.winner = correctOnes[0][0];
+  }
+  saveBattles(battles);
+  page('battle_room', document.querySelector('[data-page=battles]'));
+};
+
+function battlesListHtml() {
+  const battles = Object.values(getBattles()).sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt));
+  const mine = battles.filter(b => b.players.includes(current) || b.host === current);
+  const pending = mine.filter(b => b.status === 'pending' && b.invited.includes(current) && !b.accepted.includes(current) && !b.declined.includes(current));
+  const active = mine.filter(b => b.status === 'active');
+  const done = mine.filter(b => b.status === 'finished' || b.status === 'declined').slice(0, 10);
+
+  let html = '';
+  if (pending.length) {
+    html += '<h3>Входящие вызовы</h3>';
+    html += pending.map(b => `
+      <div class="item">
+        <b>${esc(b.host)}</b> вызывает тебя · формат ${esc(b.format)}
+        <div class="muted">${new Date(b.createdAt).toLocaleString('ru-RU')}</div>
+        <div class="row" style="margin-top:8px">
+          <button onclick="respondBattle('${b.id}', true)">Принять</button>
+          <button class="ghost" onclick="respondBattle('${b.id}', false)">Отклонить</button>
+        </div>
+      </div>`).join('');
+  }
+  if (active.length) {
+    html += '<h3>Активные баттлы</h3>';
+    html += active.map(b => `
+      <div class="item">
+        <b>${b.players.map(esc).join(' vs ')}</b> · ${esc(b.format)}
+        <button style="margin-left:8px" onclick="openBattleRoom('${b.id}')">Войти в комнату</button>
+      </div>`).join('');
+  }
+  html += '<h3>Создать вызов</h3>';
+  const others = users.filter(u => u !== current);
+  html += `<div class="review-card">
+    <label>Формат</label>
+    <select id="battleFormat">
+      <option value="1v1">1 на 1</option>
+      <option value="2v1">2 на 1</option>
+      <option value="ffa">Каждый сам за себя (до 3 игроков)</option>
+    </select>
+    <label>Соперник</label>
+    <select id="battleOpp1">${others.map(u=>`<option value="${esc(u)}">${esc(u)}</option>`).join('')}</select>
+    <label>Ещё участник (для 2v1 / ffa, необязательно)</label>
+    <select id="battleOpp2"><option value="">—</option>${others.map(u=>`<option value="${esc(u)}">${esc(u)}</option>`).join('')}</select>
+    <p class="muted">Система случайно выберет олимпиадную задачу с коротким ответом. Кто первым введёт верный ответ — побеждает.</p>
+    <button onclick="createBattleInvite()">⚡ Вызвать на баттл</button>
+  </div>`;
+  if (done.length) {
+    html += '<h3>Недавние</h3>';
+    html += done.map(b => {
+      const result = b.status === 'declined' ? 'отклонён' : (b.winner ? `победитель: ${b.winner}` : 'без победителя');
+      return `<div class="item"><b>${b.players.map(esc).join(' · ')}</b><div class="muted">${esc(result)}</div>
+        ${b.status==='finished'?`<button class="ghost" onclick="openBattleRoom('${b.id}')">Смотреть</button>`:''}</div>`;
+    }).join('');
+  }
+  return html;
+}
+
+function battleRoomHtml() {
+  const id = window._battleId;
+  const b = getBattles()[id];
+  if (!b) return '<p class="muted">Баттл не найден</p>';
+  const task = tasks.find(t => t.id === b.taskId) || {title:'?', text:'', answer:''};
+  const myAns = b.answers[current];
+  let statusLine = '';
+  if (b.status === 'finished') {
+    statusLine = b.winner ? `<div class="notice success" style="background:#e6f6ef;border-color:#86efac;color:#117a54"><b>Победитель: ${esc(b.winner)}</b></div>` : '<div class="notice">Баттл завершён без победителя</div>';
+  } else {
+    statusLine = `<div class="pill">Идёт баттл · ${esc(b.format)}</div>`;
+  }
+  const board = b.players.map(p => {
+    const a = b.answers[p];
+    if (!a) return `<div class="rank"><div class="rank-main">${avatarHtml(p)}<b>${esc(p)}</b></div><span class="muted">думает…</span></div>`;
+    const mark = a.correct ? '<span class="status-correct">✓ верно</span>' : '<span class="status-wrong">✗ неверно</span>';
+    const time = new Date(a.at).toLocaleTimeString('ru-RU');
+    return `<div class="rank"><div class="rank-main">${avatarHtml(p)}<b>${esc(p)}</b></div><span>${mark} · ${time}</span></div>`;
+  }).join('');
+
+  let form = '';
+  if (b.status === 'active' && !myAns) {
+    form = `<h3>Твой ответ</h3>
+      <p class="muted">Введи число или короткий ответ (как в условии).</p>
+      <input id="battleAnswer" placeholder="Ответ" style="max-width:280px" onkeydown="if(event.key==='Enter')submitBattleAnswer()">
+      <button onclick="submitBattleAnswer()">Отправить</button>`;
+  } else if (myAns) {
+    form = `<p>Ты ответил: <b>${esc(myAns.text)}</b> ${myAns.correct?'✓':'✗'}</p>`;
+  }
+
+  return `${statusLine}
+    <h2 class="section-title">Комната баттла</h2>
+    <p class="muted">Игроки: ${b.players.map(esc).join(', ')}</p>
+    <div class="item">
+      <span class="tag">${esc(task.level||'')}</span>
+      <span class="tag">${task.points||0} баллов</span>
+      <h3>${esc(task.title)}</h3>
+      <div>${task.text||''}</div>
+    </div>
+    ${form}
+    <h3>Табло</h3>
+    ${board}
+    <button class="ghost" style="margin-top:16px" onclick="page('battles',document.querySelector('[data-page=battles]'))">← К списку баттлов</button>`;
+}
+
+/* ---- MATH GAMES CATALOG ---- */
+function mathGamesCatalogHtml() {
+  const games = [
+    {name:'Баттл 1 на 1', desc:'Два игрока получают одну задачу с коротким ответом. Кто первым введёт верный ответ — победил. Идеально с телефонов.'},
+    {name:'Баттл 2 на 1', desc:'Двое против одного или трое в свободном режиме. Та же задача, побеждает быстрейший верный ответ.'},
+    {name:'Перестрелка', desc:'Серия из 5 коротких задач. За каждый верный ответ — очко. Побеждает набравший больше. Ничья — ещё одна задача.'},
+    {name:'Магазин', desc:'У команды есть «бюджет» баллов. Задачи стоят разную цену (10–50). Купили задачу — решаете. Не решили — баллы сгорают. Кто эффективнее потратил бюджет.'},
+    {name:'Эстафета', desc:'Команда из 3–4 человек. Задачи по очереди: пока первый не сдаст, второй не видит свою. Время общее на команду.'},
+    {name:'Крестики-нолики на задачах', desc:'Поле 3×3, в каждой клетке задача разной темы. Решил — ставишь свой знак. Цель: три в ряд.'},
+    {name:'Блиц', desc:'10 задач по 2 минуты на каждую. Ответ только число. Жёсткий таймер, максимум очков.'},
+    {name:'Охота за ошибками', desc:'Дано «решение» с ошибкой. Кто быстрее найдёт и объяснит ошибку — забирает очко.'},
+    {name:'Тема дня', desc:'Все задачи только из одной темы (например, только теория чисел). Рейтинг внутри темы.'},
+    {name:'Капитанский бой', desc:'У каждой команды капитан выбирает, какую задачу открыть соперникам. Стратегия + решение.'}
+  ];
+  return `<h2 class="section-title">Мат игры</h2>
+    <p class="muted">Форматы, которые можно проводить на сборах и прямо здесь (баттлы уже работают в разделе «Баттлы»).</p>
+    ${games.map(g => `<div class="item"><h3>${esc(g.name)}</h3><p>${esc(g.desc)}</p></div>`).join('')}
+    <div class="notice">Сейчас в платформе автоматически поддерживаются <b>Баттл 1 на 1</b>, <b>2 на 1</b> и <b>каждый за себя</b>. Остальные форматы удобно вести по этим правилам на занятии, а задачи брать из банка олимпиадных.</div>
+    <button onclick="page('battles',document.querySelector('[data-page=battles]'))">Перейти к баттлам</button>`;
+}
+
+// Patch page router for new sections
+const __prevPage = window.page;
+window.page = async function(name, btn) {
+  if (name === 'battles') {
+    document.querySelectorAll('.nav button').forEach(x => x.classList.toggle('active', x.dataset.page === 'battles'));
+    const c = document.getElementById('content');
+    c.innerHTML = `<h2 class="section-title">⚡ Баттлы</h2>
+      <p class="muted">Вызови одноклассника на задачу. Один экран — один игрок. Кто быстрее введёт верный ответ, тот и победил.</p>
+      ${battlesListHtml()}`;
+    return;
+  }
+  if (name === 'battle_room') {
+    document.querySelectorAll('.nav button').forEach(x => x.classList.toggle('active', x.dataset.page === 'battles'));
+    document.getElementById('content').innerHTML = battleRoomHtml();
+    return;
+  }
+  if (name === 'mathgames') {
+    document.querySelectorAll('.nav button').forEach(x => x.classList.toggle('active', x.dataset.page === 'mathgames'));
+    document.getElementById('content').innerHTML = mathGamesCatalogHtml();
+    return;
+  }
+  await __prevPage(name, btn);
+};
+
+console.log('Olymp bank:', OLYMP_BANK.length, 'tasks total', tasks.length);
+</script>
+
 </body></html>
